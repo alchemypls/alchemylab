@@ -1,0 +1,64 @@
+{
+  "title": "Rendering",
+  "kicker": "Architecture",
+  "topic": "rendering",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-stable-deps",
+      "kind": "decision",
+      "text": "Anything VectorArtboard re-measures on (page, bible, bound knowledge) must keep its identity across renders: measuring sets state in the canvas.",
+      "about": [
+        "artboard",
+        "hook",
+        "canvas"
+      ],
+      "why": "The 2026-12-14 \"maximum update depth\" loop: a fresh knowledge object every render. Decided 2026-12-14, with a smoke test to check it.",
+      "guard": true
+    },
+    {
+      "id": "k-one-mounted",
+      "kind": "hypothesis",
+      "text": "Only the active canvas is mounted.",
+      "about": [
+        "canvas"
+      ],
+      "why": "Drafted from CLAUDE.md"
+    },
+    {
+      "id": "k-smoke",
+      "kind": "decision",
+      "text": "A smoke test mounts each canvas with a bible loaded and fails on a render loop (\"maximum update depth\"); it runs in npm test and CI, no browser.",
+      "about": [
+        "canvas",
+        "artboard",
+        "hook"
+      ],
+      "guard": true,
+      "why": "The 2026-12-14 loop passed every test and check; only the screen showed it. Decided 2026-12-14."
+    },
+    {
+      "id": "e-smoke-built",
+      "kind": "evidence",
+      "text": "Built: workbench/canvases/canvas.smoke.test.tsx mounts Ideation (pinball-crawl shape page, bound text), Fab, Web and Live (star-survey) on the real files through the API handlers, writes refused. With the 12-14 bug put back it fails with \"Maximum update depth exceeded\"; with the fix it passes.",
+      "about": [
+        "canvas",
+        "artboard",
+        "hook"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "callout",
+      "text": "Pages render through VectorArtboard; it measures fit and reports it up. Anything it re-measures on must stay stable across renders.",
+      "tone": "note"
+    },
+    {
+      "id": "k",
+      "type": "knowledge",
+      "title": "Drafted from the code: to confirm"
+    }
+  ]
+}

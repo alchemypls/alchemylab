@@ -1,0 +1,673 @@
+{
+  "title": "Alchemy Lab",
+  "template": "software",
+  "source": "/home/alchemypls/Desktop/code/alchemy",
+  "pitch": "A local design-to-build workbench: four canvases (Ideation, Fab, Web, Live) over files on disk that the user and agents both read and write; designs become native HTML/CSS and hand-offs for agents.",
+  "created": "2026-12-14",
+  "topics": [
+    {
+      "id": "pitch",
+      "group": "Purpose",
+      "title": "Pitch",
+      "status": "hypothesis",
+      "summary": "A local design-to-build workbench: four canvases (Ideation, Fab, Web, Live) over files on disk that the user and agents both read and write; designs become native HTML/CSS and hand-offs for agents."
+    },
+    {
+      "id": "users",
+      "group": "Purpose",
+      "title": "Who works in it",
+      "status": "hypothesis",
+      "summary": "The owner on the canvases; agents (Claude, Codex) writing the same files; a build agent in another repo reading hand-offs and writing back; phones viewing Live pages."
+    },
+    {
+      "id": "outputs",
+      "group": "Purpose",
+      "title": "Outputs",
+      "status": "hypothesis",
+      "summary": "Plain HTML and Next.js pages from web projects; bible PDFs; hand-off folders (PDF, AGENT.md, briefs, shape.json, tokens, components, mockup)."
+    },
+    {
+      "id": "pillars",
+      "group": "Purpose",
+      "title": "Pillars",
+      "status": "hypothesis",
+      "summary": "1 Files on disk are the source of truth, shared with agents. 2 The workbench is not its output. 3 Local only, safe by default."
+    },
+    {
+      "id": "surfaces",
+      "group": "Architecture",
+      "title": "Surfaces",
+      "status": "hypothesis",
+      "summary": "Four full-screen canvases on a 2×2 grid, one job each, one mounted at a time; each has a tool rail, a panel with a minimap and one box under it."
+    },
+    {
+      "id": "state",
+      "group": "Architecture",
+      "title": "State",
+      "status": "hypothesis",
+      "summary": "Disk wins: bibles, vault and projects are files; the store keeps a working copy of projects; browser storage keeps only this browser’s view.",
+      "page": "state"
+    },
+    {
+      "id": "interfaces",
+      "group": "Architecture",
+      "title": "Interfaces",
+      "status": "hypothesis",
+      "summary": "One API route per file type (validate, mtime check, write + rename) plus an SSE watch per folder; npm scripts for agents."
+    },
+    {
+      "id": "modules",
+      "group": "Architecture",
+      "title": "Core modules",
+      "status": "hypothesis",
+      "summary": "ops.ts (pure edits), validate.ts, vector.ts, the generator, the library (recipes, theme, behaviors), the store."
+    },
+    {
+      "id": "rendering",
+      "group": "Architecture",
+      "title": "Rendering",
+      "status": "hypothesis",
+      "summary": "Pages render through VectorArtboard; it measures fit and reports it up. Anything it re-measures on must stay stable across renders.",
+      "page": "rendering"
+    },
+    {
+      "id": "formats",
+      "group": "Data",
+      "title": "File formats",
+      "status": "hypothesis",
+      "summary": "design/<bible>/ (bible.json, pages, log), vault/assets + palettes, projects/<id>.json; schemas in lib/design/types.ts and lib/project.ts."
+    },
+    {
+      "id": "validation",
+      "group": "Data",
+      "title": "Validation",
+      "status": "hypothesis",
+      "summary": "Errors refuse a write (422), a stale base refuses it (409), warnings pass; design:check runs the same checks from the CLI and CI."
+    },
+    {
+      "id": "safety",
+      "group": "Rules",
+      "title": "Safety",
+      "status": "hypothesis",
+      "summary": "Listen on 127.0.0.1; middleware refuses non-localhost; phones get Live pages only through a read-only gateway that turns off after 30 minutes.",
+      "page": "safety"
+    },
+    {
+      "id": "purity",
+      "group": "Rules",
+      "title": "Output purity",
+      "status": "hypothesis",
+      "summary": "Recipes and themes hold raw web values only; the generator is the seam; preview and export share css.ts and markup.ts.",
+      "page": "purity"
+    },
+    {
+      "id": "agents",
+      "group": "Rules",
+      "title": "Agent work",
+      "status": "hypothesis",
+      "summary": "Agents read and write the same files through the same validation; commits only on /nowyoumaycommitdonkey; never invent copy or URLs.",
+      "page": "agents"
+    },
+    {
+      "id": "extension",
+      "group": "Growth",
+      "title": "Extending it",
+      "status": "hypothesis",
+      "summary": "Registries: a tool is an action, an effect or a rail tool, each one entry; stages lab → stable → retired, never deleted automatically.",
+      "page": "extension"
+    },
+    {
+      "id": "quality",
+      "group": "Growth",
+      "title": "Tests & checks",
+      "status": "hypothesis",
+      "summary": "Few Vitest tests for what’s easy to break and costly; CI runs design:check and parts:build --check; canvas UI verified by hand.",
+      "page": "quality"
+    },
+    {
+      "id": "loops",
+      "group": "Growth",
+      "title": "Work loops",
+      "status": "hypothesis",
+      "summary": "Design bible → hand off → the build applies it in its repo → apply log + feedback → take in."
+    },
+    {
+      "id": "risks",
+      "group": "Growth",
+      "title": "Risks",
+      "status": "decided",
+      "summary": "What breaks or hurts most: agent and hand edits on the same file; render loops and slow canvases; canvas UI checked only by hand; the Web preview drifting from the export. Covered: edits (warn sooner), render loops (smoke test), preview drift (preview test); speed and gestures by hand."
+    }
+  ],
+  "kinds": [
+    {
+      "id": "actor",
+      "title": "Actor",
+      "topic": "users",
+      "status": "hypothesis",
+      "summary": "Who acts on the workbench."
+    },
+    {
+      "id": "surface",
+      "title": "Surface",
+      "topic": "surfaces",
+      "status": "hypothesis",
+      "summary": "Where they act."
+    },
+    {
+      "id": "module",
+      "title": "Module",
+      "topic": "modules",
+      "status": "hypothesis",
+      "summary": "Code everything leans on."
+    },
+    {
+      "id": "store",
+      "title": "Store",
+      "topic": "state",
+      "status": "hypothesis",
+      "summary": "Where state lives."
+    },
+    {
+      "id": "interface",
+      "title": "Interface",
+      "topic": "interfaces",
+      "status": "hypothesis",
+      "summary": "How parts talk."
+    },
+    {
+      "id": "artifact",
+      "title": "Artifact",
+      "topic": "outputs",
+      "status": "hypothesis",
+      "summary": "What leaves the workbench."
+    },
+    {
+      "id": "process",
+      "title": "Process",
+      "topic": "loops",
+      "status": "hypothesis",
+      "summary": "A cycle that runs."
+    },
+    {
+      "id": "agent",
+      "title": "Agent",
+      "is": "actor",
+      "topic": "agents",
+      "status": "hypothesis",
+      "summary": "Writes the same files as the owner, through the same checks (Claude, Codex)."
+    },
+    {
+      "id": "build-agent",
+      "title": "Build agent",
+      "is": "agent",
+      "topic": "loops",
+      "status": "decided",
+      "summary": "Works in a repo from a hand-off; one per build (each project’s build can be its own). Writes back in its .alchemy/<bible>/."
+    },
+    {
+      "id": "visitor",
+      "title": "Phone visitor",
+      "is": "actor",
+      "topic": "safety",
+      "status": "hypothesis",
+      "summary": "Sees Live pages on this Wi-Fi through the gateway, read only."
+    },
+    {
+      "id": "canvas",
+      "title": "Canvas",
+      "is": "surface",
+      "topic": "surfaces",
+      "status": "hypothesis",
+      "summary": "A full-screen workspace with one job; only the active one is mounted.",
+      "states": [
+        "active",
+        "unmounted"
+      ]
+    },
+    {
+      "id": "panel-box",
+      "title": "Panel box",
+      "is": "surface",
+      "topic": "surfaces",
+      "status": "hypothesis",
+      "summary": "A box under the minimap (layers, page, console…); one open at a time."
+    },
+    {
+      "id": "tool",
+      "title": "Tool",
+      "is": "surface",
+      "topic": "extension",
+      "status": "hypothesis",
+      "summary": "Something the user does on a sheet.",
+      "states": [
+        "lab",
+        "stable",
+        "retired"
+      ]
+    },
+    {
+      "id": "action",
+      "title": "Action",
+      "is": "tool",
+      "topic": "extension",
+      "status": "hypothesis",
+      "summary": "Done once to the selection (flip, group); one ACTIONS entry."
+    },
+    {
+      "id": "effect",
+      "title": "Effect",
+      "is": "tool",
+      "topic": "extension",
+      "status": "hypothesis",
+      "summary": "A lasting look on an element (roughen, blur); one file in fx/."
+    },
+    {
+      "id": "rail-tool",
+      "title": "Rail tool",
+      "is": "tool",
+      "topic": "extension",
+      "status": "hypothesis",
+      "summary": "A kind of drag on the sheet; master list + canvas subset + gesture."
+    },
+    {
+      "id": "disk-file",
+      "title": "File on disk",
+      "is": "store",
+      "topic": "state",
+      "status": "hypothesis",
+      "summary": "Source of truth; validated on write, watched for changes.",
+      "has": [
+        "mtime: the base a write must name"
+      ]
+    },
+    {
+      "id": "bible",
+      "title": "Design bible",
+      "is": "disk-file",
+      "topic": "formats",
+      "status": "hypothesis",
+      "summary": "design/<id>/: bible.json, pages, log, the shape."
+    },
+    {
+      "id": "vault-file",
+      "title": "Vault file",
+      "is": "disk-file",
+      "topic": "formats",
+      "status": "hypothesis",
+      "summary": "vault/assets and palettes: drawn once, placed everywhere."
+    },
+    {
+      "id": "web-project",
+      "title": "Web project",
+      "is": "disk-file",
+      "topic": "formats",
+      "status": "hypothesis",
+      "summary": "projects/<id>.json: pages, layouts, components, theme."
+    },
+    {
+      "id": "browser-store",
+      "title": "Browser storage",
+      "is": "store",
+      "topic": "state",
+      "status": "hypothesis",
+      "summary": "This browser’s view only: open canvas, tool styles, tracing images."
+    },
+    {
+      "id": "api-route",
+      "title": "API route",
+      "is": "interface",
+      "topic": "interfaces",
+      "status": "hypothesis",
+      "summary": "One per file type: validate, refuse stale, write + rename."
+    },
+    {
+      "id": "watch-stream",
+      "title": "Watch stream",
+      "is": "interface",
+      "topic": "interfaces",
+      "status": "hypothesis",
+      "summary": "SSE per folder: canvases follow edits made elsewhere."
+    },
+    {
+      "id": "script",
+      "title": "npm script",
+      "is": "interface",
+      "topic": "interfaces",
+      "status": "hypothesis",
+      "summary": "What agents run: design:check, shape:draw, bible:handoff, page:render…"
+    },
+    {
+      "id": "recipe",
+      "title": "Recipe",
+      "is": "module",
+      "topic": "purity",
+      "status": "decided",
+      "summary": "A component as raw web values: anatomy, variants, states, named behaviors."
+    },
+    {
+      "id": "runtime",
+      "title": "Behavior runtime",
+      "is": "module",
+      "topic": "purity",
+      "status": "decided",
+      "summary": "Self-contained JS a recipe names; copied into exports."
+    },
+    {
+      "id": "export",
+      "title": "Page export",
+      "is": "artifact",
+      "topic": "outputs",
+      "status": "decided",
+      "summary": "A web page as shipped: HTML or Next.js, from the same parts."
+    },
+    {
+      "id": "hook",
+      "title": "Canvas hook",
+      "is": "module",
+      "topic": "modules",
+      "status": "decided",
+      "summary": "React hooks that load, edit and save (useDesignDoc, useFileDraft, useVectorTools…)."
+    }
+  ],
+  "things": [
+    {
+      "id": "owner",
+      "title": "The owner",
+      "of": "actor",
+      "topic": "users",
+      "status": "hypothesis",
+      "summary": "You: designs on the canvases, decides, commits."
+    },
+    {
+      "id": "ideation",
+      "title": "Ideation",
+      "of": "canvas",
+      "topic": "surfaces",
+      "status": "hypothesis",
+      "summary": "Design bible pages; the page is the canvas."
+    },
+    {
+      "id": "fab",
+      "title": "Fab",
+      "of": "canvas",
+      "topic": "surfaces",
+      "status": "hypothesis",
+      "summary": "Makes assets: visual identity, components, blocks, structures."
+    },
+    {
+      "id": "web",
+      "title": "Web",
+      "of": "canvas",
+      "topic": "surfaces",
+      "status": "hypothesis",
+      "summary": "A web project’s page in layers: wireframe, layout, preview."
+    },
+    {
+      "id": "live",
+      "title": "Live",
+      "of": "canvas",
+      "topic": "surfaces",
+      "status": "hypothesis",
+      "summary": "The project running for real at /live, in a device frame."
+    },
+    {
+      "id": "working-copy",
+      "title": "Working copy",
+      "of": "browser-store",
+      "topic": "state",
+      "status": "hypothesis",
+      "summary": "store.projects: edited by the canvases, synced to disk by projectSync."
+    },
+    {
+      "id": "artboard",
+      "title": "VectorArtboard",
+      "of": "module",
+      "topic": "rendering",
+      "status": "hypothesis",
+      "summary": "Draws a vector page, measures fit, reports it up."
+    },
+    {
+      "id": "ops",
+      "title": "ops.ts",
+      "of": "module",
+      "topic": "modules",
+      "status": "hypothesis",
+      "summary": "Pure edit ops every hand edit goes through."
+    },
+    {
+      "id": "validator",
+      "title": "validate.ts",
+      "of": "module",
+      "topic": "validation",
+      "status": "hypothesis",
+      "summary": "The checks the API and design:check share."
+    },
+    {
+      "id": "generator",
+      "title": "The generator",
+      "of": "module",
+      "topic": "purity",
+      "status": "hypothesis",
+      "summary": "lib/generator/page.ts: the seam where formats are added."
+    },
+    {
+      "id": "phone-gateway",
+      "title": "Phone gateway",
+      "of": "interface",
+      "topic": "safety",
+      "status": "hypothesis",
+      "summary": "Read-only: GET /live and the reload stream, off after 30 min."
+    },
+    {
+      "id": "handoff",
+      "title": "Hand-off folder",
+      "of": "artifact",
+      "topic": "outputs",
+      "status": "hypothesis",
+      "summary": "design/<bible>/handoff/: what an agent builds from."
+    },
+    {
+      "id": "bible-pdf",
+      "title": "Bible PDF",
+      "of": "artifact",
+      "topic": "outputs",
+      "status": "hypothesis",
+      "summary": "The vector pages, printed by Chrome through the real artboard."
+    },
+    {
+      "id": "autosave",
+      "title": "Autosave",
+      "of": "process",
+      "topic": "state",
+      "status": "hypothesis",
+      "summary": "A hand edit saves after a short debounce, with its base mtime."
+    },
+    {
+      "id": "intake",
+      "title": "Take in",
+      "of": "process",
+      "topic": "loops",
+      "status": "hypothesis",
+      "summary": "The build’s apply log and feedback into the bible; never writes to the site."
+    }
+  ],
+  "links": [
+    {
+      "id": "owner-edits-canvas",
+      "from": "owner",
+      "rel": "edits",
+      "to": "canvas",
+      "status": "hypothesis"
+    },
+    {
+      "id": "agent-writes-disk-file",
+      "from": "agent",
+      "rel": "writes",
+      "to": "disk-file",
+      "status": "hypothesis"
+    },
+    {
+      "id": "canvas-saves-through-api-route",
+      "from": "canvas",
+      "rel": "saves through",
+      "to": "api-route",
+      "status": "hypothesis"
+    },
+    {
+      "id": "api-route-checks-with-validator",
+      "from": "api-route",
+      "rel": "checks with",
+      "to": "validator",
+      "status": "hypothesis"
+    },
+    {
+      "id": "api-route-writes-disk-file",
+      "from": "api-route",
+      "rel": "writes",
+      "to": "disk-file",
+      "status": "hypothesis"
+    },
+    {
+      "id": "watch-stream-follows-disk-file",
+      "from": "watch-stream",
+      "rel": "follows",
+      "to": "disk-file",
+      "status": "hypothesis"
+    },
+    {
+      "id": "canvas-listens-to-watch-stream",
+      "from": "canvas",
+      "rel": "listens to",
+      "to": "watch-stream",
+      "status": "hypothesis"
+    },
+    {
+      "id": "ideation-shows-bible",
+      "from": "ideation",
+      "rel": "shows",
+      "to": "bible",
+      "status": "hypothesis"
+    },
+    {
+      "id": "web-edits-web-project",
+      "from": "web",
+      "rel": "edits",
+      "to": "web-project",
+      "status": "hypothesis"
+    },
+    {
+      "id": "generator-turns-into-export",
+      "from": "generator",
+      "rel": "turns into",
+      "to": "export",
+      "status": "hypothesis"
+    },
+    {
+      "id": "web-project-feeds-generator",
+      "from": "web-project",
+      "rel": "feeds",
+      "to": "generator",
+      "status": "hypothesis"
+    },
+    {
+      "id": "recipe-names-runtime",
+      "from": "recipe",
+      "rel": "names",
+      "to": "runtime",
+      "status": "hypothesis"
+    },
+    {
+      "id": "export-embeds-runtime",
+      "from": "export",
+      "rel": "embeds",
+      "to": "runtime",
+      "status": "hypothesis"
+    },
+    {
+      "id": "live-serves-export",
+      "from": "live",
+      "rel": "serves",
+      "to": "export",
+      "status": "hypothesis"
+    },
+    {
+      "id": "phone-gateway-serves-live",
+      "from": "phone-gateway",
+      "rel": "serves",
+      "to": "live",
+      "status": "hypothesis"
+    },
+    {
+      "id": "visitor-reads-through-phone-gateway",
+      "from": "visitor",
+      "rel": "reads through",
+      "to": "phone-gateway",
+      "status": "hypothesis"
+    },
+    {
+      "id": "handoff-packs-bible",
+      "from": "handoff",
+      "rel": "packs",
+      "to": "bible",
+      "status": "hypothesis"
+    },
+    {
+      "id": "build-agent-builds-from-handoff",
+      "from": "build-agent",
+      "rel": "builds from",
+      "to": "handoff",
+      "status": "hypothesis"
+    },
+    {
+      "id": "build-agent-sends-back-to-intake",
+      "from": "build-agent",
+      "rel": "sends back to",
+      "to": "intake",
+      "status": "hypothesis"
+    },
+    {
+      "id": "intake-writes-bible",
+      "from": "intake",
+      "rel": "writes",
+      "to": "bible",
+      "status": "hypothesis"
+    },
+    {
+      "id": "artboard-reports-fit-to-hook",
+      "from": "artboard",
+      "rel": "reports fit to",
+      "to": "hook",
+      "status": "hypothesis"
+    },
+    {
+      "id": "hook-sets-state-in-canvas",
+      "from": "hook",
+      "rel": "sets state in",
+      "to": "canvas",
+      "status": "hypothesis"
+    },
+    {
+      "id": "canvas-feeds-bound-data-to-artboard",
+      "from": "canvas",
+      "rel": "feeds bound data to",
+      "to": "artboard",
+      "status": "hypothesis",
+      "note": "a loop: the bound data must stay stable or it renders forever (2026-12-14 bug)"
+    },
+    {
+      "id": "working-copy-syncs-to-web-project",
+      "from": "working-copy",
+      "rel": "syncs to",
+      "to": "web-project",
+      "status": "hypothesis"
+    },
+    {
+      "id": "autosave-writes-through-api-route",
+      "from": "autosave",
+      "rel": "writes through",
+      "to": "api-route",
+      "status": "hypothesis"
+    }
+  ]
+}

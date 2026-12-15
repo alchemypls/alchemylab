@@ -1,0 +1,53 @@
+{
+  "title": "Extending it",
+  "kicker": "Growth",
+  "topic": "extension",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-lifecycle",
+      "kind": "decision",
+      "text": "Every new tool starts at lab; retired leaves the menus but keeps drawing; nothing is deleted automatically.",
+      "about": [
+        "tool"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-one-entry",
+      "kind": "decision",
+      "text": "An action is one ACTIONS entry; an effect is one file in fx/; tools.test.ts runs every one on a page with one of everything.",
+      "about": [
+        "action",
+        "effect"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-pure-ops",
+      "kind": "decision",
+      "text": "All hand edits go through pure ops in lib/design (ops.ts and the vector ops).",
+      "about": [
+        "ops",
+        "canvas"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    }
+  ],
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "callout",
+      "text": "Registries: a tool is an action, an effect or a rail tool, each one entry; stages lab → stable → retired, never deleted automatically.",
+      "tone": "note"
+    },
+    {
+      "id": "k",
+      "type": "knowledge",
+      "title": "Drafted from the code: to confirm"
+    }
+  ]
+}

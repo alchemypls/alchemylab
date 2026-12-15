@@ -1,0 +1,61 @@
+{
+  "title": "Tests & checks",
+  "kicker": "Growth",
+  "topic": "quality",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-test-when",
+      "kind": "decision",
+      "text": "Add a test when a bug is fixed (one that failed first) or a new guard appears, not for coverage.",
+      "about": [
+        "script"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-ci",
+      "kind": "decision",
+      "text": "CI runs design:check on every content file and parts:build --check.",
+      "about": [
+        "script",
+        "validator"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-smoke-ref",
+      "kind": "decision",
+      "text": "Canvas smoke test for render loops: decided on Rendering (k-smoke).",
+      "about": [
+        "canvas"
+      ]
+    },
+    {
+      "id": "k-by-hand",
+      "kind": "decision",
+      "text": "Render speed and canvas clicks and drags are checked by hand by the owner, not automated. Budgets: a drag or pan frame under 10 ms of our own work (60 fps); a click or key shows its change within 100 ms, never over 200 ms; opening a canvas or a page under 1 s; hand off, take in and export under 10 s, with progress past that.",
+      "why": "Decided 2026-12-14. Budgets from Nielsen (0.1/1/10 s), RAIL (100 ms response, 16 ms frame) and INP (200 ms good). Gesture tests would need faked coordinates in jsdom; a browser harness was ruled out. Revisit if a gesture or speed bug slips through twice.",
+      "about": [
+        "canvas",
+        "tool",
+        "owner"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "callout",
+      "text": "Few Vitest tests for what’s easy to break and costly; CI runs design:check and parts:build --check; canvas UI verified by hand.",
+      "tone": "note"
+    },
+    {
+      "id": "k",
+      "type": "knowledge",
+      "title": "Drafted from the code: to confirm"
+    }
+  ]
+}

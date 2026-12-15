@@ -1,0 +1,53 @@
+{
+  "title": "Safety",
+  "kicker": "Rules",
+  "topic": "safety",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-localhost",
+      "kind": "decision",
+      "text": "The app listens on 127.0.0.1 only; middleware refuses any /api or /live request not addressed to localhost.",
+      "about": [
+        "api-route"
+      ],
+      "why": "Drafted from CLAUDE.md (no DNS rebinding; a deployed copy refuses). Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-gateway",
+      "kind": "decision",
+      "text": "The phone gateway serves only GET /live pages and their reload stream, read only, and turns off after 30 minutes.",
+      "about": [
+        "phone-gateway",
+        "visitor"
+      ],
+      "why": "Drafted from CLAUDE.md; allow-list tested. Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-no-widen",
+      "kind": "decision",
+      "text": "Never bind the app to the network or widen the gateway’s allow-list.",
+      "about": [
+        "phone-gateway",
+        "api-route"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    }
+  ],
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "callout",
+      "text": "Listen on 127.0.0.1; middleware refuses non-localhost; phones get Live pages only through a read-only gateway that turns off after 30 minutes.",
+      "tone": "note"
+    },
+    {
+      "id": "k",
+      "type": "knowledge",
+      "title": "Drafted from the code: to confirm"
+    }
+  ]
+}

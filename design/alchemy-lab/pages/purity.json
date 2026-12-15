@@ -1,0 +1,95 @@
+{
+  "title": "Output purity",
+  "kicker": "Rules",
+  "topic": "purity",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-raw-values",
+      "kind": "decision",
+      "text": "Recipes and themes store raw web values: no Tailwind classes, React props or JSX patterns.",
+      "about": [
+        "recipe"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-seam",
+      "kind": "decision",
+      "text": "A new output format is added in the generator, never in the recipe format.",
+      "about": [
+        "generator",
+        "recipe"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-preview-output",
+      "kind": "decision",
+      "text": "A recipe field the preview renders must reach both outputs (HTML and Next.js): preview = output.",
+      "about": [
+        "recipe",
+        "export",
+        "generator"
+      ],
+      "why": "Drafted from CLAUDE.md; both formats tested to ship the same. Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-runtime-alone",
+      "kind": "decision",
+      "text": "A behavior runtime is self-contained (no imports), uses Baseline APIs only, and the component works without it.",
+      "about": [
+        "runtime"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-copy-not-link",
+      "kind": "decision",
+      "text": "A project owns copies of library components and theme; editing a copy never reaches the library or another project.",
+      "about": [
+        "recipe",
+        "web-project"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "e-anchor-drift",
+      "kind": "evidence",
+      "text": "Found by the preview test: links to a page's in-place sections were #id in the export and /path in the Web preview (RecipeView had no anchors), so runtimes and :target saw different links on Web than on Live. Fixed: RecipeView reads PageAnchors, the Web canvas provides pageSections' anchors.",
+      "about": [
+        "recipe",
+        "generator",
+        "web"
+      ]
+    },
+    {
+      "id": "e-preview-test",
+      "kind": "evidence",
+      "text": "Built: lib/generator/preview.test.tsx renders every library and star-survey component, each option, and every block as placed on star-survey's pages, both ways (RecipeView vs recipeToMarkup, compared as DOM trees), checks the page export contains that markup, and that the preview's CSS is the export's, every selector scoped. Fails when the preview drops anchors or an attribute.",
+      "about": [
+        "recipe",
+        "generator",
+        "export"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "callout",
+      "text": "Recipes and themes hold raw web values only; the generator is the seam; preview and export share css.ts and markup.ts.",
+      "tone": "note"
+    },
+    {
+      "id": "k",
+      "type": "knowledge",
+      "title": "Drafted from the code: to confirm"
+    }
+  ]
+}

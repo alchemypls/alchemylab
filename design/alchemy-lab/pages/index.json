@@ -1,0 +1,22 @@
+{
+  "title": "Alchemy Lab",
+  "kicker": "Software",
+  "updated": "2026-12-14",
+  "blocks": [
+    {
+      "id": "pitch",
+      "type": "callout",
+      "text": "A local design-to-build workbench: four canvases (Ideation, Fab, Web, Live) over files on disk that the user and agents both read and write; designs become native HTML/CSS and hand-offs for agents.",
+      "tone": "pillar"
+    },
+    {
+      "id": "note",
+      "type": "text",
+      "body": "Survey-first draft (2026-12-14): every summary, kind, link and rule here was drafted from CLAUDE.md and the code, so all are hypotheses until confirmed. The shape page draws them."
+    },
+    {
+      "id": "topics",
+      "type": "topics"
+    }
+  ]
+}

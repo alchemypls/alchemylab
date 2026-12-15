@@ -1,0 +1,107 @@
+{
+  "title": "State",
+  "kicker": "Architecture",
+  "topic": "state",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-disk-wins",
+      "kind": "decision",
+      "text": "Files on disk are the source of truth: disk wins a conflict, and you are warned as soon as the open page changes under unsaved edits.",
+      "about": [
+        "disk-file",
+        "working-copy"
+      ],
+      "why": "Drafted from CLAUDE.md (Projects, projectSync). Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-stale-409",
+      "kind": "decision",
+      "text": "A write naming an older base mtime than the file has is refused with 409, never merged.",
+      "about": [
+        "api-route",
+        "disk-file",
+        "autosave"
+      ],
+      "why": "Drafted from CLAUDE.md; tested in app/api/routes.test.ts. Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-browser-view",
+      "kind": "decision",
+      "text": "Browser storage holds only this browser’s view (open canvas, tool styles, tracing images, vault order), never content.",
+      "about": [
+        "browser-store"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-atomic",
+      "kind": "decision",
+      "text": "Every write is write-to-temp then rename: readers never see a half-written file.",
+      "about": [
+        "api-route",
+        "disk-file"
+      ],
+      "why": "app/api/design/route.ts. Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-warn-sooner",
+      "kind": "decision",
+      "text": "When the open page changes on disk (another tab, the agent) while it has unsaved hand edits, a banner says so at once, before the next save is refused.",
+      "about": [
+        "canvas",
+        "autosave",
+        "disk-file"
+      ],
+      "guard": true,
+      "why": "Today the later save is refused (409) and the edit dropped with a notice after the fact. Decided 2026-12-14 over locking the page."
+    },
+    {
+      "id": "e-clobber",
+      "kind": "evidence",
+      "text": "Found while building it: under unsaved edits, the watch reload moved the base mtime on, so the next autosave quietly overwrote what the agent had just written (the 409 only caught a narrow race). Every useFileDraft canvas: Ideation, Fab files and palettes, Structures.",
+      "about": [
+        "autosave",
+        "disk-file",
+        "agent",
+        "canvas"
+      ]
+    },
+    {
+      "id": "e-warn-built",
+      "kind": "evidence",
+      "text": "Built: useFileDraft knows its own versions on disk (taken in or saved); another one under unsaved edits holds the save and shows a banner (Take theirs, undo brings yours back / Keep mine). Tested in workbench/hooks/useFileDraft.test.tsx, which fails with the check off.",
+      "about": [
+        "autosave",
+        "canvas"
+      ]
+    },
+    {
+      "id": "e-web-wire",
+      "kind": "evidence",
+      "text": "The Web wireframe warns too. Its round trip (draft → sketch → store → disk → page) was already exact; what looked foreign was the device: it sets the least page height, so a device change mid-edit changed the page. Its version for the check leaves size out (wireVersion). Tested: own saves through JSON, a device change, another tab drawing.",
+      "about": [
+        "web",
+        "web-project",
+        "autosave"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "callout",
+      "text": "Disk wins: bibles, vault and projects are files; the store keeps a working copy of projects; browser storage keeps only this browser’s view.",
+      "tone": "note"
+    },
+    {
+      "id": "k",
+      "type": "knowledge",
+      "title": "Drafted from the code: to confirm"
+    }
+  ]
+}

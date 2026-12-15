@@ -1,0 +1,72 @@
+{
+  "title": "Agent work",
+  "kicker": "Rules",
+  "topic": "agents",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-commits",
+      "kind": "decision",
+      "text": "Never commit or push, and never ask or offer to; only /nowyoumaycommitdonkey allows one commit run.",
+      "about": [
+        "agent"
+      ],
+      "why": "Drafted from CLAUDE.md (Git). Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-same-checks",
+      "kind": "decision",
+      "text": "Agents write files through the same validation: run design:check after every bible write.",
+      "about": [
+        "agent",
+        "validator",
+        "script"
+      ],
+      "why": "Drafted from CLAUDE.md Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-no-prompt",
+      "kind": "decision",
+      "text": "Never window.prompt/confirm/alert: use Ask (askText, askConfirm, tell).",
+      "about": [
+        "canvas"
+      ],
+      "why": "Drafted from CLAUDE.md (VS Code’s browser refuses them). Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "k-intake-readonly",
+      "kind": "decision",
+      "text": "Intake never writes to the site; the build never decides (its decisions come in as leanings).",
+      "about": [
+        "intake",
+        "build-agent"
+      ],
+      "why": "scripts/bible-intake.ts. Confirmed 2026-12-14.",
+      "guard": true
+    },
+    {
+      "id": "q-promote",
+      "kind": "question",
+      "text": "Can CLAUDE.md’s rules be taken as decided in one go, or do you want to go through them?",
+      "about": [
+        "agent"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "summary",
+      "type": "callout",
+      "text": "Agents read and write the same files through the same validation; commits only on /nowyoumaycommitdonkey; never invent copy or URLs.",
+      "tone": "note"
+    },
+    {
+      "id": "k",
+      "type": "knowledge",
+      "title": "Drafted from the code: to confirm"
+    }
+  ]
+}

@@ -1,0 +1,3886 @@
+{
+  "title": "The Shape",
+  "kicker": "Shape",
+  "updated": "2026-12-15",
+  "background": "#f4efe6",
+  "size": {
+    "width": 2880,
+    "height": 2814
+  },
+  "blocks": [],
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 56,
+      "y": 36,
+      "w": 1500,
+      "h": 82,
+      "text": "The Shape",
+      "size": 60,
+      "weight": 600,
+      "font": "serif"
+    },
+    {
+      "id": "back",
+      "type": "text",
+      "x": 2480,
+      "y": 52,
+      "w": 344,
+      "h": 40,
+      "text": "← Overview",
+      "size": 20,
+      "weight": 600,
+      "align": "right",
+      "valign": "middle",
+      "link": "index"
+    },
+    {
+      "id": "summary",
+      "type": "text",
+      "x": 56,
+      "y": 120,
+      "w": 2200,
+      "h": 90,
+      "text": "What the project is made of, for agents. Kinds are the taxonomy (what sorts exist, nested by “is a”), things the one-offs (◆, only ever one), links the ontology (how they act on each other), guards the rules the build must hold and test. The words here are the data: edit them and bible.json and the topic pages change.",
+      "size": 20,
+      "color": "#6b6257"
+    },
+    {
+      "id": "rule",
+      "type": "line",
+      "name": "header rule",
+      "from": {
+        "x": 56,
+        "y": 236
+      },
+      "to": {
+        "x": 2824,
+        "y": 236
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 3,
+      "arrow": "none"
+    },
+    {
+      "id": "links-label",
+      "type": "text",
+      "x": 56,
+      "y": 256,
+      "w": 800,
+      "h": 30,
+      "text": "Links: how kinds and things act on each other",
+      "size": 19,
+      "weight": 700,
+      "color": "#6b6257",
+      "caps": true
+    },
+    {
+      "id": "n-owner",
+      "type": "rect",
+      "name": "thing: the owner",
+      "x": 80,
+      "y": 940,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#2f6fd6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-owner"
+    },
+    {
+      "id": "n-owner-g",
+      "type": "text",
+      "x": 96,
+      "y": 952,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-owner"
+    },
+    {
+      "id": "n-owner-t",
+      "type": "text",
+      "x": 120,
+      "y": 952,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-owner",
+      "bind": {
+        "kind": "owner",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-owner-k",
+      "type": "text",
+      "x": 96,
+      "y": 986,
+      "w": 228,
+      "h": 24,
+      "text": "one actor",
+      "size": 13,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "group": "node-owner"
+    },
+    {
+      "id": "n-canvas",
+      "type": "rect",
+      "name": "kind: canvas",
+      "x": 440,
+      "y": 540,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#b8733a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-canvas"
+    },
+    {
+      "id": "n-canvas-t",
+      "type": "text",
+      "x": 456,
+      "y": 552,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-canvas",
+      "bind": {
+        "kind": "canvas",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-canvas-k",
+      "type": "text",
+      "x": 456,
+      "y": 586,
+      "w": 228,
+      "h": 24,
+      "text": "surface",
+      "size": 13,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "group": "node-canvas"
+    },
+    {
+      "id": "n-agent",
+      "type": "rect",
+      "name": "kind: agent",
+      "x": 80,
+      "y": 1140,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#2f6fd6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-agent"
+    },
+    {
+      "id": "n-agent-t",
+      "type": "text",
+      "x": 96,
+      "y": 1152,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-agent",
+      "bind": {
+        "kind": "agent",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-agent-k",
+      "type": "text",
+      "x": 96,
+      "y": 1186,
+      "w": 228,
+      "h": 24,
+      "text": "actor",
+      "size": 13,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "group": "node-agent"
+    },
+    {
+      "id": "n-disk-file",
+      "type": "rect",
+      "name": "kind: file on disk",
+      "x": 1160,
+      "y": 740,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#5b8a3a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-disk-file"
+    },
+    {
+      "id": "n-disk-file-t",
+      "type": "text",
+      "x": 1176,
+      "y": 752,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-disk-file",
+      "bind": {
+        "kind": "disk-file",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-disk-file-k",
+      "type": "text",
+      "x": 1176,
+      "y": 786,
+      "w": 228,
+      "h": 24,
+      "text": "store",
+      "size": 13,
+      "weight": 700,
+      "color": "#46702a",
+      "caps": true,
+      "group": "node-disk-file"
+    },
+    {
+      "id": "n-api-route",
+      "type": "rect",
+      "name": "kind: api route",
+      "x": 800,
+      "y": 1140,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#8a5bb8",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-api-route"
+    },
+    {
+      "id": "n-api-route-t",
+      "type": "text",
+      "x": 816,
+      "y": 1152,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-api-route",
+      "bind": {
+        "kind": "api-route",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-api-route-k",
+      "type": "text",
+      "x": 816,
+      "y": 1186,
+      "w": 228,
+      "h": 24,
+      "text": "interface",
+      "size": 13,
+      "weight": 700,
+      "color": "#6e449a",
+      "caps": true,
+      "group": "node-api-route"
+    },
+    {
+      "id": "n-validator",
+      "type": "rect",
+      "name": "thing: validate.ts",
+      "x": 1160,
+      "y": 940,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-validator"
+    },
+    {
+      "id": "n-validator-g",
+      "type": "text",
+      "x": 1176,
+      "y": 952,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-validator"
+    },
+    {
+      "id": "n-validator-t",
+      "type": "text",
+      "x": 1200,
+      "y": 952,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-validator",
+      "bind": {
+        "kind": "validator",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-validator-k",
+      "type": "text",
+      "x": 1176,
+      "y": 986,
+      "w": 228,
+      "h": 24,
+      "text": "one module",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-validator"
+    },
+    {
+      "id": "n-watch-stream",
+      "type": "rect",
+      "name": "kind: watch stream",
+      "x": 800,
+      "y": 940,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#8a5bb8",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-watch-stream"
+    },
+    {
+      "id": "n-watch-stream-t",
+      "type": "text",
+      "x": 816,
+      "y": 952,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-watch-stream",
+      "bind": {
+        "kind": "watch-stream",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-watch-stream-k",
+      "type": "text",
+      "x": 816,
+      "y": 986,
+      "w": 228,
+      "h": 24,
+      "text": "interface",
+      "size": 13,
+      "weight": 700,
+      "color": "#6e449a",
+      "caps": true,
+      "group": "node-watch-stream"
+    },
+    {
+      "id": "n-ideation",
+      "type": "rect",
+      "name": "thing: ideation",
+      "x": 80,
+      "y": 1940,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#b8733a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-ideation"
+    },
+    {
+      "id": "n-ideation-g",
+      "type": "text",
+      "x": 96,
+      "y": 1952,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-ideation"
+    },
+    {
+      "id": "n-ideation-t",
+      "type": "text",
+      "x": 120,
+      "y": 1952,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-ideation",
+      "bind": {
+        "kind": "ideation",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-ideation-k",
+      "type": "text",
+      "x": 96,
+      "y": 1986,
+      "w": 228,
+      "h": 24,
+      "text": "one canvas",
+      "size": 13,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "group": "node-ideation"
+    },
+    {
+      "id": "n-bible",
+      "type": "rect",
+      "name": "kind: design bible",
+      "x": 800,
+      "y": 1340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#5b8a3a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-bible"
+    },
+    {
+      "id": "n-bible-t",
+      "type": "text",
+      "x": 816,
+      "y": 1352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-bible",
+      "bind": {
+        "kind": "bible",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-bible-k",
+      "type": "text",
+      "x": 816,
+      "y": 1386,
+      "w": 228,
+      "h": 24,
+      "text": "store · is a file on disk",
+      "size": 13,
+      "weight": 700,
+      "color": "#46702a",
+      "caps": true,
+      "group": "node-bible"
+    },
+    {
+      "id": "n-web",
+      "type": "rect",
+      "name": "thing: web",
+      "x": 80,
+      "y": 540,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#b8733a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-web"
+    },
+    {
+      "id": "n-web-g",
+      "type": "text",
+      "x": 96,
+      "y": 552,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-web"
+    },
+    {
+      "id": "n-web-t",
+      "type": "text",
+      "x": 120,
+      "y": 552,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-web",
+      "bind": {
+        "kind": "web",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-web-k",
+      "type": "text",
+      "x": 96,
+      "y": 586,
+      "w": 228,
+      "h": 24,
+      "text": "one canvas",
+      "size": 13,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "group": "node-web"
+    },
+    {
+      "id": "n-web-project",
+      "type": "rect",
+      "name": "kind: web project",
+      "x": 440,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#5b8a3a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-web-project"
+    },
+    {
+      "id": "n-web-project-t",
+      "type": "text",
+      "x": 456,
+      "y": 352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-web-project",
+      "bind": {
+        "kind": "web-project",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-web-project-k",
+      "type": "text",
+      "x": 456,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "store · is a file on disk",
+      "size": 13,
+      "weight": 700,
+      "color": "#46702a",
+      "caps": true,
+      "group": "node-web-project"
+    },
+    {
+      "id": "n-generator",
+      "type": "rect",
+      "name": "thing: the generator",
+      "x": 800,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-generator"
+    },
+    {
+      "id": "n-generator-g",
+      "type": "text",
+      "x": 816,
+      "y": 352,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-generator"
+    },
+    {
+      "id": "n-generator-t",
+      "type": "text",
+      "x": 840,
+      "y": 352,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-generator",
+      "bind": {
+        "kind": "generator",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-generator-k",
+      "type": "text",
+      "x": 816,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "one module",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-generator"
+    },
+    {
+      "id": "n-export",
+      "type": "rect",
+      "name": "kind: page export",
+      "x": 1160,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-export"
+    },
+    {
+      "id": "n-export-t",
+      "type": "text",
+      "x": 1176,
+      "y": 352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-export",
+      "bind": {
+        "kind": "export",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-export-k",
+      "type": "text",
+      "x": 1176,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "artifact",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-export"
+    },
+    {
+      "id": "n-recipe",
+      "type": "rect",
+      "name": "kind: recipe",
+      "x": 80,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-recipe"
+    },
+    {
+      "id": "n-recipe-t",
+      "type": "text",
+      "x": 96,
+      "y": 352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-recipe",
+      "bind": {
+        "kind": "recipe",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-recipe-k",
+      "type": "text",
+      "x": 96,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "module",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-recipe"
+    },
+    {
+      "id": "n-runtime",
+      "type": "rect",
+      "name": "kind: behavior runtime",
+      "x": 1520,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-runtime"
+    },
+    {
+      "id": "n-runtime-t",
+      "type": "text",
+      "x": 1536,
+      "y": 352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-runtime",
+      "bind": {
+        "kind": "runtime",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-runtime-k",
+      "type": "text",
+      "x": 1536,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "module",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-runtime"
+    },
+    {
+      "id": "n-live",
+      "type": "rect",
+      "name": "thing: live",
+      "x": 800,
+      "y": 540,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#b8733a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-live"
+    },
+    {
+      "id": "n-live-g",
+      "type": "text",
+      "x": 816,
+      "y": 552,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-live"
+    },
+    {
+      "id": "n-live-t",
+      "type": "text",
+      "x": 840,
+      "y": 552,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-live",
+      "bind": {
+        "kind": "live",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-live-k",
+      "type": "text",
+      "x": 816,
+      "y": 586,
+      "w": 228,
+      "h": 24,
+      "text": "one canvas",
+      "size": 13,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "group": "node-live"
+    },
+    {
+      "id": "n-phone-gateway",
+      "type": "rect",
+      "name": "thing: phone gateway",
+      "x": 440,
+      "y": 740,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#8a5bb8",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-phone-gateway"
+    },
+    {
+      "id": "n-phone-gateway-g",
+      "type": "text",
+      "x": 456,
+      "y": 752,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-phone-gateway"
+    },
+    {
+      "id": "n-phone-gateway-t",
+      "type": "text",
+      "x": 480,
+      "y": 752,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-phone-gateway",
+      "bind": {
+        "kind": "phone-gateway",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-phone-gateway-k",
+      "type": "text",
+      "x": 456,
+      "y": 786,
+      "w": 228,
+      "h": 24,
+      "text": "one interface",
+      "size": 13,
+      "weight": 700,
+      "color": "#6e449a",
+      "caps": true,
+      "group": "node-phone-gateway"
+    },
+    {
+      "id": "n-visitor",
+      "type": "rect",
+      "name": "kind: phone visitor",
+      "x": 80,
+      "y": 1340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#2f6fd6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-visitor"
+    },
+    {
+      "id": "n-visitor-t",
+      "type": "text",
+      "x": 96,
+      "y": 1352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-visitor",
+      "bind": {
+        "kind": "visitor",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-visitor-k",
+      "type": "text",
+      "x": 96,
+      "y": 1386,
+      "w": 228,
+      "h": 24,
+      "text": "actor",
+      "size": 13,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "group": "node-visitor"
+    },
+    {
+      "id": "n-handoff",
+      "type": "rect",
+      "name": "thing: hand-off folder",
+      "x": 440,
+      "y": 940,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-handoff"
+    },
+    {
+      "id": "n-handoff-g",
+      "type": "text",
+      "x": 456,
+      "y": 952,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-handoff"
+    },
+    {
+      "id": "n-handoff-t",
+      "type": "text",
+      "x": 480,
+      "y": 952,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-handoff",
+      "bind": {
+        "kind": "handoff",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-handoff-k",
+      "type": "text",
+      "x": 456,
+      "y": 986,
+      "w": 228,
+      "h": 24,
+      "text": "one artifact",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-handoff"
+    },
+    {
+      "id": "n-build-agent",
+      "type": "rect",
+      "name": "kind: build agent",
+      "x": 80,
+      "y": 1540,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#2f6fd6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-build-agent"
+    },
+    {
+      "id": "n-build-agent-t",
+      "type": "text",
+      "x": 96,
+      "y": 1552,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-build-agent",
+      "bind": {
+        "kind": "build-agent",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-build-agent-k",
+      "type": "text",
+      "x": 96,
+      "y": 1586,
+      "w": 228,
+      "h": 24,
+      "text": "actor · is a agent",
+      "size": 13,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "group": "node-build-agent"
+    },
+    {
+      "id": "n-intake",
+      "type": "rect",
+      "name": "thing: take in",
+      "x": 440,
+      "y": 1140,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#1f1b16",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-intake"
+    },
+    {
+      "id": "n-intake-g",
+      "type": "text",
+      "x": 456,
+      "y": 1152,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-intake"
+    },
+    {
+      "id": "n-intake-t",
+      "type": "text",
+      "x": 480,
+      "y": 1152,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-intake",
+      "bind": {
+        "kind": "intake",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-intake-k",
+      "type": "text",
+      "x": 456,
+      "y": 1186,
+      "w": 228,
+      "h": 24,
+      "text": "one process",
+      "size": 13,
+      "weight": 700,
+      "color": "#1f1b16",
+      "caps": true,
+      "group": "node-intake"
+    },
+    {
+      "id": "n-artboard",
+      "type": "rect",
+      "name": "thing: vectorartboard",
+      "x": 800,
+      "y": 740,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-artboard"
+    },
+    {
+      "id": "n-artboard-g",
+      "type": "text",
+      "x": 816,
+      "y": 752,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-artboard"
+    },
+    {
+      "id": "n-artboard-t",
+      "type": "text",
+      "x": 840,
+      "y": 752,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-artboard",
+      "bind": {
+        "kind": "artboard",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-artboard-k",
+      "type": "text",
+      "x": 816,
+      "y": 786,
+      "w": 228,
+      "h": 24,
+      "text": "one module",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-artboard"
+    },
+    {
+      "id": "n-hook",
+      "type": "rect",
+      "name": "kind: canvas hook",
+      "x": 1160,
+      "y": 540,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-hook"
+    },
+    {
+      "id": "n-hook-t",
+      "type": "text",
+      "x": 1176,
+      "y": 552,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-hook",
+      "bind": {
+        "kind": "hook",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-hook-k",
+      "type": "text",
+      "x": 1176,
+      "y": 586,
+      "w": 228,
+      "h": 24,
+      "text": "module",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-hook"
+    },
+    {
+      "id": "n-working-copy",
+      "type": "rect",
+      "name": "thing: working copy",
+      "x": 80,
+      "y": 740,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#5b8a3a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-working-copy"
+    },
+    {
+      "id": "n-working-copy-g",
+      "type": "text",
+      "x": 96,
+      "y": 752,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-working-copy"
+    },
+    {
+      "id": "n-working-copy-t",
+      "type": "text",
+      "x": 120,
+      "y": 752,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-working-copy",
+      "bind": {
+        "kind": "working-copy",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-working-copy-k",
+      "type": "text",
+      "x": 96,
+      "y": 786,
+      "w": 228,
+      "h": 24,
+      "text": "one browser storage",
+      "size": 13,
+      "weight": 700,
+      "color": "#46702a",
+      "caps": true,
+      "group": "node-working-copy"
+    },
+    {
+      "id": "n-autosave",
+      "type": "rect",
+      "name": "thing: autosave",
+      "x": 80,
+      "y": 1740,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#1f1b16",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-autosave"
+    },
+    {
+      "id": "n-autosave-g",
+      "type": "text",
+      "x": 96,
+      "y": 1752,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-autosave"
+    },
+    {
+      "id": "n-autosave-t",
+      "type": "text",
+      "x": 120,
+      "y": 1752,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-autosave",
+      "bind": {
+        "kind": "autosave",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-autosave-k",
+      "type": "text",
+      "x": 96,
+      "y": 1786,
+      "w": 228,
+      "h": 24,
+      "text": "one process",
+      "size": 13,
+      "weight": 700,
+      "color": "#1f1b16",
+      "caps": true,
+      "group": "node-autosave"
+    },
+    {
+      "id": "l-owner-edits-canvas",
+      "type": "line",
+      "name": "link: owner edits canvas",
+      "from": {
+        "el": "n-owner"
+      },
+      "to": {
+        "el": "n-canvas"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-owner-edits-canvas-t",
+      "type": "text",
+      "x": 345,
+      "y": 764,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "owner-edits-canvas",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-agent-writes-disk-file",
+      "type": "line",
+      "name": "link: agent writes disk-file",
+      "from": {
+        "el": "n-agent"
+      },
+      "to": {
+        "el": "n-disk-file"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-agent-writes-disk-file-t",
+      "type": "text",
+      "x": 705,
+      "y": 964,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "agent-writes-disk-file",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-canvas-saves-through-api-route",
+      "type": "line",
+      "name": "link: canvas saves through api-route",
+      "from": {
+        "el": "n-canvas"
+      },
+      "to": {
+        "el": "n-api-route"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-canvas-saves-through-api-route-t",
+      "type": "text",
+      "x": 679,
+      "y": 864,
+      "w": 143,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "canvas-saves-through-api-route",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-api-route-checks-with-validator",
+      "type": "line",
+      "name": "link: api-route checks with validator",
+      "from": {
+        "el": "n-api-route"
+      },
+      "to": {
+        "el": "n-validator"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-api-route-checks-with-validator-t",
+      "type": "text",
+      "x": 1047,
+      "y": 1064,
+      "w": 126,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "api-route-checks-with-validator",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-api-route-writes-disk-file",
+      "type": "line",
+      "name": "link: api-route writes disk-file",
+      "from": {
+        "el": "n-api-route"
+      },
+      "to": {
+        "el": "n-disk-file"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-api-route-writes-disk-file-t",
+      "type": "text",
+      "x": 1065,
+      "y": 964,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "api-route-writes-disk-file",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-watch-stream-follows-disk-file",
+      "type": "line",
+      "name": "link: watch-stream follows disk-file",
+      "from": {
+        "el": "n-watch-stream"
+      },
+      "to": {
+        "el": "n-disk-file"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-watch-stream-follows-disk-file-t",
+      "type": "text",
+      "x": 1064,
+      "y": 864,
+      "w": 92,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "watch-stream-follows-disk-file",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-canvas-listens-to-watch-stream",
+      "type": "line",
+      "name": "link: canvas listens to watch-stream",
+      "from": {
+        "el": "n-canvas"
+      },
+      "to": {
+        "el": "n-watch-stream"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-canvas-listens-to-watch-stream-t",
+      "type": "text",
+      "x": 623,
+      "y": 688,
+      "w": 117,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "canvas-listens-to-watch-stream",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-ideation-shows-bible",
+      "type": "line",
+      "name": "link: ideation shows bible",
+      "from": {
+        "el": "n-ideation"
+      },
+      "to": {
+        "el": "n-bible"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-ideation-shows-bible-t",
+      "type": "text",
+      "x": 525,
+      "y": 1664,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "ideation-shows-bible",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-web-edits-web-project",
+      "type": "line",
+      "name": "link: web edits web-project",
+      "from": {
+        "el": "n-web"
+      },
+      "to": {
+        "el": "n-web-project"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-web-edits-web-project-t",
+      "type": "text",
+      "x": 345,
+      "y": 464,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "web-edits-web-project",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-generator-turns-into-export",
+      "type": "line",
+      "name": "link: generator turns into export",
+      "from": {
+        "el": "n-generator"
+      },
+      "to": {
+        "el": "n-export"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-generator-turns-into-export-t",
+      "type": "text",
+      "x": 1052,
+      "y": 338,
+      "w": 117,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "generator-turns-into-export",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-web-project-feeds-generator",
+      "type": "line",
+      "name": "link: web-project feeds generator",
+      "from": {
+        "el": "n-web-project"
+      },
+      "to": {
+        "el": "n-generator"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-web-project-feeds-generator-t",
+      "type": "text",
+      "x": 705,
+      "y": 338,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "web-project-feeds-generator",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-recipe-names-runtime",
+      "type": "line",
+      "name": "link: recipe names runtime",
+      "from": {
+        "el": "n-recipe"
+      },
+      "to": {
+        "el": "n-runtime"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "bend": 80,
+      "dash": true
+    },
+    {
+      "id": "l-recipe-names-runtime-t",
+      "type": "text",
+      "x": 885,
+      "y": 458,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "recipe-names-runtime",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-export-embeds-runtime",
+      "type": "line",
+      "name": "link: export embeds runtime",
+      "from": {
+        "el": "n-export"
+      },
+      "to": {
+        "el": "n-runtime"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-export-embeds-runtime-t",
+      "type": "text",
+      "x": 1425,
+      "y": 338,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "export-embeds-runtime",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-live-serves-export",
+      "type": "line",
+      "name": "link: live serves export",
+      "from": {
+        "el": "n-live"
+      },
+      "to": {
+        "el": "n-export"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-live-serves-export-t",
+      "type": "text",
+      "x": 1065,
+      "y": 464,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "live-serves-export",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-phone-gateway-serves-live",
+      "type": "line",
+      "name": "link: phone-gateway serves live",
+      "from": {
+        "el": "n-phone-gateway"
+      },
+      "to": {
+        "el": "n-live"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-phone-gateway-serves-live-t",
+      "type": "text",
+      "x": 738,
+      "y": 645,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "phone-gateway-serves-live",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-visitor-reads-through-phone-gateway",
+      "type": "line",
+      "name": "link: visitor reads through phone-gateway",
+      "from": {
+        "el": "n-visitor"
+      },
+      "to": {
+        "el": "n-phone-gateway"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-visitor-reads-through-phone-gateway-t",
+      "type": "text",
+      "x": 319,
+      "y": 1064,
+      "w": 143,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "visitor-reads-through-phone-gateway",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-handoff-packs-bible",
+      "type": "line",
+      "name": "link: handoff packs bible",
+      "from": {
+        "el": "n-handoff"
+      },
+      "to": {
+        "el": "n-bible"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-handoff-packs-bible-t",
+      "type": "text",
+      "x": 705,
+      "y": 1164,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "handoff-packs-bible",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-build-agent-builds-from-handoff",
+      "type": "line",
+      "name": "link: build-agent builds from handoff",
+      "from": {
+        "el": "n-build-agent"
+      },
+      "to": {
+        "el": "n-handoff"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-build-agent-builds-from-handoff-t",
+      "type": "text",
+      "x": 327,
+      "y": 1264,
+      "w": 126,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "build-agent-builds-from-handoff",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-build-agent-sends-back-to-intake",
+      "type": "line",
+      "name": "link: build-agent sends back to intake",
+      "from": {
+        "el": "n-build-agent"
+      },
+      "to": {
+        "el": "n-intake"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-build-agent-sends-back-to-intake-t",
+      "type": "text",
+      "x": 353,
+      "y": 1326,
+      "w": 143,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "build-agent-sends-back-to-intake",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-intake-writes-bible",
+      "type": "line",
+      "name": "link: intake writes bible",
+      "from": {
+        "el": "n-intake"
+      },
+      "to": {
+        "el": "n-bible"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-intake-writes-bible-t",
+      "type": "text",
+      "x": 705,
+      "y": 1264,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "intake-writes-bible",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-artboard-reports-fit-to-hook",
+      "type": "line",
+      "name": "link: artboard reports fit to hook",
+      "from": {
+        "el": "n-artboard"
+      },
+      "to": {
+        "el": "n-hook"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-artboard-reports-fit-to-hook-t",
+      "type": "text",
+      "x": 1035,
+      "y": 664,
+      "w": 151,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "artboard-reports-fit-to-hook",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-hook-sets-state-in-canvas",
+      "type": "line",
+      "name": "link: hook sets state in canvas",
+      "from": {
+        "el": "n-hook"
+      },
+      "to": {
+        "el": "n-canvas"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "bend": 80,
+      "dash": true
+    },
+    {
+      "id": "l-hook-sets-state-in-canvas-t",
+      "type": "text",
+      "x": 731,
+      "y": 477,
+      "w": 143,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "hook-sets-state-in-canvas",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-canvas-feeds-bound-data-to-artboard",
+      "type": "line",
+      "name": "link: canvas feeds bound data to artboard",
+      "from": {
+        "el": "n-canvas"
+      },
+      "to": {
+        "el": "n-artboard"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-canvas-feeds-bound-data-to-artboard-t",
+      "type": "text",
+      "x": 720,
+      "y": 701,
+      "w": 194,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "canvas-feeds-bound-data-to-artboard",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-working-copy-syncs-to-web-project",
+      "type": "line",
+      "name": "link: working-copy syncs to web-project",
+      "from": {
+        "el": "n-working-copy"
+      },
+      "to": {
+        "el": "n-web-project"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-working-copy-syncs-to-web-project-t",
+      "type": "text",
+      "x": 272,
+      "y": 640,
+      "w": 100,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "working-copy-syncs-to-web-project",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-autosave-writes-through-api-route",
+      "type": "line",
+      "name": "link: autosave writes through api-route",
+      "from": {
+        "el": "n-autosave"
+      },
+      "to": {
+        "el": "n-api-route"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "dash": true
+    },
+    {
+      "id": "l-autosave-writes-through-api-route-t",
+      "type": "text",
+      "x": 495,
+      "y": 1464,
+      "w": 151,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "autosave-writes-through-api-route",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "kinds-label",
+      "type": "text",
+      "x": 1960,
+      "y": 256,
+      "w": 420,
+      "h": 30,
+      "text": "Kinds: what exists",
+      "size": 19,
+      "weight": 700,
+      "color": "#6b6257",
+      "caps": true
+    },
+    {
+      "id": "kinds-key",
+      "type": "text",
+      "x": 2400,
+      "y": 256,
+      "w": 424,
+      "h": 30,
+      "text": "◆ a thing: only ever one",
+      "size": 16,
+      "color": "#6b6257",
+      "valign": "middle"
+    },
+    {
+      "id": "k-actor-bar",
+      "type": "rect",
+      "name": "actor color",
+      "x": 1960,
+      "y": 304,
+      "w": 8,
+      "h": 118,
+      "fill": "#2f6fd6",
+      "radius": 4
+    },
+    {
+      "id": "k-actor",
+      "type": "text",
+      "x": 1982,
+      "y": 300,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "bind": {
+        "kind": "actor",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-agent",
+      "type": "text",
+      "x": 1982,
+      "y": 332,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "agent",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-build-agent-g",
+      "type": "text",
+      "x": 1986,
+      "y": 355,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-build-agent",
+      "type": "text",
+      "x": 2003,
+      "y": 355,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "build-agent",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-visitor",
+      "type": "text",
+      "x": 1982,
+      "y": 378,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "visitor",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-owner-g",
+      "type": "text",
+      "x": 1982,
+      "y": 401,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-owner",
+      "type": "text",
+      "x": 1999,
+      "y": 401,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "owner",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-surface-bar",
+      "type": "rect",
+      "name": "surface color",
+      "x": 1960,
+      "y": 458,
+      "w": 8,
+      "h": 256,
+      "fill": "#b8733a",
+      "radius": 4
+    },
+    {
+      "id": "k-surface",
+      "type": "text",
+      "x": 1982,
+      "y": 454,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "bind": {
+        "kind": "surface",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-canvas",
+      "type": "text",
+      "x": 1982,
+      "y": 486,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "canvas",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-ideation-g",
+      "type": "text",
+      "x": 1986,
+      "y": 509,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-ideation",
+      "type": "text",
+      "x": 2025,
+      "y": 509,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "ideation",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-fab-g",
+      "type": "text",
+      "x": 1986,
+      "y": 532,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-fab",
+      "type": "text",
+      "x": 2025,
+      "y": 532,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "fab",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-web-g",
+      "type": "text",
+      "x": 1986,
+      "y": 555,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-web",
+      "type": "text",
+      "x": 2025,
+      "y": 555,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "web",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-live-g",
+      "type": "text",
+      "x": 1986,
+      "y": 578,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-live",
+      "type": "text",
+      "x": 2025,
+      "y": 578,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "live",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-panel-box",
+      "type": "text",
+      "x": 1982,
+      "y": 601,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "panel-box",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-tool",
+      "type": "text",
+      "x": 1982,
+      "y": 624,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "tool",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-action-g",
+      "type": "text",
+      "x": 1986,
+      "y": 647,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-action",
+      "type": "text",
+      "x": 2003,
+      "y": 647,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "action",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-effect-g",
+      "type": "text",
+      "x": 1986,
+      "y": 670,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-effect",
+      "type": "text",
+      "x": 2003,
+      "y": 670,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "effect",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-rail-tool-g",
+      "type": "text",
+      "x": 1986,
+      "y": 693,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-rail-tool",
+      "type": "text",
+      "x": 2003,
+      "y": 693,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "rail-tool",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-module-bar",
+      "type": "rect",
+      "name": "module color",
+      "x": 1960,
+      "y": 750,
+      "w": 8,
+      "h": 187,
+      "fill": "#d6332f",
+      "radius": 4
+    },
+    {
+      "id": "k-module",
+      "type": "text",
+      "x": 1982,
+      "y": 746,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "bind": {
+        "kind": "module",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-recipe",
+      "type": "text",
+      "x": 1982,
+      "y": 778,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "recipe",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-runtime",
+      "type": "text",
+      "x": 1982,
+      "y": 801,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "runtime",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-hook",
+      "type": "text",
+      "x": 1982,
+      "y": 824,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "hook",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-artboard-g",
+      "type": "text",
+      "x": 1982,
+      "y": 847,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-artboard",
+      "type": "text",
+      "x": 1999,
+      "y": 847,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "artboard",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-ops-g",
+      "type": "text",
+      "x": 1982,
+      "y": 870,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-ops",
+      "type": "text",
+      "x": 1999,
+      "y": 870,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "ops",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-validator-g",
+      "type": "text",
+      "x": 1982,
+      "y": 893,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-validator",
+      "type": "text",
+      "x": 1999,
+      "y": 893,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "validator",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-generator-g",
+      "type": "text",
+      "x": 1982,
+      "y": 916,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-generator",
+      "type": "text",
+      "x": 1999,
+      "y": 916,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "generator",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-store-bar",
+      "type": "rect",
+      "name": "store color",
+      "x": 1960,
+      "y": 973,
+      "w": 8,
+      "h": 164,
+      "fill": "#5b8a3a",
+      "radius": 4
+    },
+    {
+      "id": "k-store",
+      "type": "text",
+      "x": 1982,
+      "y": 969,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#46702a",
+      "caps": true,
+      "bind": {
+        "kind": "store",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-disk-file",
+      "type": "text",
+      "x": 1982,
+      "y": 1001,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "disk-file",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-bible-g",
+      "type": "text",
+      "x": 1986,
+      "y": 1024,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-bible",
+      "type": "text",
+      "x": 2003,
+      "y": 1024,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "bible",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-vault-file-g",
+      "type": "text",
+      "x": 1986,
+      "y": 1047,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-vault-file",
+      "type": "text",
+      "x": 2003,
+      "y": 1047,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "vault-file",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-web-project-g",
+      "type": "text",
+      "x": 1986,
+      "y": 1070,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-web-project",
+      "type": "text",
+      "x": 2003,
+      "y": 1070,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "web-project",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-browser-store",
+      "type": "text",
+      "x": 1982,
+      "y": 1093,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "browser-store",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-working-copy-g",
+      "type": "text",
+      "x": 1986,
+      "y": 1116,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-working-copy",
+      "type": "text",
+      "x": 2025,
+      "y": 1116,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "working-copy",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-interface-bar",
+      "type": "rect",
+      "name": "interface color",
+      "x": 2400,
+      "y": 304,
+      "w": 8,
+      "h": 118,
+      "fill": "#8a5bb8",
+      "radius": 4
+    },
+    {
+      "id": "k-interface",
+      "type": "text",
+      "x": 2422,
+      "y": 300,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#6e449a",
+      "caps": true,
+      "bind": {
+        "kind": "interface",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-api-route",
+      "type": "text",
+      "x": 2422,
+      "y": 332,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "api-route",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-watch-stream",
+      "type": "text",
+      "x": 2422,
+      "y": 355,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "watch-stream",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-script",
+      "type": "text",
+      "x": 2422,
+      "y": 378,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "script",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-phone-gateway-g",
+      "type": "text",
+      "x": 2422,
+      "y": 401,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-phone-gateway",
+      "type": "text",
+      "x": 2439,
+      "y": 401,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "phone-gateway",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-artifact-bar",
+      "type": "rect",
+      "name": "artifact color",
+      "x": 2400,
+      "y": 458,
+      "w": 8,
+      "h": 95,
+      "fill": "#9aa0a6",
+      "radius": 4
+    },
+    {
+      "id": "k-artifact",
+      "type": "text",
+      "x": 2422,
+      "y": 454,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "bind": {
+        "kind": "artifact",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-export",
+      "type": "text",
+      "x": 2422,
+      "y": 486,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "export",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-handoff-g",
+      "type": "text",
+      "x": 2422,
+      "y": 509,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-handoff",
+      "type": "text",
+      "x": 2439,
+      "y": 509,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "handoff",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-bible-pdf-g",
+      "type": "text",
+      "x": 2422,
+      "y": 532,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-bible-pdf",
+      "type": "text",
+      "x": 2439,
+      "y": 532,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "bible-pdf",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-process-bar",
+      "type": "rect",
+      "name": "process color",
+      "x": 2400,
+      "y": 589,
+      "w": 8,
+      "h": 72,
+      "fill": "#1f1b16",
+      "radius": 4
+    },
+    {
+      "id": "k-process",
+      "type": "text",
+      "x": 2422,
+      "y": 585,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#1f1b16",
+      "caps": true,
+      "bind": {
+        "kind": "process",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-autosave-g",
+      "type": "text",
+      "x": 2422,
+      "y": 617,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-autosave",
+      "type": "text",
+      "x": 2439,
+      "y": 617,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "autosave",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-intake-g",
+      "type": "text",
+      "x": 2422,
+      "y": 640,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-intake",
+      "type": "text",
+      "x": 2439,
+      "y": 640,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "intake",
+        "field": "title"
+      }
+    },
+    {
+      "id": "rule2",
+      "type": "line",
+      "name": "guards rule",
+      "from": {
+        "x": 56,
+        "y": 2080
+      },
+      "to": {
+        "x": 2824,
+        "y": 2080
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "none"
+    },
+    {
+      "id": "guards-label",
+      "type": "text",
+      "x": 56,
+      "y": 2100,
+      "w": 1800,
+      "h": 30,
+      "text": "Guards: rules the build must hold and test",
+      "size": 19,
+      "weight": 700,
+      "color": "#6b6257",
+      "caps": true
+    },
+    {
+      "id": "g-state-k-disk-wins-a",
+      "type": "text",
+      "x": 56,
+      "y": 2150,
+      "w": 880,
+      "h": 20,
+      "text": "state k-disk-wins  ·  file on disk · working copy",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "state"
+    },
+    {
+      "id": "g-state-k-disk-wins",
+      "type": "text",
+      "x": 56,
+      "y": 2172,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "state",
+        "knowledge": "k-disk-wins",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-state-k-stale-409-a",
+      "type": "text",
+      "x": 56,
+      "y": 2226,
+      "w": 880,
+      "h": 20,
+      "text": "state k-stale-409  ·  api route · file on disk · autosave",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "state"
+    },
+    {
+      "id": "g-state-k-stale-409",
+      "type": "text",
+      "x": 56,
+      "y": 2248,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "state",
+        "knowledge": "k-stale-409",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-state-k-browser-view-a",
+      "type": "text",
+      "x": 56,
+      "y": 2302,
+      "w": 880,
+      "h": 20,
+      "text": "state k-browser-view  ·  browser storage",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "state"
+    },
+    {
+      "id": "g-state-k-browser-view",
+      "type": "text",
+      "x": 56,
+      "y": 2324,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "state",
+        "knowledge": "k-browser-view",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-state-k-atomic-a",
+      "type": "text",
+      "x": 56,
+      "y": 2378,
+      "w": 880,
+      "h": 20,
+      "text": "state k-atomic  ·  api route · file on disk",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "state"
+    },
+    {
+      "id": "g-state-k-atomic",
+      "type": "text",
+      "x": 56,
+      "y": 2400,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "state",
+        "knowledge": "k-atomic",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-state-k-warn-sooner-a",
+      "type": "text",
+      "x": 56,
+      "y": 2454,
+      "w": 880,
+      "h": 20,
+      "text": "state k-warn-sooner  ·  canvas · autosave · file on disk",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "state"
+    },
+    {
+      "id": "g-state-k-warn-sooner",
+      "type": "text",
+      "x": 56,
+      "y": 2476,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "state",
+        "knowledge": "k-warn-sooner",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-rendering-k-stable-deps-a",
+      "type": "text",
+      "x": 56,
+      "y": 2530,
+      "w": 880,
+      "h": 20,
+      "text": "rendering k-stable-deps  ·  vectorartboard · canvas hook · canvas",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "rendering"
+    },
+    {
+      "id": "g-rendering-k-stable-deps",
+      "type": "text",
+      "x": 56,
+      "y": 2552,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "rendering",
+        "knowledge": "k-stable-deps",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-rendering-k-smoke-a",
+      "type": "text",
+      "x": 56,
+      "y": 2606,
+      "w": 880,
+      "h": 20,
+      "text": "rendering k-smoke  ·  canvas · vectorartboard · canvas hook",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "rendering"
+    },
+    {
+      "id": "g-rendering-k-smoke",
+      "type": "text",
+      "x": 56,
+      "y": 2628,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "rendering",
+        "knowledge": "k-smoke",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-safety-k-localhost-a",
+      "type": "text",
+      "x": 56,
+      "y": 2682,
+      "w": 880,
+      "h": 20,
+      "text": "safety k-localhost  ·  api route",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "safety"
+    },
+    {
+      "id": "g-safety-k-localhost",
+      "type": "text",
+      "x": 56,
+      "y": 2704,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "safety",
+        "knowledge": "k-localhost",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-safety-k-gateway-a",
+      "type": "text",
+      "x": 980,
+      "y": 2150,
+      "w": 880,
+      "h": 20,
+      "text": "safety k-gateway  ·  phone gateway · phone visitor",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "safety"
+    },
+    {
+      "id": "g-safety-k-gateway",
+      "type": "text",
+      "x": 980,
+      "y": 2172,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "safety",
+        "knowledge": "k-gateway",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-safety-k-no-widen-a",
+      "type": "text",
+      "x": 980,
+      "y": 2226,
+      "w": 880,
+      "h": 20,
+      "text": "safety k-no-widen  ·  phone gateway · api route",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "safety"
+    },
+    {
+      "id": "g-safety-k-no-widen",
+      "type": "text",
+      "x": 980,
+      "y": 2248,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "safety",
+        "knowledge": "k-no-widen",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-purity-k-raw-values-a",
+      "type": "text",
+      "x": 980,
+      "y": 2302,
+      "w": 880,
+      "h": 20,
+      "text": "purity k-raw-values  ·  recipe",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "purity"
+    },
+    {
+      "id": "g-purity-k-raw-values",
+      "type": "text",
+      "x": 980,
+      "y": 2324,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "purity",
+        "knowledge": "k-raw-values",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-purity-k-seam-a",
+      "type": "text",
+      "x": 980,
+      "y": 2378,
+      "w": 880,
+      "h": 20,
+      "text": "purity k-seam  ·  the generator · recipe",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "purity"
+    },
+    {
+      "id": "g-purity-k-seam",
+      "type": "text",
+      "x": 980,
+      "y": 2400,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "purity",
+        "knowledge": "k-seam",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-purity-k-preview-output-a",
+      "type": "text",
+      "x": 980,
+      "y": 2454,
+      "w": 880,
+      "h": 20,
+      "text": "purity k-preview-output  ·  recipe · page export · the generator",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "purity"
+    },
+    {
+      "id": "g-purity-k-preview-output",
+      "type": "text",
+      "x": 980,
+      "y": 2476,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "purity",
+        "knowledge": "k-preview-output",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-purity-k-runtime-alone-a",
+      "type": "text",
+      "x": 980,
+      "y": 2530,
+      "w": 880,
+      "h": 20,
+      "text": "purity k-runtime-alone  ·  behavior runtime",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "purity"
+    },
+    {
+      "id": "g-purity-k-runtime-alone",
+      "type": "text",
+      "x": 980,
+      "y": 2552,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "purity",
+        "knowledge": "k-runtime-alone",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-purity-k-copy-not-link-a",
+      "type": "text",
+      "x": 980,
+      "y": 2606,
+      "w": 880,
+      "h": 20,
+      "text": "purity k-copy-not-link  ·  recipe · web project",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "purity"
+    },
+    {
+      "id": "g-purity-k-copy-not-link",
+      "type": "text",
+      "x": 980,
+      "y": 2628,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "purity",
+        "knowledge": "k-copy-not-link",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-agents-k-commits-a",
+      "type": "text",
+      "x": 980,
+      "y": 2682,
+      "w": 880,
+      "h": 20,
+      "text": "agents k-commits  ·  agent",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "agents"
+    },
+    {
+      "id": "g-agents-k-commits",
+      "type": "text",
+      "x": 980,
+      "y": 2704,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "agents",
+        "knowledge": "k-commits",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-agents-k-same-checks-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2150,
+      "w": 880,
+      "h": 20,
+      "text": "agents k-same-checks  ·  agent · validate.ts · npm script",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "agents"
+    },
+    {
+      "id": "g-agents-k-same-checks",
+      "type": "text",
+      "x": 1904,
+      "y": 2172,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "agents",
+        "knowledge": "k-same-checks",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-agents-k-no-prompt-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2226,
+      "w": 880,
+      "h": 20,
+      "text": "agents k-no-prompt  ·  canvas",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "agents"
+    },
+    {
+      "id": "g-agents-k-no-prompt",
+      "type": "text",
+      "x": 1904,
+      "y": 2248,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "agents",
+        "knowledge": "k-no-prompt",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-agents-k-intake-readonly-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2302,
+      "w": 880,
+      "h": 20,
+      "text": "agents k-intake-readonly  ·  take in · build agent",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "agents"
+    },
+    {
+      "id": "g-agents-k-intake-readonly",
+      "type": "text",
+      "x": 1904,
+      "y": 2324,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "agents",
+        "knowledge": "k-intake-readonly",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-extension-k-lifecycle-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2378,
+      "w": 880,
+      "h": 20,
+      "text": "extension k-lifecycle  ·  tool",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "extension"
+    },
+    {
+      "id": "g-extension-k-lifecycle",
+      "type": "text",
+      "x": 1904,
+      "y": 2400,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "extension",
+        "knowledge": "k-lifecycle",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-extension-k-one-entry-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2454,
+      "w": 880,
+      "h": 20,
+      "text": "extension k-one-entry  ·  action · effect",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "extension"
+    },
+    {
+      "id": "g-extension-k-one-entry",
+      "type": "text",
+      "x": 1904,
+      "y": 2476,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "extension",
+        "knowledge": "k-one-entry",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-extension-k-pure-ops-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2530,
+      "w": 880,
+      "h": 20,
+      "text": "extension k-pure-ops  ·  ops.ts · canvas",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "extension"
+    },
+    {
+      "id": "g-extension-k-pure-ops",
+      "type": "text",
+      "x": 1904,
+      "y": 2552,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "extension",
+        "knowledge": "k-pure-ops",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-quality-k-test-when-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2606,
+      "w": 880,
+      "h": 20,
+      "text": "quality k-test-when  ·  npm script",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "quality"
+    },
+    {
+      "id": "g-quality-k-test-when",
+      "type": "text",
+      "x": 1904,
+      "y": 2628,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "quality",
+        "knowledge": "k-test-when",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-quality-k-ci-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2682,
+      "w": 880,
+      "h": 20,
+      "text": "quality k-ci  ·  npm script · validate.ts",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "quality"
+    },
+    {
+      "id": "g-quality-k-ci",
+      "type": "text",
+      "x": 1904,
+      "y": 2704,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "quality",
+        "knowledge": "k-ci",
+        "field": "text"
+      }
+    }
+  ]
+}
