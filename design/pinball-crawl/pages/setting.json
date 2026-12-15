@@ -1402,17 +1402,27 @@
     {
       "id": "k-land",
       "kind": "decision",
-      "text": "The main table is a ruined kingdom’s countryside: ruins among the trees, a town of an inn and 3 shops, caves into the buried halls, the dragon’s peak at the back."
+      "text": "The main table is a ruined kingdom’s countryside: ruins among the trees, a town of an inn and 3 shops, caves into the buried halls, the dragon’s peak at the back.",
+      "about": [
+        "main-table"
+      ]
     },
     {
       "id": "k-tome",
       "kind": "decision",
-      "text": "The tome is the wizards’ dangerous spellbook, stolen by the dragon."
+      "text": "The tome is the wizards’ dangerous spellbook, stolen by the dragon.",
+      "about": [
+        "dragon"
+      ]
     },
     {
       "id": "k-herbs",
       "kind": "decision",
-      "text": "The trees are the kingdom’s old alchemy herbs: lore only, no gameplay change."
+      "text": "The trees are the kingdom’s old alchemy herbs: lore only, no gameplay change.",
+      "about": [
+        "tree"
+      ],
+      "guard": true
     },
     {
       "id": "k-name",
@@ -1422,7 +1432,10 @@
     {
       "id": "k-givers",
       "kind": "question",
-      "text": "Who are the quest givers in town?"
+      "text": "Who are the quest givers in town?",
+      "about": [
+        "quest"
+      ]
     }
   ],
   "agent": {

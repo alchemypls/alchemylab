@@ -606,13 +606,22 @@
     {
       "id": "k-physics",
       "kind": "decision",
-      "text": "Each table is its own 2D physics plane drawn in 3D; only playfields are simulated."
+      "text": "Each table is its own 2D physics plane drawn in 3D; only playfields are simulated.",
+      "about": [
+        "main-table",
+        "dungeon"
+      ],
+      "guard": true
     },
     {
       "id": "k-paths",
       "kind": "decision",
       "text": "Ramps, rails and drops between tables are scripted paths that hand the ball back at a set spot and speed.",
-      "why": "A shot always comes out the same: tunable, and no 3D tunneling or jitter."
+      "why": "A shot always comes out the same: tunable, and no 3D tunneling or jitter.",
+      "about": [
+        "rail"
+      ],
+      "guard": true
     },
     {
       "id": "k-builds",
@@ -628,7 +637,11 @@
     {
       "id": "k-step",
       "kind": "question",
-      "text": "Physics step rate, and how the flippers feel at it."
+      "text": "Physics step rate, and how the flippers feel at it.",
+      "about": [
+        "flipper",
+        "wizard"
+      ]
     }
   ],
   "agent": {

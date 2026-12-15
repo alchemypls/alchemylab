@@ -1156,58 +1156,103 @@
     {
       "id": "k-mobs",
       "kind": "decision",
-      "text": "Mobs are the red drop targets; trees are bumpers in the way, not enemies."
+      "text": "Mobs are the red drop targets; trees are bumpers in the way, not enemies.",
+      "about": [
+        "mob",
+        "tree"
+      ]
     },
     {
       "id": "k-phases",
       "kind": "decision",
-      "text": "Bosses fight in 2 phases: move and dodge, then at half health drop their guard and raise a shield of targets."
+      "text": "Bosses fight in 2 phases: move and dodge, then at half health drop their guard and raise a shield of targets.",
+      "about": [
+        "boss",
+        "shield"
+      ],
+      "guard": true
     },
     {
       "id": "k-attacks",
       "kind": "decision",
       "text": "Bosses fight back only by changing the table: a post rises, a lane closes, a blocker drops.",
-      "why": "Pillar 3, pure pinball: the physics stay untouched, like a real machine’s toys."
+      "why": "Pillar 3, pure pinball: the physics stay untouched, like a real machine’s toys.",
+      "about": [
+        "boss"
+      ],
+      "guard": true
     },
     {
       "id": "k-encounters",
       "kind": "decision",
-      "text": "Random encounters on the main table: mostly surprise mob waves, sometimes a wandering mini boss."
+      "text": "Random encounters on the main table: mostly surprise mob waves, sometimes a wandering mini boss.",
+      "about": [
+        "main-table",
+        "mob",
+        "mini-boss"
+      ]
     },
     {
       "id": "k-dungeons",
       "kind": "decision",
-      "text": "Tier 1 goblin warren (3 goblins), tier 2 crypt (4 skeletons in order), lair layout A (the dragon dodges, then 4 scales shield it)."
+      "text": "Tier 1 goblin warren (3 goblins), tier 2 crypt (4 skeletons in order), lair layout A (the dragon dodges, then 4 scales shield it).",
+      "about": [
+        "goblin-warren",
+        "crypt",
+        "lair"
+      ]
     },
     {
       "id": "k-lair",
       "kind": "decision",
-      "text": "After dungeon 2 a trick shot opens the boss cave only; the lair layout is random."
+      "text": "After dungeon 2 a trick shot opens the boss cave only; the lair layout is random.",
+      "about": [
+        "boss-cave",
+        "lair"
+      ],
+      "guard": true
     },
     {
       "id": "k-types",
       "kind": "question",
-      "text": "The other 2 dungeon types for each tier."
+      "text": "The other 2 dungeon types for each tier.",
+      "about": [
+        "dungeon",
+        "tier"
+      ]
     },
     {
       "id": "k-lair-bc",
       "kind": "question",
-      "text": "Lair layouts B and C: which mini bosses and trash mobs."
+      "text": "Lair layouts B and C: which mini bosses and trash mobs.",
+      "about": [
+        "lair",
+        "mini-boss"
+      ]
     },
     {
       "id": "k-trick",
       "kind": "question",
-      "text": "What trick shot opens the boss cave?"
+      "text": "What trick shot opens the boss cave?",
+      "about": [
+        "boss-cave"
+      ]
     },
     {
       "id": "k-dragon-name",
       "kind": "question",
-      "text": "The dragon’s name."
+      "text": "The dragon’s name.",
+      "about": [
+        "dragon"
+      ]
     },
     {
       "id": "k-change",
       "kind": "question",
-      "text": "How long does a boss’s table change last, and can the player undo it?"
+      "text": "How long does a boss’s table change last, and can the player undo it?",
+      "about": [
+        "boss"
+      ]
     }
   ],
   "agent": {

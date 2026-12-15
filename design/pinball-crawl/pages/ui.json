@@ -795,38 +795,71 @@
     {
       "id": "k-dmd",
       "kind": "decision",
-      "text": "A dot-matrix display above the table, like a real backbox, is the whole interface."
+      "text": "A dot-matrix display above the table, like a real backbox, is the whole interface.",
+      "about": [
+        "display"
+      ]
     },
     {
       "id": "k-rest",
       "kind": "decision",
-      "text": "At rest the display shows score, gold, lives and the current quest; events take it over for a few seconds."
+      "text": "At rest the display shows score, gold, lives and the current quest; events take it over for a few seconds.",
+      "about": [
+        "display",
+        "score",
+        "gold",
+        "life",
+        "quest"
+      ],
+      "guard": true
     },
     {
       "id": "k-items",
       "kind": "decision",
-      "text": "Each flipper shows its item as a color on the bat; names and details go on the display."
+      "text": "Each flipper shows its item as a color on the bat; names and details go on the display.",
+      "about": [
+        "flipper",
+        "item",
+        "display"
+      ],
+      "guard": true
     },
     {
       "id": "k-overlay",
       "kind": "decision",
       "text": "No overlay: if something doesn’t fit the display, simplify the game.",
-      "why": "Keeps it a real machine; replaces the earlier overlay fallback."
+      "why": "Keeps it a real machine; replaces the earlier overlay fallback.",
+      "about": [
+        "display"
+      ],
+      "guard": true
     },
     {
       "id": "k-boss",
       "kind": "decision",
-      "text": "Boss health shows on the toy (plate and lamps), not the display."
+      "text": "Boss health shows on the toy (plate and lamps), not the display.",
+      "about": [
+        "boss",
+        "display"
+      ],
+      "guard": true
     },
     {
       "id": "k-colorblind",
       "kind": "question",
-      "text": "Do item colors need a symbol on the bat for color-blind players?"
+      "text": "Do item colors need a symbol on the bat for color-blind players?",
+      "about": [
+        "flipper",
+        "item"
+      ]
     },
     {
       "id": "k-hold",
       "kind": "question",
-      "text": "How long does an event hold the display?"
+      "text": "How long does an event hold the display?",
+      "about": [
+        "display"
+      ]
     }
   ],
   "agent": {

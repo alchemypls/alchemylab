@@ -926,44 +926,83 @@
     {
       "id": "k-gold",
       "kind": "decision",
-      "text": "Every mob break pays 1 gold. Trees and hits on armor pay nothing."
+      "text": "Every mob break pays 1 gold. Trees and hits on armor pay nothing.",
+      "about": [
+        "mob",
+        "tree",
+        "gold"
+      ],
+      "guard": true
     },
     {
       "id": "k-spend",
       "kind": "decision",
       "text": "Gold only buys shop items.",
-      "why": "One use keeps the choice simple: which shop, not what to spend on."
+      "why": "One use keeps the choice simple: which shop, not what to spend on.",
+      "about": [
+        "gold",
+        "shop"
+      ],
+      "guard": true
     },
     {
       "id": "k-prices",
       "kind": "decision",
       "text": "The 3 shops are cheap (about 3), mid (about 6) and dear (about 10).",
-      "why": "Something is always in reach; the dear one is worth saving for."
+      "why": "Something is always in reach; the dear one is worth saving for.",
+      "about": [
+        "shop"
+      ]
     },
     {
       "id": "k-restock",
       "kind": "decision",
-      "text": "Shops restock after each dungeon."
+      "text": "Shops restock after each dungeon.",
+      "about": [
+        "shop",
+        "dungeon"
+      ],
+      "guard": true
     },
     {
       "id": "k-pool",
       "kind": "decision",
-      "text": "Dungeon loot comes from the same pool as the shops; loot is free."
+      "text": "Dungeon loot comes from the same pool as the shops; loot is free.",
+      "about": [
+        "loot-target",
+        "shop",
+        "item"
+      ],
+      "guard": true
     },
     {
       "id": "k-quest",
       "kind": "question",
-      "text": "How many mobs does a quest spawn? That sets gold per shop visit."
+      "text": "How many mobs does a quest spawn? That sets gold per shop visit.",
+      "about": [
+        "quest",
+        "mob",
+        "gold"
+      ]
     },
     {
       "id": "k-tiered",
       "kind": "question",
-      "text": "Does the shared pool get better each tier (progression: higher-level loot can be game changers)?"
+      "text": "Does the shared pool get better each tier (progression: higher-level loot can be game changers)?",
+      "about": [
+        "item",
+        "tier"
+      ]
     },
     {
       "id": "k-carry",
       "kind": "hypothesis",
-      "text": "Unspent gold carries between dungeons unless you drain."
+      "text": "Unspent gold carries between dungeons unless you drain.",
+      "about": [
+        "gold",
+        "dungeon"
+      ],
+      "guard": true
     }
   ],
   "agent": {

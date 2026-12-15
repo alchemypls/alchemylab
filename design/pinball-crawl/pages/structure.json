@@ -1452,45 +1452,83 @@
     {
       "id": "k-vertical",
       "kind": "decision",
-      "text": "Main table on top, dungeon tables below it like a basement, reached by rails."
+      "text": "Main table on top, dungeon tables below it like a basement, reached by rails.",
+      "about": [
+        "main-table",
+        "dungeon"
+      ]
     },
     {
       "id": "k-caves",
       "kind": "decision",
       "text": "3 caves on the main table, each opened by breaking the mobs in front of it.",
-      "why": "Mobs are the gold targets, so opening a dungeon and earning gold are the same shots."
+      "why": "Mobs are the gold targets, so opening a dungeon and earning gold are the same shots.",
+      "about": [
+        "cave",
+        "mob"
+      ],
+      "guard": true
     },
     {
       "id": "k-type",
       "kind": "decision",
-      "text": "The cave picks the dungeon type: each leads to one of the current tier’s 3 types."
+      "text": "The cave picks the dungeon type: each leads to one of the current tier’s 3 types.",
+      "about": [
+        "cave",
+        "dungeon",
+        "tier"
+      ],
+      "guard": true
     },
     {
       "id": "k-return",
       "kind": "decision",
       "text": "Every dungeon exit pipes back up through the top of the boss cave; wire rails run down the left and right to the inlanes.",
-      "why": "One return point, and the ball comes back to the flippers instead of loose on the field."
+      "why": "One return point, and the ball comes back to the flippers instead of loose on the field.",
+      "about": [
+        "dungeon",
+        "boss-cave",
+        "rail"
+      ],
+      "guard": true
     },
     {
       "id": "k-toy",
       "kind": "hypothesis",
       "text": "A dragon toy on the boss cave snaps at the ball as it comes back up and away to the flippers.",
-      "why": "Sells the dragon on the main table; resets the ball to the player."
+      "why": "Sells the dragon on the main table; resets the ball to the player.",
+      "about": [
+        "boss-cave",
+        "dragon"
+      ]
     },
     {
       "id": "k-types",
       "kind": "question",
-      "text": "What are the other 2 dungeon types for each tier?"
+      "text": "What are the other 2 dungeon types for each tier?",
+      "about": [
+        "dungeon",
+        "tier"
+      ]
     },
     {
       "id": "k-sizes",
       "kind": "question",
-      "text": "Final table sizes. Drafts: main 21 × 42 in, dungeons 11 × 15 in, lair 15 × 16 in."
+      "text": "Final table sizes. Drafts: main 21 × 42 in, dungeons 11 × 15 in, lair 15 × 16 in.",
+      "about": [
+        "main-table",
+        "dungeon"
+      ]
     },
     {
       "id": "k-lair",
       "kind": "decision",
-      "text": "The lair is the exception to caves picking the type: a trick shot opens the boss cave only, and one of its 3 layouts is picked at random."
+      "text": "The lair is the exception to caves picking the type: a trick shot opens the boss cave only, and one of its 3 layouts is picked at random.",
+      "about": [
+        "boss-cave",
+        "lair"
+      ],
+      "guard": true
     }
   ],
   "agent": {

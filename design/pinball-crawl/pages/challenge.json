@@ -1129,48 +1129,86 @@
       "id": "k-one-hit",
       "kind": "decision",
       "text": "A basic mob breaks in 1 hit, like a real drop target.",
-      "why": "Pinball feel first: a drop target drops."
+      "why": "Pinball feel first: a drop target drops.",
+      "about": [
+        "mob"
+      ],
+      "guard": true
     },
     {
       "id": "k-armor",
       "kind": "decision",
-      "text": "Armor is extra hits taken before health, and pays no gold until it’s gone."
+      "text": "Armor is extra hits taken before health, and pays no gold until it’s gone.",
+      "about": [
+        "mob",
+        "gold"
+      ],
+      "guard": true
     },
     {
       "id": "k-damage",
       "kind": "decision",
       "text": "Damage items count on armor too: +1 damage takes 2 points off anything.",
-      "why": "Replaces the earlier note that bonus damage was normal on armored targets. Damage is always good."
+      "why": "Replaces the earlier note that bonus damage was normal on armored targets. Damage is always good.",
+      "about": [
+        "damage-item",
+        "mob"
+      ],
+      "guard": true
     },
     {
       "id": "k-read",
       "kind": "decision",
-      "text": "Armor shows as a metal plate that pops off; lamps in front of the mob show what’s left."
+      "text": "Armor shows as a metal plate that pops off; lamps in front of the mob show what’s left.",
+      "about": [
+        "mob"
+      ],
+      "guard": true
     },
     {
       "id": "k-boss",
       "kind": "decision",
-      "text": "A tier 1 boss takes about 5 hits with no items."
+      "text": "A tier 1 boss takes about 5 hits with no items.",
+      "about": [
+        "boss"
+      ]
     },
     {
       "id": "k-order",
       "kind": "decision",
-      "text": "Shot order changes with the loadout, mob weak spots and ordered puzzles."
+      "text": "Shot order changes with the loadout, mob weak spots and ordered puzzles.",
+      "about": [
+        "mob",
+        "item"
+      ]
     },
     {
       "id": "k-tiers",
       "kind": "decision",
-      "text": "Tiers get tougher by a mix of armor, health and harder shots; each layout leans on a different one, a tier’s layouts at a similar level."
+      "text": "Tiers get tougher by a mix of armor, health and harder shots; each layout leans on a different one, a tier’s layouts at a similar level.",
+      "about": [
+        "tier",
+        "dungeon"
+      ]
     },
     {
       "id": "k-numbers",
       "kind": "question",
-      "text": "Hit counts for tier 2 and the lair: tune in the prototype."
+      "text": "Hit counts for tier 2 and the lair: tune in the prototype.",
+      "about": [
+        "tier",
+        "boss"
+      ]
     },
     {
       "id": "k-boss-read",
       "kind": "decision",
-      "text": "Bosses show their health the same way, on the toy (plate and lamps), not on the display."
+      "text": "Bosses show their health the same way, on the toy (plate and lamps), not on the display.",
+      "about": [
+        "boss",
+        "display"
+      ],
+      "guard": true
     }
   ],
   "agent": {

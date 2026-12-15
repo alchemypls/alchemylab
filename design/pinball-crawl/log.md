@@ -1,3 +1,10 @@
+## 2026-12-14 — shape (first draft)
+Decided: nothing new. The shape drafted from decided topics, for review.
+Shape: kinds + 26, things + 14 (the one-offs split out the same day: wizard, amulet, the 4 prototype items, the dragon, the boss cave, the main table, the 3 dungeons, the display, score), was 40 kinds (7 template roots: player, piece, foe, item, resource, place, run; the rest from the topics' own words), links + 20, guards + 30 (29 decisions, 1 hypothesis: gold carry-over) tagged on mechanics, challenge, economy, opposition, structure, setting, session, ui, platform; every knowledge entry has `about`.
+Open: the drain rule (a drain costs a life and wipes both items and gold) lives only in the `failure` summary: no page, so no guard yet. Kind names and the root split are a draft (is a flipper the player? is the rail a place?).
+Page: pages/shape.json (2880 × 2240): the links as a graph (20 kinds, colored by root), the kinds tree, the 30 guards with their kinds (each links to its topic page). Not linked from the overview yet. The words are copied from bible.json and the pages: re-draw it when the shape changes.
+Next: walk the shape with the user; then a `failure` page so the drain rule becomes a guard.
+
 ## 2026-11-14 — bestiary, herbs & alchemy, linked pieces
 Decided: the trees are the kingdom's old alchemy herbs, lore only (setting updated). The dragon's name stays open.
 Pages: opposition gains a Bestiary (goblins, skeletons, mini bosses, the dragon, each with its piece); setting gains Herbs & alchemy with the tree bumper. On the overview the tree bumpers link to setting, the dragon toy and both lair tables to opposition; the tree on the opposition page links to setting. Linked text and pieces show a small arrow icon; topics without a page aren't clickable.

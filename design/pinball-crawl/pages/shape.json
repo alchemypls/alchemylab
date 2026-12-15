@@ -1,0 +1,3445 @@
+{
+  "title": "The Shape",
+  "kicker": "Shape",
+  "updated": "2026-12-15",
+  "background": "#f4efe6",
+  "size": {
+    "width": 2880,
+    "height": 2226
+  },
+  "blocks": [],
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 56,
+      "y": 36,
+      "w": 1500,
+      "h": 82,
+      "text": "The Shape",
+      "size": 60,
+      "weight": 600,
+      "font": "serif"
+    },
+    {
+      "id": "back",
+      "type": "text",
+      "x": 2480,
+      "y": 52,
+      "w": 344,
+      "h": 40,
+      "text": "← Overview",
+      "size": 20,
+      "weight": 600,
+      "align": "right",
+      "valign": "middle",
+      "link": "index"
+    },
+    {
+      "id": "summary",
+      "type": "text",
+      "x": 56,
+      "y": 120,
+      "w": 2200,
+      "h": 90,
+      "text": "What the project is made of, for agents. Kinds are the taxonomy (what sorts exist, nested by “is a”), things the one-offs (◆, only ever one), links the ontology (how they act on each other), guards the rules the build must hold and test. The words here are the data: edit them and bible.json and the topic pages change.",
+      "size": 20,
+      "color": "#6b6257"
+    },
+    {
+      "id": "rule",
+      "type": "line",
+      "name": "header rule",
+      "from": {
+        "x": 56,
+        "y": 236
+      },
+      "to": {
+        "x": 2824,
+        "y": 236
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 3,
+      "arrow": "none"
+    },
+    {
+      "id": "links-label",
+      "type": "text",
+      "x": 56,
+      "y": 256,
+      "w": 800,
+      "h": 30,
+      "text": "Links: how kinds and things act on each other",
+      "size": 19,
+      "weight": 700,
+      "color": "#6b6257",
+      "caps": true
+    },
+    {
+      "id": "n-flipper",
+      "type": "rect",
+      "name": "kind: flipper",
+      "x": 80,
+      "y": 555,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#2f6fd6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-flipper"
+    },
+    {
+      "id": "n-flipper-t",
+      "type": "text",
+      "x": 96,
+      "y": 567,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-flipper",
+      "bind": {
+        "kind": "flipper",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-flipper-k",
+      "type": "text",
+      "x": 96,
+      "y": 601,
+      "w": 228,
+      "h": 24,
+      "text": "player",
+      "size": 13,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "group": "node-flipper"
+    },
+    {
+      "id": "n-item",
+      "type": "rect",
+      "name": "kind: item",
+      "x": 800,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#b8733a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-item"
+    },
+    {
+      "id": "n-item-t",
+      "type": "text",
+      "x": 816,
+      "y": 352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-item",
+      "bind": {
+        "kind": "item",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-item-k",
+      "type": "text",
+      "x": 816,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "item",
+      "size": 13,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "group": "node-item"
+    },
+    {
+      "id": "n-wizard",
+      "type": "rect",
+      "name": "thing: wizard (the ball)",
+      "x": 80,
+      "y": 770,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#2f6fd6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-wizard"
+    },
+    {
+      "id": "n-wizard-g",
+      "type": "text",
+      "x": 96,
+      "y": 782,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-wizard"
+    },
+    {
+      "id": "n-wizard-t",
+      "type": "text",
+      "x": 120,
+      "y": 782,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-wizard",
+      "bind": {
+        "kind": "wizard",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-wizard-k",
+      "type": "text",
+      "x": 96,
+      "y": 816,
+      "w": 228,
+      "h": 24,
+      "text": "one player",
+      "size": 13,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "group": "node-wizard"
+    },
+    {
+      "id": "n-mob",
+      "type": "rect",
+      "name": "kind: mob",
+      "x": 800,
+      "y": 770,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-mob"
+    },
+    {
+      "id": "n-mob-t",
+      "type": "text",
+      "x": 816,
+      "y": 782,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-mob",
+      "bind": {
+        "kind": "mob",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-mob-k",
+      "type": "text",
+      "x": 816,
+      "y": 816,
+      "w": 228,
+      "h": 24,
+      "text": "foe",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-mob"
+    },
+    {
+      "id": "n-gold",
+      "type": "rect",
+      "name": "kind: gold",
+      "x": 440,
+      "y": 555,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#f2c230",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-gold"
+    },
+    {
+      "id": "n-gold-t",
+      "type": "text",
+      "x": 456,
+      "y": 567,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-gold",
+      "bind": {
+        "kind": "gold",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-gold-k",
+      "type": "text",
+      "x": 456,
+      "y": 601,
+      "w": 228,
+      "h": 24,
+      "text": "resource",
+      "size": 13,
+      "weight": 700,
+      "color": "#8a6a10",
+      "caps": true,
+      "group": "node-gold"
+    },
+    {
+      "id": "n-quest",
+      "type": "rect",
+      "name": "kind: quest",
+      "x": 800,
+      "y": 555,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#1f1b16",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-quest"
+    },
+    {
+      "id": "n-quest-t",
+      "type": "text",
+      "x": 816,
+      "y": 567,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-quest",
+      "bind": {
+        "kind": "quest",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-quest-k",
+      "type": "text",
+      "x": 816,
+      "y": 601,
+      "w": 228,
+      "h": 24,
+      "text": "run",
+      "size": 13,
+      "weight": 700,
+      "color": "#1f1b16",
+      "caps": true,
+      "group": "node-quest"
+    },
+    {
+      "id": "n-cave",
+      "type": "rect",
+      "name": "kind: cave",
+      "x": 1160,
+      "y": 770,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-cave"
+    },
+    {
+      "id": "n-cave-t",
+      "type": "text",
+      "x": 1176,
+      "y": 782,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-cave",
+      "bind": {
+        "kind": "cave",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-cave-k",
+      "type": "text",
+      "x": 1176,
+      "y": 816,
+      "w": 228,
+      "h": 24,
+      "text": "piece",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-cave"
+    },
+    {
+      "id": "n-dungeon",
+      "type": "rect",
+      "name": "kind: dungeon",
+      "x": 1520,
+      "y": 770,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#c9a36b",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-dungeon"
+    },
+    {
+      "id": "n-dungeon-t",
+      "type": "text",
+      "x": 1536,
+      "y": 782,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-dungeon",
+      "bind": {
+        "kind": "dungeon",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-dungeon-k",
+      "type": "text",
+      "x": 1536,
+      "y": 816,
+      "w": 228,
+      "h": 24,
+      "text": "place",
+      "size": 13,
+      "weight": 700,
+      "color": "#8a6a3a",
+      "caps": true,
+      "group": "node-dungeon"
+    },
+    {
+      "id": "n-boss-cave",
+      "type": "rect",
+      "name": "thing: boss cave",
+      "x": 1160,
+      "y": 985,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-boss-cave"
+    },
+    {
+      "id": "n-boss-cave-g",
+      "type": "text",
+      "x": 1176,
+      "y": 997,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-boss-cave"
+    },
+    {
+      "id": "n-boss-cave-t",
+      "type": "text",
+      "x": 1200,
+      "y": 997,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-boss-cave",
+      "bind": {
+        "kind": "boss-cave",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-boss-cave-k",
+      "type": "text",
+      "x": 1176,
+      "y": 1031,
+      "w": 228,
+      "h": 24,
+      "text": "one cave",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-boss-cave"
+    },
+    {
+      "id": "n-lair",
+      "type": "rect",
+      "name": "thing: dragon’s lair",
+      "x": 1520,
+      "y": 1200,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#c9a36b",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-lair"
+    },
+    {
+      "id": "n-lair-g",
+      "type": "text",
+      "x": 1536,
+      "y": 1212,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-lair"
+    },
+    {
+      "id": "n-lair-t",
+      "type": "text",
+      "x": 1560,
+      "y": 1212,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-lair",
+      "bind": {
+        "kind": "lair",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-lair-k",
+      "type": "text",
+      "x": 1536,
+      "y": 1246,
+      "w": 228,
+      "h": 24,
+      "text": "one dungeon",
+      "size": 13,
+      "weight": 700,
+      "color": "#8a6a3a",
+      "caps": true,
+      "group": "node-lair"
+    },
+    {
+      "id": "n-main-table",
+      "type": "rect",
+      "name": "thing: main table",
+      "x": 1520,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#c9a36b",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-main-table"
+    },
+    {
+      "id": "n-main-table-g",
+      "type": "text",
+      "x": 1536,
+      "y": 352,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-main-table"
+    },
+    {
+      "id": "n-main-table-t",
+      "type": "text",
+      "x": 1560,
+      "y": 352,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-main-table",
+      "bind": {
+        "kind": "main-table",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-main-table-k",
+      "type": "text",
+      "x": 1536,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "one place",
+      "size": 13,
+      "weight": 700,
+      "color": "#8a6a3a",
+      "caps": true,
+      "group": "node-main-table"
+    },
+    {
+      "id": "n-loot-target",
+      "type": "rect",
+      "name": "kind: loot target",
+      "x": 1160,
+      "y": 555,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-loot-target"
+    },
+    {
+      "id": "n-loot-target-t",
+      "type": "text",
+      "x": 1176,
+      "y": 567,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-loot-target",
+      "bind": {
+        "kind": "loot-target",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-loot-target-k",
+      "type": "text",
+      "x": 1176,
+      "y": 601,
+      "w": 228,
+      "h": 24,
+      "text": "piece",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-loot-target"
+    },
+    {
+      "id": "n-shop",
+      "type": "rect",
+      "name": "kind: shop",
+      "x": 440,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-shop"
+    },
+    {
+      "id": "n-shop-t",
+      "type": "text",
+      "x": 456,
+      "y": 352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-shop",
+      "bind": {
+        "kind": "shop",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-shop-k",
+      "type": "text",
+      "x": 456,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "piece",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-shop"
+    },
+    {
+      "id": "n-amulet",
+      "type": "rect",
+      "name": "thing: amulet",
+      "x": 80,
+      "y": 1200,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#b8733a",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-amulet"
+    },
+    {
+      "id": "n-amulet-g",
+      "type": "text",
+      "x": 96,
+      "y": 1212,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-amulet"
+    },
+    {
+      "id": "n-amulet-t",
+      "type": "text",
+      "x": 120,
+      "y": 1212,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-amulet",
+      "bind": {
+        "kind": "amulet",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-amulet-k",
+      "type": "text",
+      "x": 96,
+      "y": 1246,
+      "w": 228,
+      "h": 24,
+      "text": "one item",
+      "size": 13,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "group": "node-amulet"
+    },
+    {
+      "id": "n-life",
+      "type": "rect",
+      "name": "kind: life",
+      "x": 440,
+      "y": 1200,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#f2c230",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-life"
+    },
+    {
+      "id": "n-life-t",
+      "type": "text",
+      "x": 456,
+      "y": 1212,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-life",
+      "bind": {
+        "kind": "life",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-life-k",
+      "type": "text",
+      "x": 456,
+      "y": 1246,
+      "w": 228,
+      "h": 24,
+      "text": "resource",
+      "size": 13,
+      "weight": 700,
+      "color": "#8a6a10",
+      "caps": true,
+      "group": "node-life"
+    },
+    {
+      "id": "n-boss",
+      "type": "rect",
+      "name": "kind: boss",
+      "x": 800,
+      "y": 985,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-boss"
+    },
+    {
+      "id": "n-boss-t",
+      "type": "text",
+      "x": 816,
+      "y": 997,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-boss",
+      "bind": {
+        "kind": "boss",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-boss-k",
+      "type": "text",
+      "x": 816,
+      "y": 1031,
+      "w": 228,
+      "h": 24,
+      "text": "foe",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-boss"
+    },
+    {
+      "id": "n-shield",
+      "type": "rect",
+      "name": "kind: shield",
+      "x": 800,
+      "y": 1200,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-shield"
+    },
+    {
+      "id": "n-shield-t",
+      "type": "text",
+      "x": 816,
+      "y": 1212,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-shield",
+      "bind": {
+        "kind": "shield",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-shield-k",
+      "type": "text",
+      "x": 816,
+      "y": 1246,
+      "w": 228,
+      "h": 24,
+      "text": "piece",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-shield"
+    },
+    {
+      "id": "n-tier",
+      "type": "rect",
+      "name": "kind: tier",
+      "x": 1520,
+      "y": 985,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#1f1b16",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-tier"
+    },
+    {
+      "id": "n-tier-t",
+      "type": "text",
+      "x": 1536,
+      "y": 997,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-tier",
+      "bind": {
+        "kind": "tier",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-tier-k",
+      "type": "text",
+      "x": 1536,
+      "y": 1031,
+      "w": 228,
+      "h": 24,
+      "text": "run",
+      "size": 13,
+      "weight": 700,
+      "color": "#1f1b16",
+      "caps": true,
+      "group": "node-tier"
+    },
+    {
+      "id": "n-tree",
+      "type": "rect",
+      "name": "kind: tree",
+      "x": 1160,
+      "y": 340,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#9aa0a6",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-tree"
+    },
+    {
+      "id": "n-tree-t",
+      "type": "text",
+      "x": 1176,
+      "y": 352,
+      "w": 228,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-tree",
+      "bind": {
+        "kind": "tree",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-tree-k",
+      "type": "text",
+      "x": 1176,
+      "y": 386,
+      "w": 228,
+      "h": 24,
+      "text": "piece",
+      "size": 13,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "group": "node-tree"
+    },
+    {
+      "id": "n-dragon",
+      "type": "rect",
+      "name": "thing: dragon",
+      "x": 1160,
+      "y": 1200,
+      "w": 260,
+      "h": 84,
+      "fill": "#fbf8f2",
+      "stroke": "#d6332f",
+      "strokeWidth": 3,
+      "radius": 10,
+      "group": "node-dragon"
+    },
+    {
+      "id": "n-dragon-g",
+      "type": "text",
+      "x": 1176,
+      "y": 1212,
+      "w": 22,
+      "h": 30,
+      "text": "◆",
+      "size": 21,
+      "weight": 700,
+      "group": "node-dragon"
+    },
+    {
+      "id": "n-dragon-t",
+      "type": "text",
+      "x": 1200,
+      "y": 1212,
+      "w": 204,
+      "h": 30,
+      "text": "",
+      "size": 21,
+      "weight": 700,
+      "group": "node-dragon",
+      "bind": {
+        "kind": "dragon",
+        "field": "title"
+      }
+    },
+    {
+      "id": "n-dragon-k",
+      "type": "text",
+      "x": 1176,
+      "y": 1246,
+      "w": 228,
+      "h": 24,
+      "text": "one boss",
+      "size": 13,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "group": "node-dragon"
+    },
+    {
+      "id": "l-flipper-carries-item",
+      "type": "line",
+      "name": "link: flipper carries item",
+      "from": {
+        "el": "n-flipper"
+      },
+      "to": {
+        "el": "n-item"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-flipper-carries-item-t",
+      "type": "text",
+      "x": 524,
+      "y": 472,
+      "w": 92,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "flipper-carries-item",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-flipper-hands-its-item-to-wizard",
+      "type": "line",
+      "name": "link: flipper hands its item to wizard",
+      "from": {
+        "el": "n-flipper"
+      },
+      "to": {
+        "el": "n-wizard"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-flipper-hands-its-item-to-wizard-t",
+      "type": "text",
+      "x": 218,
+      "y": 687,
+      "w": 177,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "flipper-hands-its-item-to-wizard",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-wizard-breaks-mob",
+      "type": "line",
+      "name": "link: wizard breaks mob",
+      "from": {
+        "el": "n-wizard"
+      },
+      "to": {
+        "el": "n-mob"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-wizard-breaks-mob-t",
+      "type": "text",
+      "x": 525,
+      "y": 768,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "wizard-breaks-mob",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-mob-pays-gold",
+      "type": "line",
+      "name": "link: mob pays gold",
+      "from": {
+        "el": "n-mob"
+      },
+      "to": {
+        "el": "n-gold"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-mob-pays-gold-t",
+      "type": "text",
+      "x": 705,
+      "y": 687,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "mob-pays-gold",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-quest-spawns-mob",
+      "type": "line",
+      "name": "link: quest spawns mob",
+      "from": {
+        "el": "n-quest"
+      },
+      "to": {
+        "el": "n-mob"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-quest-spawns-mob-t",
+      "type": "text",
+      "x": 938,
+      "y": 687,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "quest-spawns-mob",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-mob-opens-cave",
+      "type": "line",
+      "name": "link: mob opens cave",
+      "from": {
+        "el": "n-mob"
+      },
+      "to": {
+        "el": "n-cave"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-mob-opens-cave-t",
+      "type": "text",
+      "x": 1065,
+      "y": 768,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "mob-opens-cave",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-cave-drops-into-dungeon",
+      "type": "line",
+      "name": "link: cave drops into dungeon",
+      "from": {
+        "el": "n-cave"
+      },
+      "to": {
+        "el": "n-dungeon"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-cave-drops-into-dungeon-t",
+      "type": "text",
+      "x": 1412,
+      "y": 768,
+      "w": 117,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "cave-drops-into-dungeon",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-boss-cave-opens-into-lair",
+      "type": "line",
+      "name": "link: boss-cave opens into lair",
+      "from": {
+        "el": "n-boss-cave"
+      },
+      "to": {
+        "el": "n-lair"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-boss-cave-opens-into-lair-t",
+      "type": "text",
+      "x": 1412,
+      "y": 1117,
+      "w": 117,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "boss-cave-opens-into-lair",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-dungeon-returns-to-main-table",
+      "type": "line",
+      "name": "link: dungeon returns to main-table",
+      "from": {
+        "el": "n-dungeon"
+      },
+      "to": {
+        "el": "n-main-table"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-dungeon-returns-to-main-table-t",
+      "type": "text",
+      "x": 1658,
+      "y": 579,
+      "w": 117,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "dungeon-returns-to-main-table",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-dungeon-offers-loot-target",
+      "type": "line",
+      "name": "link: dungeon offers loot-target",
+      "from": {
+        "el": "n-dungeon"
+      },
+      "to": {
+        "el": "n-loot-target"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-dungeon-offers-loot-target-t",
+      "type": "text",
+      "x": 1425,
+      "y": 687,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "dungeon-offers-loot-target",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-loot-target-replaces-item",
+      "type": "line",
+      "name": "link: loot-target replaces item",
+      "from": {
+        "el": "n-loot-target"
+      },
+      "to": {
+        "el": "n-item"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-loot-target-replaces-item-t",
+      "type": "text",
+      "x": 1060,
+      "y": 472,
+      "w": 100,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "loot-target-replaces-item",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-shop-sells-item",
+      "type": "line",
+      "name": "link: shop sells item",
+      "from": {
+        "el": "n-shop"
+      },
+      "to": {
+        "el": "n-item"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-shop-sells-item-t",
+      "type": "text",
+      "x": 705,
+      "y": 338,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "shop-sells-item",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-gold-buys-item",
+      "type": "line",
+      "name": "link: gold buys item",
+      "from": {
+        "el": "n-gold"
+      },
+      "to": {
+        "el": "n-item"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-gold-buys-item-t",
+      "type": "text",
+      "x": 705,
+      "y": 472,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "gold-buys-item",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-amulet-holds-life",
+      "type": "line",
+      "name": "link: amulet holds life",
+      "from": {
+        "el": "n-amulet"
+      },
+      "to": {
+        "el": "n-life"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-amulet-holds-life-t",
+      "type": "text",
+      "x": 345,
+      "y": 1198,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "amulet-holds-life",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-boss-raises-shield",
+      "type": "line",
+      "name": "link: boss raises shield",
+      "from": {
+        "el": "n-boss"
+      },
+      "to": {
+        "el": "n-shield"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-boss-raises-shield-t",
+      "type": "text",
+      "x": 938,
+      "y": 1117,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "boss-raises-shield",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-tier-holds-dungeon",
+      "type": "line",
+      "name": "link: tier holds dungeon",
+      "from": {
+        "el": "n-tier"
+      },
+      "to": {
+        "el": "n-dungeon"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-tier-holds-dungeon-t",
+      "type": "text",
+      "x": 1658,
+      "y": 902,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "tier-holds-dungeon",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-main-table-holds-cave",
+      "type": "line",
+      "name": "link: main-table holds cave",
+      "from": {
+        "el": "n-main-table"
+      },
+      "to": {
+        "el": "n-cave"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-main-table-holds-cave-t",
+      "type": "text",
+      "x": 1425,
+      "y": 579,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "main-table-holds-cave",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-main-table-holds-shop",
+      "type": "line",
+      "name": "link: main-table holds shop",
+      "from": {
+        "el": "n-main-table"
+      },
+      "to": {
+        "el": "n-shop"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end",
+      "bend": 80
+    },
+    {
+      "id": "l-main-table-holds-shop-t",
+      "type": "text",
+      "x": 1065,
+      "y": 265,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "middle",
+      "bg": "#f4efe6",
+      "bgShape": "pill",
+      "bind": {
+        "link": "main-table-holds-shop",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-main-table-holds-tree",
+      "type": "line",
+      "name": "link: main-table holds tree",
+      "from": {
+        "el": "n-main-table"
+      },
+      "to": {
+        "el": "n-tree"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-main-table-holds-tree-t",
+      "type": "text",
+      "x": 1425,
+      "y": 338,
+      "w": 90,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "main-table-holds-tree",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "l-dragon-fights-in-lair",
+      "type": "line",
+      "name": "link: dragon fights in lair",
+      "from": {
+        "el": "n-dragon"
+      },
+      "to": {
+        "el": "n-lair"
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "end"
+    },
+    {
+      "id": "l-dragon-fights-in-lair-t",
+      "type": "text",
+      "x": 1416,
+      "y": 1198,
+      "w": 109,
+      "h": 36,
+      "text": "",
+      "size": 14,
+      "weight": 600,
+      "color": "#1f1b16",
+      "align": "center",
+      "valign": "bottom",
+      "bind": {
+        "link": "dragon-fights-in-lair",
+        "field": "rel"
+      }
+    },
+    {
+      "id": "kinds-label",
+      "type": "text",
+      "x": 1960,
+      "y": 256,
+      "w": 420,
+      "h": 30,
+      "text": "Kinds: what exists",
+      "size": 19,
+      "weight": 700,
+      "color": "#6b6257",
+      "caps": true
+    },
+    {
+      "id": "kinds-key",
+      "type": "text",
+      "x": 2400,
+      "y": 256,
+      "w": 424,
+      "h": 30,
+      "text": "◆ a thing: only ever one",
+      "size": 16,
+      "color": "#6b6257",
+      "valign": "middle"
+    },
+    {
+      "id": "k-player-bar",
+      "type": "rect",
+      "name": "player color",
+      "x": 1960,
+      "y": 304,
+      "w": 8,
+      "h": 72,
+      "fill": "#2f6fd6",
+      "radius": 4
+    },
+    {
+      "id": "k-player",
+      "type": "text",
+      "x": 1982,
+      "y": 300,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#2f6fd6",
+      "caps": true,
+      "bind": {
+        "kind": "player",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-flipper",
+      "type": "text",
+      "x": 1982,
+      "y": 332,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "flipper",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-wizard-g",
+      "type": "text",
+      "x": 1982,
+      "y": 355,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-wizard",
+      "type": "text",
+      "x": 1999,
+      "y": 355,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "wizard",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-piece-bar",
+      "type": "rect",
+      "name": "piece color",
+      "x": 1960,
+      "y": 412,
+      "w": 8,
+      "h": 187,
+      "fill": "#9aa0a6",
+      "radius": 4
+    },
+    {
+      "id": "k-piece",
+      "type": "text",
+      "x": 1982,
+      "y": 408,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#5b5f63",
+      "caps": true,
+      "bind": {
+        "kind": "piece",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-tree",
+      "type": "text",
+      "x": 1982,
+      "y": 440,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "tree",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-cave",
+      "type": "text",
+      "x": 1982,
+      "y": 463,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "cave",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-boss-cave-g",
+      "type": "text",
+      "x": 1986,
+      "y": 486,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-boss-cave",
+      "type": "text",
+      "x": 2025,
+      "y": 486,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "boss-cave",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-shop",
+      "type": "text",
+      "x": 1982,
+      "y": 509,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "shop",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-loot-target",
+      "type": "text",
+      "x": 1982,
+      "y": 532,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "loot-target",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-shield",
+      "type": "text",
+      "x": 1982,
+      "y": 555,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "shield",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-display-g",
+      "type": "text",
+      "x": 1982,
+      "y": 578,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-display",
+      "type": "text",
+      "x": 1999,
+      "y": 578,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "display",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-foe-bar",
+      "type": "rect",
+      "name": "foe color",
+      "x": 1960,
+      "y": 635,
+      "w": 8,
+      "h": 118,
+      "fill": "#d6332f",
+      "radius": 4
+    },
+    {
+      "id": "k-foe",
+      "type": "text",
+      "x": 1982,
+      "y": 631,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#b3202a",
+      "caps": true,
+      "bind": {
+        "kind": "foe",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-mob",
+      "type": "text",
+      "x": 1982,
+      "y": 663,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "mob",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-boss",
+      "type": "text",
+      "x": 1982,
+      "y": 686,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "boss",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-mini-boss-g",
+      "type": "text",
+      "x": 1986,
+      "y": 709,
+      "w": 15,
+      "h": 23,
+      "text": "└",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-mini-boss",
+      "type": "text",
+      "x": 2003,
+      "y": 709,
+      "w": 377,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "mini-boss",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-dragon-g",
+      "type": "text",
+      "x": 1986,
+      "y": 732,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-dragon",
+      "type": "text",
+      "x": 2025,
+      "y": 732,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "dragon",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-item-bar",
+      "type": "rect",
+      "name": "item color",
+      "x": 1960,
+      "y": 789,
+      "w": 8,
+      "h": 233,
+      "fill": "#b8733a",
+      "radius": 4
+    },
+    {
+      "id": "k-item",
+      "type": "text",
+      "x": 1982,
+      "y": 785,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#9a5c2a",
+      "caps": true,
+      "bind": {
+        "kind": "item",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-damage-item",
+      "type": "text",
+      "x": 1982,
+      "y": 817,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "damage-item",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-iron-sword-g",
+      "type": "text",
+      "x": 1986,
+      "y": 840,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-iron-sword",
+      "type": "text",
+      "x": 2025,
+      "y": 840,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "iron-sword",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-element-item",
+      "type": "text",
+      "x": 1982,
+      "y": 863,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "element-item",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-fire-staff-g",
+      "type": "text",
+      "x": 1986,
+      "y": 886,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-fire-staff",
+      "type": "text",
+      "x": 2025,
+      "y": 886,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "fire-staff",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-gold-item",
+      "type": "text",
+      "x": 1982,
+      "y": 909,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "gold-item",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-coin-purse-g",
+      "type": "text",
+      "x": 1986,
+      "y": 932,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-coin-purse",
+      "type": "text",
+      "x": 2025,
+      "y": 932,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "coin-purse",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-control-item",
+      "type": "text",
+      "x": 1982,
+      "y": 955,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "control-item",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-guardian-ward-g",
+      "type": "text",
+      "x": 1986,
+      "y": 978,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-guardian-ward",
+      "type": "text",
+      "x": 2025,
+      "y": 978,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "guardian-ward",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-amulet-g",
+      "type": "text",
+      "x": 1982,
+      "y": 1001,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-amulet",
+      "type": "text",
+      "x": 1999,
+      "y": 1001,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "amulet",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-resource-bar",
+      "type": "rect",
+      "name": "resource color",
+      "x": 2400,
+      "y": 304,
+      "w": 8,
+      "h": 95,
+      "fill": "#f2c230",
+      "radius": 4
+    },
+    {
+      "id": "k-resource",
+      "type": "text",
+      "x": 2422,
+      "y": 300,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#8a6a10",
+      "caps": true,
+      "bind": {
+        "kind": "resource",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-gold",
+      "type": "text",
+      "x": 2422,
+      "y": 332,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "gold",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-life",
+      "type": "text",
+      "x": 2422,
+      "y": 355,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "life",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-score-g",
+      "type": "text",
+      "x": 2422,
+      "y": 378,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-score",
+      "type": "text",
+      "x": 2439,
+      "y": 378,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "score",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-place-bar",
+      "type": "rect",
+      "name": "place color",
+      "x": 2400,
+      "y": 435,
+      "w": 8,
+      "h": 164,
+      "fill": "#c9a36b",
+      "radius": 4
+    },
+    {
+      "id": "k-place",
+      "type": "text",
+      "x": 2422,
+      "y": 431,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#8a6a3a",
+      "caps": true,
+      "bind": {
+        "kind": "place",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-dungeon",
+      "type": "text",
+      "x": 2422,
+      "y": 463,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "dungeon",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-goblin-warren-g",
+      "type": "text",
+      "x": 2426,
+      "y": 486,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-goblin-warren",
+      "type": "text",
+      "x": 2465,
+      "y": 486,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "goblin-warren",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-crypt-g",
+      "type": "text",
+      "x": 2426,
+      "y": 509,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-crypt",
+      "type": "text",
+      "x": 2465,
+      "y": 509,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "crypt",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-lair-g",
+      "type": "text",
+      "x": 2426,
+      "y": 532,
+      "w": 37,
+      "h": 23,
+      "text": "└ ◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-lair",
+      "type": "text",
+      "x": 2465,
+      "y": 532,
+      "w": 355,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "lair",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-rail",
+      "type": "text",
+      "x": 2422,
+      "y": 555,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "rail",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-main-table-g",
+      "type": "text",
+      "x": 2422,
+      "y": 578,
+      "w": 15,
+      "h": 23,
+      "text": "◆",
+      "size": 17,
+      "color": "#6b6257"
+    },
+    {
+      "id": "t-main-table",
+      "type": "text",
+      "x": 2439,
+      "y": 578,
+      "w": 381,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "main-table",
+        "field": "title"
+      }
+    },
+    {
+      "id": "k-run-bar",
+      "type": "rect",
+      "name": "run color",
+      "x": 2400,
+      "y": 635,
+      "w": 8,
+      "h": 72,
+      "fill": "#1f1b16",
+      "radius": 4
+    },
+    {
+      "id": "k-run",
+      "type": "text",
+      "x": 2422,
+      "y": 631,
+      "w": 400,
+      "h": 30,
+      "text": "",
+      "size": 20,
+      "weight": 700,
+      "color": "#1f1b16",
+      "caps": true,
+      "bind": {
+        "kind": "run",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-tier",
+      "type": "text",
+      "x": 2422,
+      "y": 663,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "tier",
+        "field": "title"
+      }
+    },
+    {
+      "id": "t-quest",
+      "type": "text",
+      "x": 2422,
+      "y": 686,
+      "w": 398,
+      "h": 23,
+      "text": "",
+      "size": 17,
+      "bind": {
+        "kind": "quest",
+        "field": "title"
+      }
+    },
+    {
+      "id": "rule2",
+      "type": "line",
+      "name": "guards rule",
+      "from": {
+        "x": 56,
+        "y": 1340
+      },
+      "to": {
+        "x": 2824,
+        "y": 1340
+      },
+      "stroke": "#1f1b16",
+      "strokeWidth": 2,
+      "arrow": "none"
+    },
+    {
+      "id": "guards-label",
+      "type": "text",
+      "x": 56,
+      "y": 1360,
+      "w": 1800,
+      "h": 30,
+      "text": "Guards: rules the build must hold and test",
+      "size": 19,
+      "weight": 700,
+      "color": "#6b6257",
+      "caps": true
+    },
+    {
+      "id": "g-mechanics-k-ride-a",
+      "type": "text",
+      "x": 56,
+      "y": 1410,
+      "w": 880,
+      "h": 20,
+      "text": "mechanics k-ride  ·  wizard (the ball) · flipper · item",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "mechanics"
+    },
+    {
+      "id": "g-mechanics-k-ride",
+      "type": "text",
+      "x": 56,
+      "y": 1432,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "mechanics",
+        "knowledge": "k-ride",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-mechanics-k-stay-a",
+      "type": "text",
+      "x": 56,
+      "y": 1486,
+      "w": 880,
+      "h": 20,
+      "text": "mechanics k-stay  ·  item · flipper · guardian ward",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "mechanics"
+    },
+    {
+      "id": "g-mechanics-k-stay",
+      "type": "text",
+      "x": 56,
+      "y": 1508,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "mechanics",
+        "knowledge": "k-stay",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-mechanics-k-stack-a",
+      "type": "text",
+      "x": 56,
+      "y": 1562,
+      "w": 880,
+      "h": 20,
+      "text": "mechanics k-stack  ·  item · flipper",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "mechanics"
+    },
+    {
+      "id": "g-mechanics-k-stack",
+      "type": "text",
+      "x": 56,
+      "y": 1584,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "mechanics",
+        "knowledge": "k-stack",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-mechanics-k-passive-a",
+      "type": "text",
+      "x": 56,
+      "y": 1638,
+      "w": 880,
+      "h": 20,
+      "text": "mechanics k-passive  ·  amulet · item",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "mechanics"
+    },
+    {
+      "id": "g-mechanics-k-passive",
+      "type": "text",
+      "x": 56,
+      "y": 1660,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "mechanics",
+        "knowledge": "k-passive",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-challenge-k-one-hit-a",
+      "type": "text",
+      "x": 56,
+      "y": 1714,
+      "w": 880,
+      "h": 20,
+      "text": "challenge k-one-hit  ·  mob",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "challenge"
+    },
+    {
+      "id": "g-challenge-k-one-hit",
+      "type": "text",
+      "x": 56,
+      "y": 1736,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "challenge",
+        "knowledge": "k-one-hit",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-challenge-k-armor-a",
+      "type": "text",
+      "x": 56,
+      "y": 1790,
+      "w": 880,
+      "h": 20,
+      "text": "challenge k-armor  ·  mob · gold",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "challenge"
+    },
+    {
+      "id": "g-challenge-k-armor",
+      "type": "text",
+      "x": 56,
+      "y": 1812,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "challenge",
+        "knowledge": "k-armor",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-challenge-k-damage-a",
+      "type": "text",
+      "x": 56,
+      "y": 1866,
+      "w": 880,
+      "h": 20,
+      "text": "challenge k-damage  ·  damage item · mob",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "challenge"
+    },
+    {
+      "id": "g-challenge-k-damage",
+      "type": "text",
+      "x": 56,
+      "y": 1888,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "challenge",
+        "knowledge": "k-damage",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-challenge-k-read-a",
+      "type": "text",
+      "x": 56,
+      "y": 1942,
+      "w": 880,
+      "h": 20,
+      "text": "challenge k-read  ·  mob",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "challenge"
+    },
+    {
+      "id": "g-challenge-k-read",
+      "type": "text",
+      "x": 56,
+      "y": 1964,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "challenge",
+        "knowledge": "k-read",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-challenge-k-boss-read-a",
+      "type": "text",
+      "x": 56,
+      "y": 2018,
+      "w": 880,
+      "h": 20,
+      "text": "challenge k-boss-read  ·  boss · dot-matrix display",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "challenge"
+    },
+    {
+      "id": "g-challenge-k-boss-read",
+      "type": "text",
+      "x": 56,
+      "y": 2040,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "challenge",
+        "knowledge": "k-boss-read",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-economy-k-gold-a",
+      "type": "text",
+      "x": 56,
+      "y": 2094,
+      "w": 880,
+      "h": 20,
+      "text": "economy k-gold  ·  mob · tree · gold",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "economy"
+    },
+    {
+      "id": "g-economy-k-gold",
+      "type": "text",
+      "x": 56,
+      "y": 2116,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "economy",
+        "knowledge": "k-gold",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-economy-k-spend-a",
+      "type": "text",
+      "x": 980,
+      "y": 1410,
+      "w": 880,
+      "h": 20,
+      "text": "economy k-spend  ·  gold · shop",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "economy"
+    },
+    {
+      "id": "g-economy-k-spend",
+      "type": "text",
+      "x": 980,
+      "y": 1432,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "economy",
+        "knowledge": "k-spend",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-economy-k-restock-a",
+      "type": "text",
+      "x": 980,
+      "y": 1486,
+      "w": 880,
+      "h": 20,
+      "text": "economy k-restock  ·  shop · dungeon",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "economy"
+    },
+    {
+      "id": "g-economy-k-restock",
+      "type": "text",
+      "x": 980,
+      "y": 1508,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "economy",
+        "knowledge": "k-restock",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-economy-k-pool-a",
+      "type": "text",
+      "x": 980,
+      "y": 1562,
+      "w": 880,
+      "h": 20,
+      "text": "economy k-pool  ·  loot target · shop · item",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "economy"
+    },
+    {
+      "id": "g-economy-k-pool",
+      "type": "text",
+      "x": 980,
+      "y": 1584,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "economy",
+        "knowledge": "k-pool",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-economy-k-carry-a",
+      "type": "text",
+      "x": 980,
+      "y": 1638,
+      "w": 880,
+      "h": 20,
+      "text": "economy k-carry  ·  gold · dungeon  ·  to try",
+      "size": 12,
+      "weight": 700,
+      "color": "#b4532a",
+      "font": "mono",
+      "link": "economy"
+    },
+    {
+      "id": "g-economy-k-carry",
+      "type": "text",
+      "x": 980,
+      "y": 1660,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "economy",
+        "knowledge": "k-carry",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-setting-k-herbs-a",
+      "type": "text",
+      "x": 980,
+      "y": 1714,
+      "w": 880,
+      "h": 20,
+      "text": "setting k-herbs  ·  tree",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "setting"
+    },
+    {
+      "id": "g-setting-k-herbs",
+      "type": "text",
+      "x": 980,
+      "y": 1736,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "setting",
+        "knowledge": "k-herbs",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-structure-k-caves-a",
+      "type": "text",
+      "x": 980,
+      "y": 1790,
+      "w": 880,
+      "h": 20,
+      "text": "structure k-caves  ·  cave · mob",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "structure"
+    },
+    {
+      "id": "g-structure-k-caves",
+      "type": "text",
+      "x": 980,
+      "y": 1812,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "structure",
+        "knowledge": "k-caves",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-structure-k-type-a",
+      "type": "text",
+      "x": 980,
+      "y": 1866,
+      "w": 880,
+      "h": 20,
+      "text": "structure k-type  ·  cave · dungeon · tier",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "structure"
+    },
+    {
+      "id": "g-structure-k-type",
+      "type": "text",
+      "x": 980,
+      "y": 1888,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "structure",
+        "knowledge": "k-type",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-structure-k-return-a",
+      "type": "text",
+      "x": 980,
+      "y": 1942,
+      "w": 880,
+      "h": 20,
+      "text": "structure k-return  ·  dungeon · boss cave · rail",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "structure"
+    },
+    {
+      "id": "g-structure-k-return",
+      "type": "text",
+      "x": 980,
+      "y": 1964,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "structure",
+        "knowledge": "k-return",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-structure-k-lair-a",
+      "type": "text",
+      "x": 980,
+      "y": 2018,
+      "w": 880,
+      "h": 20,
+      "text": "structure k-lair  ·  boss cave · dragon’s lair",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "structure"
+    },
+    {
+      "id": "g-structure-k-lair",
+      "type": "text",
+      "x": 980,
+      "y": 2040,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "structure",
+        "knowledge": "k-lair",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-opposition-k-phases-a",
+      "type": "text",
+      "x": 980,
+      "y": 2094,
+      "w": 880,
+      "h": 20,
+      "text": "opposition k-phases  ·  boss · shield",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "opposition"
+    },
+    {
+      "id": "g-opposition-k-phases",
+      "type": "text",
+      "x": 980,
+      "y": 2116,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "opposition",
+        "knowledge": "k-phases",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-opposition-k-attacks-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1410,
+      "w": 880,
+      "h": 20,
+      "text": "opposition k-attacks  ·  boss",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "opposition"
+    },
+    {
+      "id": "g-opposition-k-attacks",
+      "type": "text",
+      "x": 1904,
+      "y": 1432,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "opposition",
+        "knowledge": "k-attacks",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-opposition-k-lair-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1486,
+      "w": 880,
+      "h": 20,
+      "text": "opposition k-lair  ·  boss cave · dragon’s lair",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "opposition"
+    },
+    {
+      "id": "g-opposition-k-lair",
+      "type": "text",
+      "x": 1904,
+      "y": 1508,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "opposition",
+        "knowledge": "k-lair",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-ui-k-rest-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1562,
+      "w": 880,
+      "h": 20,
+      "text": "ui k-rest  ·  dot-matrix display · score · gold · life · quest",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "ui"
+    },
+    {
+      "id": "g-ui-k-rest",
+      "type": "text",
+      "x": 1904,
+      "y": 1584,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "ui",
+        "knowledge": "k-rest",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-ui-k-items-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1638,
+      "w": 880,
+      "h": 20,
+      "text": "ui k-items  ·  flipper · item · dot-matrix display",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "ui"
+    },
+    {
+      "id": "g-ui-k-items",
+      "type": "text",
+      "x": 1904,
+      "y": 1660,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "ui",
+        "knowledge": "k-items",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-ui-k-overlay-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1714,
+      "w": 880,
+      "h": 20,
+      "text": "ui k-overlay  ·  dot-matrix display",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "ui"
+    },
+    {
+      "id": "g-ui-k-overlay",
+      "type": "text",
+      "x": 1904,
+      "y": 1736,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "ui",
+        "knowledge": "k-overlay",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-ui-k-boss-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1790,
+      "w": 880,
+      "h": 20,
+      "text": "ui k-boss  ·  boss · dot-matrix display",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "ui"
+    },
+    {
+      "id": "g-ui-k-boss",
+      "type": "text",
+      "x": 1904,
+      "y": 1812,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "ui",
+        "knowledge": "k-boss",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-session-k-carry-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1866,
+      "w": 880,
+      "h": 20,
+      "text": "session k-carry  ·  run · item · gold · life",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "session"
+    },
+    {
+      "id": "g-session-k-carry",
+      "type": "text",
+      "x": 1904,
+      "y": 1888,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "session",
+        "knowledge": "k-carry",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-session-k-layouts-a",
+      "type": "text",
+      "x": 1904,
+      "y": 1942,
+      "w": 880,
+      "h": 20,
+      "text": "session k-layouts  ·  run · main table",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "session"
+    },
+    {
+      "id": "g-session-k-layouts",
+      "type": "text",
+      "x": 1904,
+      "y": 1964,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "session",
+        "knowledge": "k-layouts",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-platform-k-physics-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2018,
+      "w": 880,
+      "h": 20,
+      "text": "platform k-physics  ·  main table · dungeon",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "platform"
+    },
+    {
+      "id": "g-platform-k-physics",
+      "type": "text",
+      "x": 1904,
+      "y": 2040,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "platform",
+        "knowledge": "k-physics",
+        "field": "text"
+      }
+    },
+    {
+      "id": "g-platform-k-paths-a",
+      "type": "text",
+      "x": 1904,
+      "y": 2094,
+      "w": 880,
+      "h": 20,
+      "text": "platform k-paths  ·  rail",
+      "size": 12,
+      "weight": 700,
+      "color": "#6b6257",
+      "font": "mono",
+      "link": "platform"
+    },
+    {
+      "id": "g-platform-k-paths",
+      "type": "text",
+      "x": 1904,
+      "y": 2116,
+      "w": 880,
+      "h": 46,
+      "text": "",
+      "size": 16,
+      "bind": {
+        "page": "platform",
+        "knowledge": "k-paths",
+        "field": "text"
+      }
+    }
+  ]
+}

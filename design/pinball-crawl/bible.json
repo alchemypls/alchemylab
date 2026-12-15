@@ -225,5 +225,531 @@
       "summary": "Physics feel, camera work, content load (9 unique dungeon tables), terraforming breaking tables."
     }
   ],
-  "accent": "#34d399"
+  "accent": "#34d399",
+  "kinds": [
+    {
+      "id": "player",
+      "title": "Player",
+      "status": "decided",
+      "summary": "What the player is or controls."
+    },
+    {
+      "id": "piece",
+      "title": "Piece",
+      "status": "decided",
+      "summary": "Things in play the ball hits or passes."
+    },
+    {
+      "id": "foe",
+      "title": "Foe",
+      "status": "decided",
+      "summary": "What pushes back."
+    },
+    {
+      "id": "item",
+      "title": "Item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "Carried on a flipper; the ball takes its effect."
+    },
+    {
+      "id": "resource",
+      "title": "Resource",
+      "status": "decided",
+      "summary": "What is counted, earned and lost."
+    },
+    {
+      "id": "place",
+      "title": "Place",
+      "status": "decided",
+      "summary": "Where play happens and how places join."
+    },
+    {
+      "id": "run",
+      "title": "Run",
+      "topic": "session",
+      "status": "decided",
+      "summary": "One game: about 15 minutes, ends when the dragon falls or the last life is lost.",
+      "has": [
+        "layout: one of 2–3 hand-made main tables, picked at the start"
+      ],
+      "states": [
+        "playing",
+        "won",
+        "lost"
+      ]
+    },
+    {
+      "id": "flipper",
+      "title": "Flipper",
+      "is": "player",
+      "topic": "controls",
+      "status": "decided",
+      "summary": "The only input. Each flipper carries one item.",
+      "has": [
+        "item slot: 1, shown as a color on the bat"
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Tree",
+      "is": "piece",
+      "topic": "opposition",
+      "status": "decided",
+      "summary": "A bumper in the way: not an enemy, pays nothing. Lore: the kingdom’s alchemy herbs."
+    },
+    {
+      "id": "cave",
+      "title": "Cave",
+      "is": "piece",
+      "topic": "structure",
+      "status": "decided",
+      "summary": "3 on the main table; opened by breaking the mobs in front of it.",
+      "states": [
+        "closed",
+        "open"
+      ]
+    },
+    {
+      "id": "shop",
+      "title": "Shop",
+      "is": "piece",
+      "topic": "economy",
+      "status": "decided",
+      "summary": "3 in town: cheap (about 3), mid (about 6), dear (about 10). Holds the ball; a flipper press picks the side.",
+      "has": [
+        "price",
+        "stock: restocked after each dungeon"
+      ]
+    },
+    {
+      "id": "loot-target",
+      "title": "Loot target",
+      "is": "piece",
+      "topic": "economy",
+      "status": "decided",
+      "summary": "1 of 3 in a dungeon after the encounter; hitting one gives its item free."
+    },
+    {
+      "id": "mob",
+      "title": "Mob",
+      "is": "foe",
+      "topic": "challenge",
+      "status": "decided",
+      "summary": "A red drop target. Basic: 1 health, no armor.",
+      "has": [
+        "health",
+        "armor: extra hits taken first, shown by a plate and lamps"
+      ],
+      "states": [
+        "up",
+        "armored",
+        "broken"
+      ]
+    },
+    {
+      "id": "boss",
+      "title": "Boss",
+      "is": "foe",
+      "topic": "opposition",
+      "status": "decided",
+      "summary": "A moving toy fought in 2 phases.",
+      "has": [
+        "health",
+        "armor",
+        "plate and lamps on the toy"
+      ],
+      "states": [
+        "dodging",
+        "shielded (half health)",
+        "beaten"
+      ]
+    },
+    {
+      "id": "mini-boss",
+      "title": "Mini boss",
+      "is": "boss",
+      "topic": "opposition",
+      "status": "decided",
+      "summary": "Wanders onto the main table as a random encounter, or guards a lair layout."
+    },
+    {
+      "id": "shield",
+      "title": "Shield",
+      "is": "piece",
+      "topic": "opposition",
+      "status": "decided",
+      "summary": "The targets a boss raises at half health; breaking them opens a window to hit it."
+    },
+    {
+      "id": "damage-item",
+      "title": "Damage item",
+      "is": "item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "Adds damage to every hit."
+    },
+    {
+      "id": "element-item",
+      "title": "Element item",
+      "is": "item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "Changes how hits land (fire; ice and lightning open)."
+    },
+    {
+      "id": "gold-item",
+      "title": "Gold item",
+      "is": "item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "Changes what breaks pay."
+    },
+    {
+      "id": "control-item",
+      "title": "Control item",
+      "is": "item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "Changes the ball’s fate (saves, holds)."
+    },
+    {
+      "id": "gold",
+      "title": "Gold",
+      "is": "resource",
+      "topic": "economy",
+      "status": "decided",
+      "summary": "Earned from mob breaks, spent only in shops, all lost on a drain."
+    },
+    {
+      "id": "life",
+      "title": "Life",
+      "is": "resource",
+      "topic": "failure",
+      "status": "decided",
+      "summary": "3 from the amulet; an item or two can add one."
+    },
+    {
+      "id": "dungeon",
+      "title": "Dungeon",
+      "is": "place",
+      "topic": "structure",
+      "status": "decided",
+      "summary": "A table below the main one: its own flippers, an exit sealed until the encounter is beaten.",
+      "states": [
+        "sealed",
+        "cleared"
+      ]
+    },
+    {
+      "id": "rail",
+      "title": "Rail",
+      "is": "place",
+      "topic": "platform",
+      "status": "decided",
+      "summary": "A scripted path between tables (drops and returns), never simulated."
+    },
+    {
+      "id": "tier",
+      "title": "Tier",
+      "is": "run",
+      "topic": "goals",
+      "status": "decided",
+      "summary": "A step of the run: 3 dungeon types, harder by armor, health or harder shots."
+    },
+    {
+      "id": "quest",
+      "title": "Quest",
+      "is": "run",
+      "topic": "core-loop",
+      "status": "decided",
+      "summary": "Spawns mobs on the main table; breaking the ones before a cave opens it."
+    }
+  ],
+  "things": [
+    {
+      "id": "wizard",
+      "title": "Wizard (the ball)",
+      "of": "player",
+      "topic": "characters",
+      "status": "decided",
+      "summary": "The ball is the tiny wizard.",
+      "has": [
+        "current item: from the last flipper to hit it"
+      ],
+      "states": [
+        "in play",
+        "held (shop)",
+        "on a rail",
+        "drained"
+      ]
+    },
+    {
+      "id": "boss-cave",
+      "title": "Boss cave",
+      "of": "cave",
+      "topic": "structure",
+      "status": "decided",
+      "summary": "Where every dungeon exit returns; after dungeon 2 a trick shot opens it into the lair.",
+      "states": [
+        "closed",
+        "open"
+      ]
+    },
+    {
+      "id": "display",
+      "title": "Dot-matrix display",
+      "of": "piece",
+      "topic": "ui",
+      "status": "decided",
+      "summary": "The whole interface, above the table.",
+      "states": [
+        "rest: score, gold, lives, quest",
+        "event (a few seconds)"
+      ]
+    },
+    {
+      "id": "dragon",
+      "title": "Dragon",
+      "of": "boss",
+      "topic": "characters",
+      "status": "decided",
+      "summary": "The final boss: holds the tome, fought in the lair."
+    },
+    {
+      "id": "iron-sword",
+      "title": "Iron sword",
+      "of": "damage-item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "+1 damage."
+    },
+    {
+      "id": "fire-staff",
+      "title": "Fire staff",
+      "of": "element-item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "Hits on armor count double."
+    },
+    {
+      "id": "coin-purse",
+      "title": "Coin purse",
+      "of": "gold-item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "2 gold a break."
+    },
+    {
+      "id": "guardian-ward",
+      "title": "Guardian ward",
+      "of": "control-item",
+      "topic": "mechanics",
+      "status": "decided",
+      "summary": "Saves one drain, then breaks."
+    },
+    {
+      "id": "amulet",
+      "title": "Amulet",
+      "of": "item",
+      "topic": "controls",
+      "status": "decided",
+      "summary": "The only passive: holds the lives. Not on a flipper."
+    },
+    {
+      "id": "score",
+      "title": "Score",
+      "of": "resource",
+      "topic": "session",
+      "status": "decided",
+      "summary": "Points for every hit, plus bonuses: dungeons cleared, lives left, the dragon."
+    },
+    {
+      "id": "main-table",
+      "title": "Main table",
+      "of": "place",
+      "topic": "structure",
+      "status": "decided",
+      "summary": "The ruined kingdom’s countryside, on top: trees, town, 3 caves, the dragon’s peak."
+    },
+    {
+      "id": "goblin-warren",
+      "title": "Goblin warren",
+      "of": "dungeon",
+      "topic": "opposition",
+      "status": "decided",
+      "summary": "Tier 1: break 3 goblins."
+    },
+    {
+      "id": "crypt",
+      "title": "Crypt",
+      "of": "dungeon",
+      "topic": "opposition",
+      "status": "decided",
+      "summary": "Tier 2: hit 4 skeletons in order; a wrong one raises them all."
+    },
+    {
+      "id": "lair",
+      "title": "Dragon’s lair",
+      "of": "dungeon",
+      "topic": "opposition",
+      "status": "decided",
+      "summary": "The last dungeon: one of 3 layouts at random. Layout A: the dragon dodges on its hoard, then 4 scales shield it."
+    }
+  ],
+  "links": [
+    {
+      "id": "flipper-carries-item",
+      "from": "flipper",
+      "rel": "carries",
+      "to": "item",
+      "status": "decided",
+      "note": "one each"
+    },
+    {
+      "id": "flipper-hands-its-item-to-wizard",
+      "from": "flipper",
+      "rel": "hands its item to",
+      "to": "wizard",
+      "status": "decided",
+      "note": "on every flipper hit, until the other flipper hits it"
+    },
+    {
+      "id": "wizard-breaks-mob",
+      "from": "wizard",
+      "rel": "breaks",
+      "to": "mob",
+      "status": "decided"
+    },
+    {
+      "id": "mob-pays-gold",
+      "from": "mob",
+      "rel": "pays",
+      "to": "gold",
+      "status": "decided",
+      "note": "1 a break; nothing while armored"
+    },
+    {
+      "id": "quest-spawns-mob",
+      "from": "quest",
+      "rel": "spawns",
+      "to": "mob",
+      "status": "decided"
+    },
+    {
+      "id": "mob-opens-cave",
+      "from": "mob",
+      "rel": "opens",
+      "to": "cave",
+      "status": "decided",
+      "note": "the mobs in front of it, once broken"
+    },
+    {
+      "id": "cave-drops-into-dungeon",
+      "from": "cave",
+      "rel": "drops into",
+      "to": "dungeon",
+      "status": "decided",
+      "note": "by a rail; the cave picks the tier’s type"
+    },
+    {
+      "id": "boss-cave-opens-into-lair",
+      "from": "boss-cave",
+      "rel": "opens into",
+      "to": "lair",
+      "status": "decided",
+      "note": "a trick shot, after dungeon 2"
+    },
+    {
+      "id": "dungeon-returns-to-main-table",
+      "from": "dungeon",
+      "rel": "returns to",
+      "to": "main-table",
+      "status": "decided",
+      "note": "up through the boss cave, wires to the inlanes"
+    },
+    {
+      "id": "dungeon-offers-loot-target",
+      "from": "dungeon",
+      "rel": "offers",
+      "to": "loot-target",
+      "status": "decided",
+      "note": "after the encounter: 1 of 3, or exit"
+    },
+    {
+      "id": "loot-target-replaces-item",
+      "from": "loot-target",
+      "rel": "replaces",
+      "to": "item",
+      "status": "decided",
+      "note": "on the last flipper to touch the ball"
+    },
+    {
+      "id": "shop-sells-item",
+      "from": "shop",
+      "rel": "sells",
+      "to": "item",
+      "status": "decided"
+    },
+    {
+      "id": "gold-buys-item",
+      "from": "gold",
+      "rel": "buys",
+      "to": "item",
+      "status": "decided",
+      "note": "only in shops"
+    },
+    {
+      "id": "amulet-holds-life",
+      "from": "amulet",
+      "rel": "holds",
+      "to": "life",
+      "status": "decided"
+    },
+    {
+      "id": "boss-raises-shield",
+      "from": "boss",
+      "rel": "raises",
+      "to": "shield",
+      "status": "decided",
+      "note": "at half health"
+    },
+    {
+      "id": "tier-holds-dungeon",
+      "from": "tier",
+      "rel": "holds",
+      "to": "dungeon",
+      "status": "decided",
+      "note": "3 types"
+    },
+    {
+      "id": "main-table-holds-cave",
+      "from": "main-table",
+      "rel": "holds",
+      "to": "cave",
+      "status": "decided"
+    },
+    {
+      "id": "main-table-holds-shop",
+      "from": "main-table",
+      "rel": "holds",
+      "to": "shop",
+      "status": "decided",
+      "note": "in town"
+    },
+    {
+      "id": "main-table-holds-tree",
+      "from": "main-table",
+      "rel": "holds",
+      "to": "tree",
+      "status": "decided"
+    },
+    {
+      "id": "dragon-fights-in-lair",
+      "from": "dragon",
+      "rel": "fights in",
+      "to": "lair",
+      "status": "decided"
+    }
+  ]
 }

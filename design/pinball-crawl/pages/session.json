@@ -1007,39 +1007,66 @@
     {
       "id": "k-length",
       "kind": "decision",
-      "text": "A full run takes about 15 minutes, with a goal that ends it."
+      "text": "A full run takes about 15 minutes, with a goal that ends it.",
+      "about": [
+        "run"
+      ]
     },
     {
       "id": "k-score",
       "kind": "decision",
-      "text": "Score: pinball points for every hit, plus bonuses for each dungeon cleared, lives left and beating the dragon."
+      "text": "Score: pinball points for every hit, plus bonuses for each dungeon cleared, lives left and beating the dragon.",
+      "about": [
+        "score"
+      ]
     },
     {
       "id": "k-carry",
       "kind": "decision",
       "text": "High scores and unlocks (new items in the pool, new dungeon types) carry over; power never does.",
-      "why": "Variety grows between runs; every run starts equal."
+      "why": "Variety grows between runs; every run starts equal.",
+      "about": [
+        "run",
+        "item",
+        "gold",
+        "life"
+      ],
+      "guard": true
     },
     {
       "id": "k-layouts",
       "kind": "decision",
       "text": "Terraforming is 2–3 hand-made main table layouts; each run picks one.",
-      "why": "Hand-made layouts can be tested, so they can’t break the table’s physics."
+      "why": "Hand-made layouts can be tested, so they can’t break the table’s physics.",
+      "about": [
+        "run",
+        "main-table"
+      ],
+      "guard": true
     },
     {
       "id": "k-unlocks",
       "kind": "question",
-      "text": "What is each unlock, and what earns it?"
+      "text": "What is each unlock, and what earns it?",
+      "about": [
+        "run"
+      ]
     },
     {
       "id": "k-bonus",
       "kind": "question",
-      "text": "How big are the bonuses against points?"
+      "text": "How big are the bonuses against points?",
+      "about": [
+        "score"
+      ]
     },
     {
       "id": "k-resume",
       "kind": "question",
-      "text": "Can a run be paused and resumed later?"
+      "text": "Can a run be paused and resumed later?",
+      "about": [
+        "run"
+      ]
     }
   ],
   "agent": {

@@ -925,43 +925,81 @@
     {
       "id": "k-ride",
       "kind": "decision",
-      "text": "The ball carries the item of the last flipper to hit it, until the other flipper hits it."
+      "text": "The ball carries the item of the last flipper to hit it, until the other flipper hits it.",
+      "about": [
+        "wizard",
+        "flipper",
+        "item"
+      ],
+      "guard": true
     },
     {
       "id": "k-stay",
       "kind": "decision",
-      "text": "Items stay until replaced or a drain wipes both; the guardian ward breaks when it saves a drain."
+      "text": "Items stay until replaced or a drain wipes both; the guardian ward breaks when it saves a drain.",
+      "about": [
+        "item",
+        "flipper",
+        "guardian-ward"
+      ],
+      "guard": true
     },
     {
       "id": "k-kinds",
       "kind": "decision",
-      "text": "Item kinds: damage, elements, gold, control."
+      "text": "Item kinds: damage, elements, gold, control.",
+      "about": [
+        "item"
+      ]
     },
     {
       "id": "k-stack",
       "kind": "decision",
-      "text": "The same item on both flippers doesn’t stack."
+      "text": "The same item on both flippers doesn’t stack.",
+      "about": [
+        "item",
+        "flipper"
+      ],
+      "guard": true
     },
     {
       "id": "k-passive",
       "kind": "decision",
       "text": "The only passive is the amulet holding the lives; everything else is on the flippers.",
-      "why": "Replaces “passive on the ball” in Controls."
+      "why": "Replaces “passive on the ball” in Controls.",
+      "about": [
+        "amulet",
+        "item"
+      ],
+      "guard": true
     },
     {
       "id": "k-proto",
       "kind": "decision",
-      "text": "Prototype items: iron sword (+1 damage), fire staff (armor hits count double), coin purse (2 gold a break), guardian ward (saves one drain)."
+      "text": "Prototype items: iron sword (+1 damage), fire staff (armor hits count double), coin purse (2 gold a break), guardian ward (saves one drain).",
+      "about": [
+        "iron-sword",
+        "fire-staff",
+        "coin-purse",
+        "guardian-ward"
+      ]
     },
     {
       "id": "k-pool",
       "kind": "question",
-      "text": "The full item pool per tier, and what makes a game changer."
+      "text": "The full item pool per tier, and what makes a game changer.",
+      "about": [
+        "item",
+        "tier"
+      ]
     },
     {
       "id": "k-elements",
       "kind": "question",
-      "text": "Ice and lightning: numbers and exact effects."
+      "text": "Ice and lightning: numbers and exact effects.",
+      "about": [
+        "element-item"
+      ]
     }
   ],
   "agent": {
