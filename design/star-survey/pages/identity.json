@@ -1071,7 +1071,7 @@
       "y": 838,
       "w": 110,
       "h": 18,
-      "text": "Cori",
+      "text": "Cor",
       "size": 12,
       "weight": 400,
       "font": "mono",
@@ -1117,7 +1117,7 @@
       "y": 652,
       "w": 724,
       "h": 150,
-      "text": "Short sentences. Numbers over adjectives. Caps only for readouts, buttons and the rail. Cori: warm, one or two lines, always useful. No exclamation marks, no emoji, no \"Oops\".",
+      "text": "Short sentences. Numbers over adjectives. Caps only for readouts, buttons and the rail. Cor: warm, one or two lines, always useful. No exclamation marks, no emoji, no \"Oops\".",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -1248,7 +1248,7 @@
   "agent": {
     "brief": "Identity settles arguments: when a choice is unclear, the pillars in order win. Copy follows the voice rules.",
     "rules": [
-      "Copy check on every Apply step: eyebrows/buttons/rail caps, everything else sentence case; no \"!\" or emoji; Cori lines ≤ 2 sentences.",
+      "Copy check on every Apply step: eyebrows/buttons/rail caps, everything else sentence case; no \"!\" or emoji; Cor lines ≤ 2 sentences.",
       "Any change that puts play between a visitor and Work/Projects/résumé breaks pillar 2: refuse it.",
       "The site README.md and CLAUDE.md \"The Concept\" get this pitch (Docs refresh, Scope)."
     ],

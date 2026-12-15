@@ -57030,7 +57030,7 @@
       "y": 1306,
       "w": 640,
       "h": 30,
-      "text": "The butterfly · C.O-R.I",
+      "text": "The butterfly · C.O.R",
       "size": 20,
       "weight": 700,
       "font": "sans",
@@ -60357,7 +60357,7 @@
       "y": 516,
       "w": 190,
       "h": 22,
-      "text": "Cori",
+      "text": "Cor",
       "size": 14,
       "weight": 700,
       "font": "sans",
@@ -60496,7 +60496,7 @@
       "y": 812,
       "w": 190,
       "h": 54,
-      "text": "Dial sections, 1 next, 2 back, ? Cori.",
+      "text": "Dial sections, 1 next, 2 back, ? Cor.",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -61241,7 +61241,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 1364,
+      "y": 1398,
       "w": 384,
       "h": 30,
       "text": "Quality",
@@ -61257,7 +61257,7 @@
     {
       "type": "status",
       "x": 2448,
-      "y": 1418,
+      "y": 1452,
       "size": 12,
       "topic": "responsive",
       "id": "ov-563"
@@ -61265,7 +61265,7 @@
     {
       "type": "text",
       "x": 2468,
-      "y": 1404,
+      "y": 1438,
       "w": 356,
       "h": 30,
       "text": "",
@@ -61285,7 +61285,7 @@
     {
       "type": "status",
       "x": 2448,
-      "y": 1452,
+      "y": 1486,
       "size": 12,
       "topic": "accessibility",
       "id": "ov-565"
@@ -61293,7 +61293,7 @@
     {
       "type": "text",
       "x": 2468,
-      "y": 1438,
+      "y": 1472,
       "w": 356,
       "h": 30,
       "text": "",
@@ -61313,7 +61313,7 @@
     {
       "type": "status",
       "x": 2448,
-      "y": 1486,
+      "y": 1520,
       "size": 12,
       "topic": "performance",
       "id": "ov-567"
@@ -61321,7 +61321,7 @@
     {
       "type": "text",
       "x": 2468,
-      "y": 1472,
+      "y": 1506,
       "w": 356,
       "h": 30,
       "text": "",
@@ -61340,7 +61340,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 1524,
+      "y": 1558,
       "w": 384,
       "h": 30,
       "text": "Production",
@@ -61356,7 +61356,7 @@
     {
       "type": "status",
       "x": 2448,
-      "y": 1578,
+      "y": 1612,
       "size": 12,
       "topic": "stack",
       "id": "ov-570"
@@ -61364,7 +61364,7 @@
     {
       "type": "text",
       "x": 2468,
-      "y": 1564,
+      "y": 1598,
       "w": 356,
       "h": 30,
       "text": "",
@@ -61383,7 +61383,7 @@
     {
       "type": "status",
       "x": 2448,
-      "y": 1612,
+      "y": 1646,
       "size": 12,
       "topic": "scope",
       "id": "ov-572"
@@ -61391,7 +61391,7 @@
     {
       "type": "text",
       "x": 2468,
-      "y": 1598,
+      "y": 1632,
       "w": 356,
       "h": 30,
       "text": "",
@@ -61745,7 +61745,7 @@
       "y": 1694,
       "w": 266,
       "h": 48,
-      "text": "Cori: a few words, then the orb, comms, rail, an entry",
+      "text": "Cor: a few words, then the orb, comms, rail, an entry",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -62209,7 +62209,7 @@
       "y": 1694,
       "w": 266,
       "h": 48,
-      "text": "a trail remapped: Cori celebrates",
+      "text": "a trail remapped: Cor celebrates",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -62224,7 +62224,7 @@
       "y": 1754,
       "w": 2300,
       "h": 26,
-      "text": "Pause brings him home: field up, Cori back to guiding the site. All the work is on the site; the game is dessert.",
+      "text": "Pause brings him home: field up, Cor back to guiding the site. All the work is on the site; the game is dessert.",
       "size": 16,
       "weight": 400,
       "font": "sans",
@@ -62240,7 +62240,7 @@
       "y": 1840,
       "w": 1500,
       "h": 30,
-      "text": "The game · the same orb, the same Cori",
+      "text": "The game · the same orb, the same Cor",
       "size": 18,
       "weight": 700,
       "font": "sans",
@@ -62851,7 +62851,7 @@
       "y": 2104,
       "w": 190,
       "h": 54,
-      "text": "Cori's: 7 palette sets, 4 patterns.",
+      "text": "Cor's: 7 palette sets, 4 patterns.",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -63619,7 +63619,7 @@
       "y": 1884,
       "w": 836,
       "h": 28,
-      "text": "Cori's lines",
+      "text": "Cor's lines",
       "size": 19,
       "weight": 700,
       "font": "sans",
@@ -63836,7 +63836,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 1960,
+      "y": 1994,
       "w": 384,
       "h": 30,
       "text": "As-is · 2026-11-18",
@@ -63853,7 +63853,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 1990,
+      "y": 2024,
       "w": 384,
       "h": 20,
       "text": "snapshots of the code, never edited",
@@ -63869,7 +63869,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 2020,
+      "y": 2054,
       "w": 186,
       "h": 26,
       "text": "Color",
@@ -63886,7 +63886,7 @@
     {
       "type": "text",
       "x": 2632,
-      "y": 2020,
+      "y": 2054,
       "w": 186,
       "h": 26,
       "text": "Type",
@@ -63903,7 +63903,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 2050,
+      "y": 2084,
       "w": 186,
       "h": 26,
       "text": "Spacing",
@@ -63920,7 +63920,7 @@
     {
       "type": "text",
       "x": 2632,
-      "y": 2050,
+      "y": 2084,
       "w": 186,
       "h": 26,
       "text": "Shape",
@@ -63937,7 +63937,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 2080,
+      "y": 2114,
       "w": 186,
       "h": 26,
       "text": "Motion",
@@ -63954,7 +63954,7 @@
     {
       "type": "text",
       "x": 2632,
-      "y": 2080,
+      "y": 2114,
       "w": 186,
       "h": 26,
       "text": "Containers",
@@ -63971,7 +63971,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 2110,
+      "y": 2144,
       "w": 186,
       "h": 26,
       "text": "Controls",
@@ -63988,7 +63988,7 @@
     {
       "type": "text",
       "x": 2632,
-      "y": 2110,
+      "y": 2144,
       "w": 186,
       "h": 26,
       "text": "Content",
@@ -64005,7 +64005,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 2140,
+      "y": 2174,
       "w": 186,
       "h": 26,
       "text": "Shell",
@@ -64022,7 +64022,7 @@
     {
       "type": "text",
       "x": 2632,
-      "y": 2140,
+      "y": 2174,
       "w": 186,
       "h": 26,
       "text": "Layouts",
@@ -64039,7 +64039,7 @@
     {
       "type": "text",
       "x": 2440,
-      "y": 2180,
+      "y": 2214,
       "w": 384,
       "h": 26,
       "text": "Gaps · what Alchemy built for it",
@@ -64052,6 +64052,34 @@
       "link": "gaps",
       "id": "ov-748",
       "group": "as-is survey"
+    },
+    {
+      "type": "status",
+      "x": 2448,
+      "y": 1360,
+      "size": 12,
+      "topic": "finale",
+      "id": "ov-finale-dot"
+    },
+    {
+      "type": "text",
+      "x": 2468,
+      "y": 1346,
+      "w": 356,
+      "h": 30,
+      "text": "",
+      "size": 18,
+      "weight": 400,
+      "font": "sans",
+      "color": "#FFF4E3",
+      "align": "left",
+      "valign": "top",
+      "bind": {
+        "topic": "finale",
+        "field": "title"
+      },
+      "link": "finale",
+      "id": "ov-finale"
     }
   ],
   "knowledge": [
@@ -64070,5 +64098,12 @@
       "kind": "decision",
       "text": "The overview is drawn from the kit: the site and game screens are the vault set pieces, so it follows every kit edit. Callout titles open their pages."
     }
-  ]
+  ],
+  "agent": {
+    "brief": "The overview of the Star Survey site.",
+    "rules": [
+      "Cor's lines, the résumé and repo links come from the owner: never write them.",
+      "The moth and Cor live on the site's game canvas: the behaviors here are reference for their timing, not code to port."
+    ]
+  }
 }

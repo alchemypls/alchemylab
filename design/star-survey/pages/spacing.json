@@ -2,7 +2,7 @@
   "title": "Spacing & Grid",
   "kicker": "Foundations",
   "topic": "spacing",
-  "updated": "2026-11-22",
+  "updated": "2026-12-15",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -1136,6 +1136,12 @@
       "kind": "hypothesis",
       "text": "Page edge 16 / 24 / 48 per tier for the info bar, HUD and rail.",
       "why": "Derived from the scale; the user wants to look at it first (48 on desktop is further in than today's 24)."
+    },
+    {
+      "why": "Chosen on a side-by-side comparison 2026-11-23; the h-edge leaning can close.",
+      "id": "build-page-edge",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Built with the owner's pick: page edge 12 / 24 / 48 (phone / tablet / desktop), not the proposed 16 / 24 / 48. Info readout and game HUD bars use it; the rail stays 16 from the top."
     }
   ],
   "agent": {

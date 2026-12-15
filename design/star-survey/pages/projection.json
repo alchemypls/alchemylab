@@ -2,7 +2,7 @@
   "title": "Projection",
   "kicker": "Foundations",
   "topic": "projection",
-  "updated": "2026-11-22",
+  "updated": "2026-12-14",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -118,8 +118,8 @@
       "asset": "ss-screen-site",
       "x": 56,
       "y": 268,
-      "w": 880.0,
-      "h": 495.0,
+      "w": 880,
+      "h": 495,
       "layers": [
         "sky",
         "shell",
@@ -135,7 +135,7 @@
       "y": 232,
       "w": 880,
       "h": 24,
-      "text": "A pulse from the orb: the update · appear, section change, Cori lands, every ~12 s",
+      "text": "A pulse from the orb: the update · appear, section change, Cor lands, every ~12 s",
       "size": 15,
       "weight": 700,
       "font": "sans",
@@ -151,8 +151,8 @@
       "asset": "ss-screen-site",
       "x": 984,
       "y": 268,
-      "w": 880.0,
-      "h": 495.0,
+      "w": 880,
+      "h": 495,
       "layers": [
         "sky",
         "shell",
@@ -171,8 +171,8 @@
       "h": 418.6,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.0003,
@@ -1323,8 +1323,8 @@
           0.0022
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1343,8 +1343,8 @@
       "h": 418.8,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.0003,
@@ -2503,8 +2503,8 @@
           0.0022
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -2517,7 +2517,7 @@
     {
       "type": "rect",
       "name": "site 2 not yet drawn",
-      "x": 1004.0,
+      "x": 1004,
       "y": 704.2,
       "w": 141.5,
       "h": 44.3,
@@ -2795,7 +2795,7 @@
       "y": 858,
       "w": 344,
       "h": 46,
-      "text": "appear, section change, Cori lands, and every ~12 s",
+      "text": "appear, section change, Cor lands, and every ~12 s",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -2825,7 +2825,7 @@
       "y": 930,
       "w": 1808,
       "h": 60,
-      "text": "Dropped as too noisy: grain, colour split, tear, rolling band, whole-screen flicker. Kept small: now and then one side or corner drops out and comes back. Never on the sky. The moth and Cori get the same (Avatars). In the game the orb is still the source: the HUD gets the same rings.",
+      "text": "Dropped as too noisy: grain, colour split, tear, rolling band, whole-screen flicker. Kept small: now and then one side or corner drops out and comes back. Never on the sky. The moth and Cor get the same (Avatars). In the game the orb is still the source: the HUD gets the same rings.",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -2840,7 +2840,7 @@
     {
       "id": "k-scope",
       "kind": "decision",
-      "text": "Everything that doesn't give off its own light looks projected, all from the orb: the UI, Cori's plate, the moth and Cori. Text the least, so it reads."
+      "text": "Everything that doesn't give off its own light looks projected, all from the orb: the UI, Cor's plate, the moth and Cor. Text the least, so it reads."
     },
     {
       "id": "k-source",
@@ -2851,7 +2851,7 @@
     {
       "id": "k-recipe",
       "kind": "decision",
-      "text": "Recipe: fine ring scanlines from the orb on surfaces only (1px / 3px, 7%, slow outward drift); low-frequency procedural noise on edges as a slow shimmer / buzz, growing with distance from the orb (0.5 → 2.5px); the pulse is the update: a ring from the orb that draws things in and gives the noise a new pattern, on appear, section change, Cori landing and every ~12 s. The pulse lights everything it passes: the line, the corner ticks and a glow, in a band around the ring.",
+      "text": "Recipe: fine ring scanlines from the orb on surfaces only (1px / 3px, 7%, slow outward drift); low-frequency procedural noise on edges as a slow shimmer / buzz, growing with distance from the orb (0.5 → 2.5px); the pulse is the update: a ring from the orb that draws things in and gives the noise a new pattern, on appear, section change, Cor landing and every ~12 s. The pulse lights everything it passes: the line, the corner ticks and a glow, in a band around the ring.",
       "why": "User: rings finer; noise a slow shimmer/buzz; a pulse changes/updates it."
     },
     {
@@ -2888,8 +2888,74 @@
     {
       "id": "k-draw-in",
       "kind": "decision",
-      "text": "The pulse rewrites the page in place: a switch keeps the windows (the 1st Frame becomes the 1st Frame, pinned pieces stay) and each one's content turns into the new as the ring from the orb reaches it, nearest first; only a first visit draws the page in from faint. Cori stays where she was. Calm: the plain fade.",
+      "text": "The pulse rewrites the page in place: a switch keeps the windows (the 1st Frame becomes the 1st Frame, pinned pieces stay) and each one's content turns into the new as the ring from the orb reaches it, nearest first; only a first visit draws the page in from faint. Cor stays where she was. Calm: the plain fade.",
       "why": "User, 2026-11-22: \"have the pulse draw in the new page... that is how the UI works, so it needs to follow the continuity.\" User, 2026-11-22: the reset between page switches was too much; \"the pulse comes through and rewrites/updates the projections.\""
+    },
+    {
+      "why": "The brief left these numbers to tune on screen.",
+      "id": "build-projection-tune",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Built at the leaning numbers: rings 1px/3px at signal 7% (UI) and 10% (avatars), drift 1px/s, shimmer 0.5/1.4/2.5px by distance (three filters, not continuous), pulse 1.4px/ms every 12 s, lit band 14px, dropouts every 5–18 s ÷ farness. Ready to tune on the real site."
+    },
+    {
+      "why": "Splitting the Menu from its Detail would show one section's list next to another's detail for ~100 ms. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-rewrite-windows",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Rewrite in place uses two windows: the first Frame (readout / intro) and the Menu + Detail block, plus the info readout. Each updates when the ring reaches its nearest point. Menu and Detail update together, not separately."
+    },
+    {
+      "why": "Owner asked for every part of the UI to carry the projection; rings need a surface.",
+      "id": "build-projection-lines",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Lines and marks with no surface (rail line/dots/stems, leaders, the info rule, C.O.R's leader and pointers) get the shimmer by distance and a 320 ms pulse-light when the ring reaches them; no rings, no dropouts."
+    },
+    {
+      "why": "Story counts silk and the red thread as overlay; a full-screen SVG filter on the canvas would cost too much on integrated GPUs.",
+      "id": "build-projection-canvas-lines",
+      "kind": "evidence",
+      "text": "From the build (1299d20): On the game canvas the silk and the red strings shimmer (noise on their points, 0.5→2.5 px by distance from the orb) and the pulse lights them through a source-atop band on the overlay canvas; fireworks draw after it and are untouched."
+    },
+    {
+      "why": "The rail had no surface for the rings; the owner redesigned it (2026-11-23). Controls' 'glowing gold dot' for the current section becomes the full moon.",
+      "id": "build-rail-rings",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Owner's answer, built: the rail is projected too. It's a line with gaps for its pips, and the pips are lunar phases: the current section is the full moon (gold), the others wane with distance from it (gibbous, quarter, crescent, then new = the outline alone), each lit on the side facing the current section. Each pip is a small projected surface (scan rings, shimmer, the pulse, dropouts on its outline) and changes phase when the pulse reaches it; the line segments shimmer and light like the other lines."
+    },
+    {
+      "why": "Owner: 'the star node overlay … the stars themselves shouldn't have the projected effect as it's there' (the Story rule).",
+      "id": "build-star-nodes",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The stars' game cues moved off the star onto an overlay node: a thin ring just outside each star not lit yet (pale and faint far off, warming to the star's colour as the moth nears; grey dashed on another constellation's star while tying). Projected: shimmer, the pulse, dropouts. Shown in play only (and always without WebGL, where it stands in for the star). The flame shader no longer gets the rim/muted cues: the star is real sky and stays as it is. The target ring and the reach ring shimmer too."
+    },
+    {
+      "why": "Owner asked for the projection on the red string.",
+      "id": "build-red-string-projected",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The red string now has the full line treatment: shimmer (since 98b6426), lit by the pulse, at 90% like the UI's overlay, and now and then one string drops out for about a second. Its colour #A4101C is unchanged."
+    },
+    {
+      "why": "Owner (2026-11-23): the dropout 'erases parts of the object and then comes back'; it should read as 'oh, it's like a projection', not 'something's wrong with the UI'.",
+      "id": "build-dropout-flickers",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Dropouts flicker instead of vanishing. One shared set (shared/lib/flicker.ts), picked at random each time, weighted 5 / 4 / 2: stutter (260–420 ms, blinks in and out and jumps 1–2 px), waver (0.7–1.1 s, dims to ~0.2–0.5 and back with trembles), fade (1–1.5 s, fades to nothing, holds, flicks back in two blinks). The same curves on frame sides, corner ticks, the rail's moons, the orb, the avatars' rims (with the jump), red strings and star nodes. Timing unchanged: every 5–18 s per surface, sooner far from the orb."
+    },
+    {
+      "why": "Owner: instead of just flicking, parts 'crack and code falls out, and when the pulse comes it rebuilds'. Colour = the object it fell from; alchemy symbols welcome. Not yet: leaders and rail line, the game's canvas marks (strings, nodes, wing rims), and the moth's glitter as falling code. Owner, 2026-11-24, after the first prototype: bits smaller and noisier, less sharp; no flying back, the pulse makes two passes to repair.",
+      "id": "build-projection-cracks",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Owner's direction (2026-11-24), prototyped on the DOM overlay: most dropouts (75%) now crack instead of flicker. A stretch of a frame's side (16–90 px), a corner tick or a rail moon breaks out, and its 'code' spills from the gap and tumbles down fading: 0/1 mostly, sometimes the four alchemical elements (drawn: △ fire, ▽ water, barred △ air, barred ▽ earth) or the planetary metals ☉ ☽ ☿ ♀ ♂ ♃ ♄ with ⊕ ⊖ ✶, in the colour of what broke. The gap stays open (at least 1.5 s) until the pulse comes, which repairs it in two passes: the ring rebuilds the missing shape in code (scrambling 0/1 laid along the gap or over the mark), and an echo ring 400 ms behind it (fainter, sent only when something's cracked) restores the line. The fallen code just falls and fades. Bits are 7 px, soft (a 3 px glow), jittering and flipping as they fall. At most 3 cracks open at once (past that a dropout flickers); round sides (the orb ring) still flicker; text never cracks; calm has none. One fixed canvas (shared/ui/effects/debris.ts, z 45) draws it, running only while something's cracked."
+    },
+    {
+      "why": "Owner (2026-11-24): replace most flickering with the crack, everywhere; the glitter becomes part of the projection. Violet glitter (brief: a character colour) is retired by the owner.",
+      "id": "build-cracks-everywhere",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Cracks now reach the rest of the overlay. DOM lines (useProjectedLine): leaders and C.O.R's pointers crack along the path (the gap cut with its dash; code laid along the path, following it as it moves); the rail line, stems and info rule crack as bars (short pieces break whole); lines drop out every 8–24 s, 75% crack. Game canvas (game/fx/canvasCracks.ts): red strings, star nodes and the moth's and C.O.R's wing rims crack a 12–34% stretch, spill their code onto the page's debris layer in their colour (strings #A4101C, nodes their ring colour, rims signal), and the same two-pass pulse rebuilds them; max 3 open on the canvas. A crack whose owner goes away (faded for play) mends at once. The moth's glitter is now teal code: 0/1 flipping, its glints an element or metal, over a faint teal halo; still the boost gauge, still ¼ in calm."
+    },
+    {
+      "why": "The owner wanted the wake and warp to grow at top speed, in the projection effect; the design's warp assumed washi art behind the moth.",
+      "id": "build-momentum-streaks",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The live game's speed warp: the wake is drawn as the projection's scanlines (1px every 3px, signal teal, rim-style dropouts) along the path. It grows with rush (speed past cruise) and is off at cruise. The art warp shader has no background to bend in play."
     }
   ],
   "agent": {

@@ -2,7 +2,7 @@
   "title": "Responsive",
   "kicker": "Quality",
   "topic": "responsive",
-  "updated": "2026-11-22",
+  "updated": "2026-12-15",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -24,10 +24,10 @@
       "type": "asset",
       "name": "orb stick",
       "asset": "ss-orb",
-      "x": 211.0,
+      "x": 211,
       "y": 283.5,
-      "w": 510.0,
-      "h": 425.0,
+      "w": 510,
+      "h": 425,
       "layers": [
         "rings",
         "button-2",
@@ -327,7 +327,7 @@
       "y": 496,
       "w": 196,
       "h": 70,
-      "text": "SIDE · ? · left of the ring (key C)\ngame + site: Cori\n(guide / help)",
+      "text": "SIDE · ? · left of the ring (key C)\ngame + site: Cor\n(guide / help)",
       "size": 12,
       "weight": 400,
       "font": "sans",
@@ -613,14 +613,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 1078.6,
-      "y": 481.0,
+      "y": 481,
       "w": 13.7,
       "h": 0.7,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.333,
@@ -631,8 +631,8 @@
           0.111
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -645,14 +645,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 1051.9,
-      "y": 476.0,
+      "y": 476,
       "w": 40.4,
       "h": 5.6,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.109,
@@ -687,8 +687,8 @@
           0.012
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -701,14 +701,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 1039.1,
-      "y": 471.0,
+      "y": 471,
       "w": 53.2,
       "h": 9.6,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.08,
@@ -755,8 +755,8 @@
           0.007
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -769,14 +769,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 1026.8,
-      "y": 466.0,
+      "y": 466,
       "w": 65.5,
       "h": 14.3,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.063,
@@ -835,8 +835,8 @@
           0.005
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -849,14 +849,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 1013.6,
-      "y": 461.0,
+      "y": 461,
       "w": 78.7,
       "h": 20.3,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.051,
@@ -927,8 +927,8 @@
           0.003
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -941,14 +941,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 1005.8,
-      "y": 456.0,
+      "y": 456,
       "w": 86.5,
-      "h": 24.0,
+      "h": 24,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.045,
@@ -1027,8 +1027,8 @@
           0.003
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1041,14 +1041,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 994.4,
-      "y": 451.0,
+      "y": 451,
       "w": 97.9,
       "h": 30.4,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.038,
@@ -1139,8 +1139,8 @@
           0.002
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1153,14 +1153,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 987.1,
-      "y": 446.0,
+      "y": 446,
       "w": 105.2,
       "h": 34.5,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.035,
@@ -1259,8 +1259,8 @@
           0.002
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1273,14 +1273,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 978.3,
-      "y": 441.0,
-      "w": 114.0,
+      "y": 441,
+      "w": 114,
       "h": 39.9,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.032,
@@ -1387,8 +1387,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1401,14 +1401,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 971.2,
-      "y": 436.0,
+      "y": 436,
       "w": 121.1,
       "h": 44.3,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.029,
@@ -1523,8 +1523,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1537,14 +1537,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 964.2,
-      "y": 431.0,
+      "y": 431,
       "w": 128.1,
       "h": 48.7,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.027,
@@ -1667,8 +1667,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1681,14 +1681,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 957.3,
-      "y": 426.0,
-      "w": 135.0,
+      "y": 426,
+      "w": 135,
       "h": 53.2,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.025,
@@ -1819,8 +1819,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1833,14 +1833,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 948.9,
-      "y": 421.0,
+      "y": 421,
       "w": 143.4,
       "h": 59.4,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.023,
@@ -1979,8 +1979,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -1993,14 +1993,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 942.2,
-      "y": 416.0,
+      "y": 416,
       "w": 150.1,
       "h": 64.1,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.021,
@@ -2147,8 +2147,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -2161,14 +2161,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 935.6,
-      "y": 411.0,
+      "y": 411,
       "w": 156.7,
       "h": 68.8,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.02,
@@ -2323,8 +2323,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -2337,14 +2337,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 929.1,
-      "y": 406.0,
+      "y": 406,
       "w": 163.2,
       "h": 73.6,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.018,
@@ -2507,8 +2507,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -2520,15 +2520,15 @@
       "id": "kit-22",
       "type": "poly",
       "name": "ph menu scanline",
-      "x": 930.0,
-      "y": 401.0,
+      "x": 930,
+      "y": 401,
       "w": 162.3,
       "h": 70.1,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.019,
@@ -2687,8 +2687,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -2701,14 +2701,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 929.6,
-      "y": 396.0,
+      "y": 396,
       "w": 162.7,
       "h": 68.3,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.02,
@@ -2867,8 +2867,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -2881,14 +2881,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 929.3,
-      "y": 391.0,
-      "w": 163.0,
+      "y": 391,
+      "w": 163,
       "h": 66.6,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.02,
@@ -3047,8 +3047,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -3060,15 +3060,15 @@
       "id": "kit-25",
       "type": "poly",
       "name": "ph menu scanline",
-      "x": 929.0,
-      "y": 386.0,
+      "x": 929,
+      "y": 386,
       "w": 163.3,
       "h": 64.9,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.02,
@@ -3227,8 +3227,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -3241,14 +3241,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 930.5,
-      "y": 381.0,
+      "y": 381,
       "w": 161.8,
       "h": 61.8,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.021,
@@ -3403,8 +3403,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -3417,14 +3417,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 930.3,
-      "y": 376.0,
+      "y": 376,
       "w": 161.9,
       "h": 60.3,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.021,
@@ -3579,8 +3579,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -3593,14 +3593,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 930.2,
-      "y": 371.0,
+      "y": 371,
       "w": 162.1,
       "h": 58.8,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.022,
@@ -3755,8 +3755,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -3769,14 +3769,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 930.1,
-      "y": 366.0,
+      "y": 366,
       "w": 162.2,
       "h": 57.4,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.022,
@@ -3931,8 +3931,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -3945,14 +3945,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 928.5,
-      "y": 361.0,
+      "y": 361,
       "w": 163.8,
       "h": 57.3,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.022,
@@ -4107,8 +4107,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -4121,14 +4121,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 928.4,
-      "y": 356.0,
+      "y": 356,
       "w": 163.9,
-      "h": 56.0,
+      "h": 56,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.022,
@@ -4283,8 +4283,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -4297,14 +4297,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 928.3,
-      "y": 351.0,
-      "w": 164.0,
+      "y": 351,
+      "w": 164,
       "h": 54.8,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.022,
@@ -4459,8 +4459,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -4473,14 +4473,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 928.3,
-      "y": 346.0,
-      "w": 164.0,
+      "y": 346,
+      "w": 164,
       "h": 53.6,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.022,
@@ -4635,8 +4635,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -4649,14 +4649,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 930.5,
-      "y": 341.0,
+      "y": 341,
       "w": 161.8,
       "h": 50.9,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.023,
@@ -4807,8 +4807,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -4821,14 +4821,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 930.5,
-      "y": 336.0,
+      "y": 336,
       "w": 161.8,
       "h": 49.8,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.023,
@@ -4979,8 +4979,8 @@
           0.001
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -4999,8 +4999,8 @@
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.028,
@@ -5127,8 +5127,8 @@
           0.009
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -5147,8 +5147,8 @@
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.038,
@@ -5243,8 +5243,8 @@
           0.024
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -5263,8 +5263,8 @@
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.049,
@@ -5339,8 +5339,8 @@
           0.037
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -5354,13 +5354,13 @@
       "name": "ph menu scanline",
       "x": 929.4,
       "y": 333.4,
-      "w": 61.0,
+      "w": 61,
       "h": 29.3,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.063,
@@ -5419,8 +5419,8 @@
           0.052
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -5435,12 +5435,12 @@
       "x": 929.4,
       "y": 332.7,
       "w": 48.4,
-      "h": 24.0,
+      "h": 24,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.08,
@@ -5487,8 +5487,8 @@
           0.07
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -5502,13 +5502,13 @@
       "name": "ph menu scanline",
       "x": 929.5,
       "y": 332.4,
-      "w": 36.0,
+      "w": 36,
       "h": 18.5,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.108,
@@ -5543,8 +5543,8 @@
           0.099
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -5557,14 +5557,14 @@
       "type": "poly",
       "name": "ph menu scanline",
       "x": 928.3,
-      "y": 333.0,
+      "y": 333,
       "w": 23.9,
       "h": 12.8,
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.163,
@@ -5587,8 +5587,8 @@
           0.156
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -5607,8 +5607,8 @@
       "open": true,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.331,
@@ -5619,8 +5619,8 @@
           0.325
         ],
         [
-          1.0,
-          0.0
+          1,
+          0
         ]
       ],
       "fill": "none",
@@ -6055,7 +6055,7 @@
       "x": 1223.2,
       "y": 428.8,
       "w": 25.6,
-      "h": 24.0,
+      "h": 24,
       "layers": [
         "art",
         "projection",
@@ -6649,10 +6649,10 @@
       "type": "asset",
       "name": "phone orb",
       "asset": "ss-orb",
-      "x": 1011.0,
+      "x": 1011,
       "y": 517.5,
-      "w": 102.0,
-      "h": 85.0,
+      "w": 102,
+      "h": 85,
       "layers": [
         "glow",
         "rings",
@@ -6682,10 +6682,10 @@
       "type": "asset",
       "name": "phone orb",
       "asset": "ss-orb",
-      "x": 1235.0,
+      "x": 1235,
       "y": 517.5,
-      "w": 102.0,
-      "h": 85.0,
+      "w": 102,
+      "h": 85,
       "layers": [
         "glow",
         "rings",
@@ -6705,18 +6705,18 @@
     {
       "id": "k-orb-stick",
       "kind": "decision",
-      "text": "The orb is the controller (user sketch, 2026-11-19; mapping revised the same day): the center disc is a stick, and pressing it is button 1 (a tap: down and up without moving); the ring has one press zone, button 2 at the top (thumb tip); a side button left of the ring for Cori (guide / help). Same controller for the site and the game.",
+      "text": "The orb is the controller (user sketch, 2026-11-19; mapping revised the same day): the center disc is a stick, and pressing it is button 1 (a tap: down and up without moving); the ring has one press zone, button 2 at the top (thumb tip); a side button left of the ring for Cor (guide / help). Same controller for the site and the game.",
       "why": "One thumb, one object: the orb was already the site's dial; now it also flies the moth."
     },
     {
       "id": "k-game-map",
       "kind": "decision",
-      "text": "Game: stick steers (past 85% of the disc = thruster) · tap the stick (button 1) = tie silk, tap again = let go (slingshot), steering stays free while the silk holds · button 2 = recall · side = Cori."
+      "text": "Game: stick steers (past 85% of the disc = thruster) · tap the stick (button 1) = tie silk, tap again = let go (slingshot), steering stays free while the silk holds · button 2 = recall · side = Cor."
     },
     {
       "id": "k-site-map",
       "kind": "decision",
-      "text": "Site: the stick points at a section on the dial, release to go · tap the stick (button 1) = next entry (opens it), LAUNCH on Play · button 2 = previous entry · side = Cori as a site guide."
+      "text": "Site: the stick points at a section on the dial, release to go · tap the stick (button 1) = next entry (opens it), LAUNCH on Play · button 2 = previous entry · side = Cor as a site guide."
     },
     {
       "id": "k-everywhere",
@@ -6736,7 +6736,7 @@
     {
       "id": "h-cori-site",
       "kind": "hypothesis",
-      "text": "Cori on the site needs her own lines per section (new content) → Scope."
+      "text": "Cor on the site needs her own lines per section (new content) → Scope."
     },
     {
       "id": "d-orb-tap",
@@ -6744,6 +6744,18 @@
       "text": "Button 1 = pressing the stick, told apart from steering as a tap: the pointer goes down and up on the disc within 250ms and under 6px of travel. A press that moves is steering; a release after steering is \"go\" on the site.",
       "why": "On a touch screen a press on the disc also starts steering; a tap keeps both, and tap-to-tie / tap-to-release lets the moth steer while the silk holds.",
       "date": "2026-11-19"
+    },
+    {
+      "why": "Type's floor and the old 320px rail can't coexist on phones.",
+      "id": "build-rail-phone-early",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Phones already show the rail's dots + only the current label (brought forward from Responsive into step 1): at the 10px type floor the six labels overlapped at 390px."
+    },
+    {
+      "why": "At display 28 the title ran under the orb's ? button on phones.",
+      "id": "build-infobar-max-width",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The info readout's width stops short of the orb stick and its side button (100vw − 224 / 288 / 372 px), so long titles wrap; at 390, \"SELECTED WORKS\" and \"INITIATE SIMULATION\" take two lines."
     }
   ],
   "agent": {
@@ -6751,8 +6763,8 @@
     "rules": [
       "OrbStick (home/base/OrbStick.tsx, replaces Orb.tsx + gem/Diamond.tsx): fixed bottom/right = page edge (+ env(safe-area-inset-*)), z-30; size 136 / tablet 168 / desktop 200. Pointer Events (touch + mouse, touch-action none). Zones by where a pointer goes DOWN: inside 70% radius = stick (a tap on it = button 1: up within 250ms and under 6px of travel; anything else steers); ring within ±50° of 12 o'clock = button 2; the rest of the ring = nothing. Side button: a separate <button>, an arc segment left of the ring (~9 o'clock, outside it), guide / help.",
       "Stick output: vector = (pointer − center) / innerRadius, clamped to 1; dead zone 0.12. Game: writes g.stick = {x, y} (SkyPlay reads it like WASD, analog); |v| > 0.85 = thruster (Shift). Site: angle → the nearest of 6 section notches around the ring (the node follows), commit on release (pushState the hash).",
-      "Buttons, game: tap the stick (button 1) = holdStart, tap again = launch (Space still holds/releases as before); button 2 = recall (R); side = askCori (C). Site: button 1 = next entry in the Menu list (opens it; Readout: scrolls the Frame down a step); on Play = LAUNCH; button 2 = previous entry (Readout: up); side = Cori guide (needs site lines → Scope).",
-      "Button 2 and the side are real <button>s (aria-label \"Recall / previous\", \"Cori, help\"); button 1 also gets a real <button> (\"Silk / next\") hidden under the disc for keyboard and screen readers, and the stick is role=\"slider\"-free: keyboard users already have arrows/WASD. Pressed zone: glow-active in its role color (button 1 gold, button 2 signal, side flame) + PressBurst; navigator.vibrate?.(10). Calm: no burst.",
+      "Buttons, game: tap the stick (button 1) = holdStart, tap again = launch (Space still holds/releases as before); button 2 = recall (R); side = askCori (C). Site: button 1 = next entry in the Menu list (opens it; Readout: scrolls the Frame down a step); on Play = LAUNCH; button 2 = previous entry (Readout: up); side = Cor guide (needs site lines → Scope).",
+      "Button 2 and the side are real <button>s (aria-label \"Recall / previous\", \"Cor, help\"); button 1 also gets a real <button> (\"Silk / next\") hidden under the disc for keyboard and screen readers, and the stick is role=\"slider\"-free: keyboard users already have arrows/WASD. Pressed zone: glow-active in its role color (button 1 gold, button 2 signal, side flame) + PressBurst; navigator.vibrate?.(10). Calm: no burst.",
       "Mirror (hypothesis): a \"LEFT-HANDED\" toggle in LINKS sets localStorage orb-hand=left → left instead of right.",
       "Rail below 600: dots + only the current label (gold); all labels from tablet. Comms below 600: one Button quiet sm \"LINKS\" top-right opening a small Frame (GitHub, résumé, contact, left-handed), Esc / outside tap closes.",
       "Info readout title: display 28 below desktop, hero 48 from desktop. Replace every md: with tablet: or desktop: per this table (Spacing's md: → tablet: rule still holds; the 760 Menu + Detail and hero 48 are desktop:).",
@@ -6760,7 +6772,7 @@
     ],
     "open": [
       "Left-handed mirror (hypothesis)",
-      "Cori site lines (→ Scope)",
+      "Cor site lines (→ Scope)",
       "Page edge 16/24/48 (Spacing hypothesis)"
     ]
   }

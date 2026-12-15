@@ -2,7 +2,7 @@
   "title": "Effects",
   "kicker": "Components",
   "topic": "effects",
-  "updated": "2026-11-22",
+  "updated": "2026-12-15",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -5298,7 +5298,19 @@
     {
       "id": "k-cori-fun",
       "kind": "decision",
-      "text": "Story: the fun is Cori's. Silk, the red thread, fireworks and the press bursts are her overlays on the plain work (Story)."
+      "text": "Story: the fun is Cor's. Silk, the red thread, fireworks and the press bursts are her overlays on the plain work (Story)."
+    },
+    {
+      "why": "Owner (2026-11-23): 'if there are only 18 pairs just go with the 18 … while I'm testing the game I can notice ones I dont like'. Any they cut come back as a shorter list.",
+      "id": "build-fireworks-18",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Fireworks: all 18 designs are in play, every centre (disc, rosette, asanoha star) with every ring shape (petal, blade, dot, ray, beads, drop), not a hand-picked 8. Each design's layout and patterns are fixed; its colour set is rolled per firework, weighted warm 5 / cool 2 (measured ≈1 in 6 cool over 6,000). The 7 sets and gold #FFD03B as the brief; patterns shippo, seigaiha, asanoha, ichimatsu only (plain on rays, beads and the small accents); plaid, stripes and dots and their draw code are gone. One set per firework (the old 'second palette' mix is dropped)."
+    },
+    {
+      "why": "Effects, decided.",
+      "id": "build-game-calm",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Game calm (reduced motion), as the brief: fireworks appear open with a 300 ms fade, the art's warp is off, glitter and embers emit × 0.25. One cached media query (game/calm.ts) read live. Flight, camera, silk, star flames and characters unchanged."
     }
   ],
   "agent": {

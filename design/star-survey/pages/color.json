@@ -2,7 +2,7 @@
   "title": "Color",
   "kicker": "Foundations",
   "topic": "color",
-  "updated": "2026-11-22",
+  "updated": "2026-12-15",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -1164,7 +1164,7 @@
       "y": 563,
       "w": 640,
       "h": 28,
-      "text": "alerts, deep fire (Cori: alert)",
+      "text": "alerts, deep fire (Cor: alert)",
       "size": 16,
       "weight": 400,
       "font": "sans",
@@ -1336,7 +1336,7 @@
       "y": 695,
       "w": 640,
       "h": 28,
-      "text": "panels, Cori's plate, HUD backs",
+      "text": "panels, Cor's plate, HUD backs",
       "size": 16,
       "weight": 400,
       "font": "sans",
@@ -1537,7 +1537,7 @@
       "y": 478,
       "w": 200,
       "h": 16,
-      "text": "C.O-R.I",
+      "text": "C.O.R",
       "size": 10,
       "weight": 400,
       "font": "sans",
@@ -2096,8 +2096,14 @@
     {
       "id": "k-cori-moods",
       "kind": "decision",
-      "text": "Cori's moods color her live dot and plate glow: neutral signal, happy gold, curious flame, alert ember; her eyebrow takes the mood color too, except alert (ember fails as small text at 90%), which stays cream. Wine stays off text.",
+      "text": "Cor's moods color her live dot and plate glow: neutral signal, happy gold, curious flame, alert ember; her eyebrow takes the mood color too, except alert (ember fails as small text at 90%), which stays cream. Wine stays off text.",
       "why": "User likes the mood coloring; curious was wine, which fails as text (2.4:1)."
+    },
+    {
+      "why": "Answers the question sent with step 1; Effects' 'characters keep their colors' doesn't cover the moth's purple.",
+      "id": "build-moth-body-color",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Owner, 2026-11-23: moth body goes plum. Built: the purple leading edges and margins and the eye rims (lunaMoth PURPLE, EYE_RIM) → plum #38194C. Wings stay green (still the open wing question)."
     }
   ],
   "agent": {
@@ -2110,7 +2116,7 @@
       "Darks: #080c18/α, #0a0e1a, black/65, #04010a, #0a0520 → surface (keep α) · #000, bg-black, body background → void.",
       "Tarot back: deleted with the flip cards (Containers, 2026-11-19); its 13 purples, purple-100/400/500 and rgba(168,85,247,α) go with it.",
       "Gold: #C9A84C, #F0D890 → gold · #8B7530 → flame · drop-shadow rgba(201,168,76,.4) → gold/40.",
-      "Status: yellow-400/80 (signal close) → gold · red-400 → ember · Cori moods: neutral → signal, happy → gold, curious → flame, alert → ember on the dot and glow, her eyebrow cream (ember fails as small text at the UI's 90%).",
+      "Status: yellow-400/80 (signal close) → gold · red-400 → ember · Cor moods: neutral → signal, happy → gold, curious → flame, alert → ember on the dot and glow, her eyebrow cream (ember fails as small text at the UI's 90%).",
       "SUPERSEDED by Effects (2026-11-19): character colors (butterfly fire, embers, moth, red string, glitter) stay as they are — do not map them. Was: Fire (butterfly, embers): [255,236,150] → gold-light (mix gold + text), [255,168,40] / [255,150,50] → flame, [214,64,16] / [210,60,20] → ember, [170,48,10] / [150,30,8] / [110,30,18] → wine · fire glows rgba(255,170,80,α) → flame/α · rgba(255,205,90,α) → gold/α · rgba(200,200,210,α) → text-faint/α.",
       "Moth body rgb(72,40,98) / [76,44,104] → plum. Moth wings: wait for the open question.",
       "Crystal effect color sets (context.tsx:83-85) use only tokens; the exact sets are decided in Effects. Fireworks: wait for Effects.",

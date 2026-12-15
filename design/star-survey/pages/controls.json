@@ -2,7 +2,7 @@
   "title": "Controls",
   "kicker": "Components",
   "topic": "controls",
-  "updated": "2026-11-22",
+  "updated": "2026-12-15",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -494,10 +494,10 @@
       "type": "asset",
       "name": "action sm",
       "asset": "ss-button-action",
-      "x": 76.0,
-      "y": 642.0,
-      "w": 96.0,
-      "h": 24.0,
+      "x": 76,
+      "y": 642,
+      "w": 96,
+      "h": 24,
       "texts": {
         "label": "NEXT"
       }
@@ -550,10 +550,10 @@
       "type": "asset",
       "name": "action md",
       "asset": "ss-button-action",
-      "x": 473.0,
-      "y": 638.0,
-      "w": 128.0,
-      "h": 32.0,
+      "x": 473,
+      "y": 638,
+      "w": 128,
+      "h": 32,
       "texts": {
         "label": "OPEN"
       }
@@ -606,10 +606,10 @@
       "type": "asset",
       "name": "action lg",
       "asset": "ss-button-action",
-      "x": 880.0,
-      "y": 634.0,
-      "w": 160.0,
-      "h": 40.0,
+      "x": 880,
+      "y": 634,
+      "w": 160,
+      "h": 40,
       "texts": {
         "label": "LAUNCH SHIP"
       }
@@ -739,10 +739,10 @@
       "type": "asset",
       "name": "disengage",
       "asset": "ss-button-quiet",
-      "x": 1678.0,
-      "y": 484.0,
-      "w": 160.0,
-      "h": 40.0,
+      "x": 1678,
+      "y": 484,
+      "w": 160,
+      "h": 40,
       "texts": {
         "label": "← DISENGAGE"
       }
@@ -911,6 +911,18 @@
       "id": "k-dev-hud",
       "kind": "decision",
       "text": "The game HUD is the orb and Disengage (back to port). Scanner, progress, the controls hint and the dev controls (zoom, lines, unlock, reset) are dev builds only, not part of the design. The boost bar goes too: the moth's trail is the boost indicator."
+    },
+    {
+      "why": "Taking the dev stuff off bit by bit.",
+      "id": "build-scan-complete-color",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Owner, 2026-11-23: the scanner readout is gone entirely (HUD, its store state and the game's per-frame scanner check), not just scan complete. Shape's 'scan complete (gold, one pulse)' alive item no longer applies."
+    },
+    {
+      "why": "Owner, 2026-11-23: take off most of the dev stuff bit by bit.",
+      "id": "build-boost-gauge-removed",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The thruster (boost) gauge is deleted everywhere, the SilkSandbox included; drawSlingshot keeps the slingshot wind-up pips in play and in the sandbox. The trail is the only boost indicator."
     }
   ],
   "agent": {

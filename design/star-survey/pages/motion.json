@@ -2,7 +2,7 @@
   "title": "Motion",
   "kicker": "Foundations",
   "topic": "motion",
-  "updated": "2026-11-22",
+  "updated": "2026-12-15",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -1044,7 +1044,7 @@
       "y": 676,
       "w": 320,
       "h": 34,
-      "text": "Cori dot, live dots",
+      "text": "Cor dot, live dots",
       "size": 17,
       "weight": 700,
       "font": "sans",
@@ -1074,7 +1074,7 @@
       "y": 716,
       "w": 320,
       "h": 34,
-      "text": "Cori idles",
+      "text": "Cor idles",
       "size": 17,
       "weight": 700,
       "font": "sans",
@@ -1351,6 +1351,12 @@
       "id": "k-section-draw",
       "kind": "decision",
       "text": "A section change is the projection's draw-in (Projection k-draw-in): the pulse leaves the orb at 1.4px/ms and each block flickers on as it passes (about 1 s across a desktop screen), instead of the 300ms rise-in. Calm keeps the fade."
+    },
+    {
+      "why": "Owner's backlog todo 5: no jump between game and site, a slight zoom then settle, the moth bursting into bits that regenerate in the tank and digitize back at its last spot.",
+      "id": "build-beam-transitions",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Game ↔ site transition: the moth goes as projection code (the crack glyphs) between the sky and the orb's tank and digitizes in 3 px scanlines; the shell fades with a 1.04 → 1 scale; the site's sky stays where play was left. Calm: fades only."
     }
   ],
   "agent": {
@@ -1360,7 +1366,7 @@
       "src/components/shared/lib/motion.ts: export DUR = { fast: .15, base: .2, enter: .3, slow: .5, scene: 1 } and EASE = { standard: [.4,0,.2,1], enter: [0,0,.2,1], exit: [.4,0,1,1] }; framer transitions import these.",
       "Map: duration .15 → fast · .2, .22 → base · .3 → enter · .5, .6 → slow · 1 → scene · CSS duration-300 (hover glows, opacity) → base · [0.4,0,0.2,1] → standard · \"easeOut\", ease-out → enter · exits (AnimatePresence exit) use exit easing and one step down.",
       "Stagger: deck staggerChildren .1, delayChildren .15 stay.",
-      "Calm: wrap the app in <MotionConfig reducedMotion=\"user\">. CSS: @media (prefers-reduced-motion: reduce) stops animate-spin (orb ring), animate-twinkle, animate-pulse, animate-ping, and sets scroll-behavior: auto. Projection: drift, shimmer and the timed pulse stop; Cori appears instead of flying (Projection, Orb & Cori). Leader lines: when reduced, show them whole instead of drawing the stroke in. Navigation scrollTo behavior \"smooth\" → \"auto\" when reduced.",
+      "Calm: wrap the app in <MotionConfig reducedMotion=\"user\">. CSS: @media (prefers-reduced-motion: reduce) stops animate-spin (orb ring), animate-twinkle, animate-pulse, animate-ping, and sets scroll-behavior: auto. Projection: drift, shimmer and the timed pulse stop; Cor appears instead of flying (Projection, Orb & Cor). Leader lines: when reduced, show them whole instead of drawing the stroke in. Navigation scrollTo behavior \"smooth\" → \"auto\" when reduced.",
       "Game: expose prefersReducedMotion (matchMedia) to the sim/render layer; cosmetic fx (glitter, firework flashes, sparkles) read it. Amounts come from Effects. Flight, camera and silk physics never change."
     ],
     "open": [

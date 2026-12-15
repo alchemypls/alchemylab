@@ -1,8 +1,8 @@
 {
-  "title": "Orb & Cori",
+  "title": "Orb & Cor",
   "kicker": "Components",
   "topic": "orb",
-  "updated": "2026-11-22",
+  "updated": "2026-12-14",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -71,7 +71,7 @@
       "y": 138,
       "w": 1808,
       "h": 60,
-      "text": "The orb is the transmitter and the controller; the moth lives in it. Cori is the guide and the fun. One orb and one Cori, on the site and in the game.",
+      "text": "The orb is the transmitter and the controller; the moth lives in it. Cor is the guide and the fun. One orb and one Cor, on the site and in the game.",
       "size": 22,
       "weight": 400,
       "font": "sans",
@@ -98,7 +98,7 @@
     },
     {
       "type": "text",
-      "x": 56.0,
+      "x": 56,
       "y": 232,
       "w": 432,
       "h": 24,
@@ -115,7 +115,7 @@
     {
       "type": "rect",
       "name": "state 1 sky",
-      "x": 56.0,
+      "x": 56,
       "y": 268,
       "w": 432,
       "h": 290,
@@ -129,9 +129,9 @@
       "type": "ellipse",
       "name": "state 1 nebula",
       "x": 185.6,
-      "y": 297.0,
+      "y": 297,
       "w": 237.6,
-      "h": 203.0,
+      "h": 203,
       "fill": "#7a4a32",
       "stroke": "none",
       "strokeWidth": 1,
@@ -148,7 +148,7 @@
       "type": "ellipse",
       "name": "state 1 nebula 2",
       "x": 77.6,
-      "y": 413.0,
+      "y": 413,
       "w": 151.2,
       "h": 130.5,
       "fill": "#38194C",
@@ -166,7 +166,7 @@
     {
       "type": "ellipse",
       "name": "state 1 star",
-      "x": 359.0,
+      "x": 359,
       "y": 391.7,
       "w": 2,
       "h": 2,
@@ -192,7 +192,7 @@
     {
       "type": "ellipse",
       "name": "state 1 star",
-      "x": 375.0,
+      "x": 375,
       "y": 399.9,
       "w": 4,
       "h": 4,
@@ -296,7 +296,7 @@
     {
       "type": "ellipse",
       "name": "state 1 star",
-      "x": 427.0,
+      "x": 427,
       "y": 329.6,
       "w": 4,
       "h": 4,
@@ -322,7 +322,7 @@
     {
       "type": "ellipse",
       "name": "state 1 star",
-      "x": 151.0,
+      "x": 151,
       "y": 316.9,
       "w": 2,
       "h": 2,
@@ -335,7 +335,7 @@
     {
       "type": "ellipse",
       "name": "state 1 star",
-      "x": 74.0,
+      "x": 74,
       "y": 457.1,
       "w": 4,
       "h": 4,
@@ -349,10 +349,10 @@
       "type": "asset",
       "name": "orb",
       "asset": "ss-orb",
-      "x": 134.0,
-      "y": 288.0,
-      "w": 276.0,
-      "h": 230.0,
+      "x": 134,
+      "y": 288,
+      "w": 276,
+      "h": 230,
       "layers": [
         "glow",
         "rings",
@@ -370,7 +370,7 @@
       "x": 243.2,
       "y": 380.8,
       "w": 57.6,
-      "h": 54.0,
+      "h": 54,
       "layers": [
         "folded",
         "projection",
@@ -383,11 +383,11 @@
       "type": "line",
       "name": "s1 parts leader",
       "from": {
-        "x": 329.0,
+        "x": 329,
         "y": 393.8
       },
       "to": {
-        "x": 478.0,
+        "x": 478,
         "y": 293
       },
       "stroke": "#3DBDB4",
@@ -399,7 +399,7 @@
     {
       "type": "ellipse",
       "name": "s1 parts node",
-      "x": 327.0,
+      "x": 327,
       "y": 391.8,
       "w": 4,
       "h": 4,
@@ -410,7 +410,7 @@
     },
     {
       "type": "text",
-      "x": 344.0,
+      "x": 344,
       "y": 286,
       "w": 130,
       "h": 30,
@@ -428,10 +428,10 @@
       "name": "s1 link leader",
       "from": {
         "x": 184.6,
-        "y": 357.0
+        "y": 357
       },
       "to": {
-        "x": 68.0,
+        "x": 68,
         "y": 293
       },
       "stroke": "#3DBDB4",
@@ -444,7 +444,7 @@
       "type": "ellipse",
       "name": "s1 link node",
       "x": 182.6,
-      "y": 355.0,
+      "y": 355,
       "w": 4,
       "h": 4,
       "fill": "#3DBDB4",
@@ -454,7 +454,7 @@
     },
     {
       "type": "text",
-      "x": 72.0,
+      "x": 72,
       "y": 286,
       "w": 120,
       "h": 30,
@@ -475,7 +475,7 @@
         "y": 430.6
       },
       "to": {
-        "x": 68.0,
+        "x": 68,
         "y": 515
       },
       "stroke": "#3DBDB4",
@@ -498,7 +498,7 @@
     },
     {
       "type": "text",
-      "x": 72.0,
+      "x": 72,
       "y": 508,
       "w": 160,
       "h": 30,
@@ -544,9 +544,9 @@
       "type": "ellipse",
       "name": "state 2 nebula",
       "x": 644.3,
-      "y": 297.0,
+      "y": 297,
       "w": 237.6,
-      "h": 203.0,
+      "h": 203,
       "fill": "#7a4a32",
       "stroke": "none",
       "strokeWidth": 1,
@@ -563,7 +563,7 @@
       "type": "ellipse",
       "name": "state 2 nebula 2",
       "x": 536.3,
-      "y": 413.0,
+      "y": 413,
       "w": 151.2,
       "h": 130.5,
       "fill": "#38194C",
@@ -698,8 +698,8 @@
     {
       "type": "ellipse",
       "name": "state 2 star",
-      "x": 673.0,
-      "y": 514.0,
+      "x": 673,
+      "y": 514,
       "w": 2,
       "h": 2,
       "fill": "#FFF4E3",
@@ -711,7 +711,7 @@
     {
       "type": "ellipse",
       "name": "state 2 star",
-      "x": 927.0,
+      "x": 927,
       "y": 361.8,
       "w": 3,
       "h": 3,
@@ -724,7 +724,7 @@
     {
       "type": "ellipse",
       "name": "state 2 star",
-      "x": 649.0,
+      "x": 649,
       "y": 369.4,
       "w": 2,
       "h": 2,
@@ -751,7 +751,7 @@
       "type": "ellipse",
       "name": "state 2 star",
       "x": 686.7,
-      "y": 483.0,
+      "y": 483,
       "w": 3,
       "h": 3,
       "fill": "#FFF4E3",
@@ -765,9 +765,9 @@
       "name": "orb",
       "asset": "ss-orb",
       "x": 644.7,
-      "y": 318.0,
-      "w": 252.0,
-      "h": 210.0,
+      "y": 318,
+      "w": 252,
+      "h": 210,
       "layers": [
         "glow",
         "rings",
@@ -785,9 +785,9 @@
       "name": "moth",
       "asset": "ss-moth",
       "x": 756.7,
-      "y": 398.0,
-      "w": 48.0,
-      "h": 45.0,
+      "y": 398,
+      "w": 48,
+      "h": 45,
       "layers": [
         "art",
         "projection",
@@ -814,7 +814,7 @@
         ],
         [
           0.4704,
-          0.0
+          0
         ],
         [
           0.3179,
@@ -833,7 +833,7 @@
           0.3694
         ],
         [
-          0.0,
+          0,
           0.5209
         ],
         [
@@ -854,7 +854,7 @@
         ],
         [
           0.5153,
-          1.0
+          1
         ],
         [
           0.6704,
@@ -869,7 +869,7 @@
           0.804
         ],
         [
-          1.0,
+          1,
           0.6704
         ]
       ],
@@ -929,7 +929,7 @@
       "name": "s2 b2 leader",
       "from": {
         "x": 774.7,
-        "y": 335.0
+        "y": 335
       },
       "to": {
         "x": 526.7,
@@ -945,7 +945,7 @@
       "type": "ellipse",
       "name": "s2 b2 node",
       "x": 772.7,
-      "y": 333.0,
+      "y": 333,
       "w": 4,
       "h": 4,
       "fill": "#3DBDB4",
@@ -1017,7 +1017,7 @@
       "name": "s2 cori leader",
       "from": {
         "x": 664.7,
-        "y": 431.0
+        "y": 431
       },
       "to": {
         "x": 526.7,
@@ -1033,7 +1033,7 @@
       "type": "ellipse",
       "name": "s2 cori node",
       "x": 662.7,
-      "y": 429.0,
+      "y": 429,
       "w": 4,
       "h": 4,
       "fill": "#F88F05",
@@ -1047,7 +1047,7 @@
       "y": 518,
       "w": 140,
       "h": 30,
-      "text": "?: call Cori",
+      "text": "?: call Cor",
       "size": 10,
       "weight": 400,
       "font": "mono",
@@ -1088,10 +1088,10 @@
     {
       "type": "ellipse",
       "name": "state 3 nebula",
-      "x": 1103.0,
-      "y": 297.0,
+      "x": 1103,
+      "y": 297,
       "w": 237.6,
-      "h": 203.0,
+      "h": 203,
       "fill": "#7a4a32",
       "stroke": "none",
       "strokeWidth": 1,
@@ -1107,8 +1107,8 @@
     {
       "type": "ellipse",
       "name": "state 3 nebula 2",
-      "x": 995.0,
-      "y": 413.0,
+      "x": 995,
+      "y": 413,
       "w": 151.2,
       "h": 130.5,
       "fill": "#38194C",
@@ -1139,7 +1139,7 @@
     {
       "type": "ellipse",
       "name": "state 3 star",
-      "x": 1303.0,
+      "x": 1303,
       "y": 438.2,
       "w": 2,
       "h": 2,
@@ -1179,7 +1179,7 @@
       "type": "ellipse",
       "name": "state 3 star",
       "x": 1027.8,
-      "y": 477.0,
+      "y": 477,
       "w": 2,
       "h": 2,
       "fill": "#FFF4E3",
@@ -1243,7 +1243,7 @@
     {
       "type": "ellipse",
       "name": "state 3 star",
-      "x": 1043.0,
+      "x": 1043,
       "y": 416.5,
       "w": 4,
       "h": 4,
@@ -1295,7 +1295,7 @@
     {
       "type": "ellipse",
       "name": "state 3 star",
-      "x": 1019.0,
+      "x": 1019,
       "y": 490.2,
       "w": 2,
       "h": 2,
@@ -1310,9 +1310,9 @@
       "name": "orb",
       "asset": "ss-orb",
       "x": 1103.4,
-      "y": 318.0,
-      "w": 252.0,
-      "h": 210.0,
+      "y": 318,
+      "w": 252,
+      "h": 210,
       "layers": [
         "glow",
         "rings",
@@ -1374,7 +1374,7 @@
       "name": "s3 b2 leader",
       "from": {
         "x": 1233.4,
-        "y": 335.0
+        "y": 335
       },
       "to": {
         "x": 985.4,
@@ -1390,7 +1390,7 @@
       "type": "ellipse",
       "name": "s3 b2 node",
       "x": 1231.4,
-      "y": 333.0,
+      "y": 333,
       "w": 4,
       "h": 4,
       "fill": "#3DBDB4",
@@ -1462,7 +1462,7 @@
       "name": "s3 cori leader",
       "from": {
         "x": 1123.4,
-        "y": 431.0
+        "y": 431
       },
       "to": {
         "x": 985.4,
@@ -1478,7 +1478,7 @@
       "type": "ellipse",
       "name": "s3 cori node",
       "x": 1121.4,
-      "y": 429.0,
+      "y": 429,
       "w": 4,
       "h": 4,
       "fill": "#F88F05",
@@ -1492,7 +1492,7 @@
       "y": 518,
       "w": 140,
       "h": 30,
-      "text": "?: Cori",
+      "text": "?: Cor",
       "size": 10,
       "weight": 400,
       "font": "mono",
@@ -1504,7 +1504,7 @@
     {
       "type": "text",
       "x": 985.4,
-      "y": 393.0,
+      "y": 393,
       "w": 120,
       "h": 40,
       "text": "tank empty:\nhe's out flying",
@@ -1549,9 +1549,9 @@
       "type": "ellipse",
       "name": "state 4 nebula",
       "x": 1561.7,
-      "y": 297.0,
+      "y": 297,
       "w": 237.6,
-      "h": 203.0,
+      "h": 203,
       "fill": "#7a4a32",
       "stroke": "none",
       "strokeWidth": 1,
@@ -1568,7 +1568,7 @@
       "type": "ellipse",
       "name": "state 4 nebula 2",
       "x": 1453.7,
-      "y": 413.0,
+      "y": 413,
       "w": 151.2,
       "h": 130.5,
       "fill": "#38194C",
@@ -1638,7 +1638,7 @@
     {
       "type": "ellipse",
       "name": "state 4 star",
-      "x": 1827.0,
+      "x": 1827,
       "y": 340.3,
       "w": 2,
       "h": 2,
@@ -1677,8 +1677,8 @@
     {
       "type": "ellipse",
       "name": "state 4 star",
-      "x": 1610.0,
-      "y": 497.0,
+      "x": 1610,
+      "y": 497,
       "w": 2,
       "h": 2,
       "fill": "#FFF4E3",
@@ -1743,7 +1743,7 @@
       "type": "ellipse",
       "name": "state 4 star",
       "x": 1650.4,
-      "y": 546.0,
+      "y": 546,
       "w": 3,
       "h": 3,
       "fill": "#FFF4E3",
@@ -1756,7 +1756,7 @@
       "type": "ellipse",
       "name": "state 4 star",
       "x": 1765.7,
-      "y": 506.0,
+      "y": 506,
       "w": 3,
       "h": 3,
       "fill": "#FFF4E3",
@@ -1770,9 +1770,9 @@
       "name": "orb",
       "asset": "ss-orb",
       "x": 1562.1,
-      "y": 318.0,
-      "w": 252.0,
-      "h": 210.0,
+      "y": 318,
+      "w": 252,
+      "h": 210,
       "layers": [
         "glow",
         "rings",
@@ -1792,7 +1792,7 @@
       "x": 1496.5,
       "y": 335.6,
       "w": 51.2,
-      "h": 48.0,
+      "h": 48,
       "layers": [
         "dissolve"
       ],
@@ -1807,7 +1807,7 @@
       },
       "to": {
         "x": 1680.1,
-        "y": 415.0
+        "y": 415
       },
       "stroke": "#3DBDB4",
       "strokeWidth": 1.5,
@@ -1824,7 +1824,7 @@
       },
       "to": {
         "x": 1676.1,
-        "y": 423.0
+        "y": 423
       },
       "stroke": "#3DBDB4",
       "strokeWidth": 1,
@@ -1839,7 +1839,7 @@
       "x": 1667.3,
       "y": 404.8,
       "w": 41.6,
-      "h": 39.0,
+      "h": 39,
       "layers": [
         "dissolve"
       ],
@@ -1882,7 +1882,7 @@
       "y": 600,
       "w": 900,
       "h": 24,
-      "text": "Where Cori lands · site",
+      "text": "Where Cor lands · site",
       "size": 15,
       "weight": 700,
       "font": "sans",
@@ -1896,10 +1896,10 @@
       "type": "asset",
       "name": "site screen",
       "asset": "ss-screen-site",
-      "x": 56.0,
-      "y": 636.0,
+      "x": 56,
+      "y": 636,
       "w": 711.1,
-      "h": 400.0,
+      "h": 400,
       "layers": [
         "sky",
         "shell",
@@ -2161,7 +2161,7 @@
       "asset": "ss-cori",
       "x": 560.5,
       "y": 942.8,
-      "w": 28.0,
+      "w": 28,
       "h": 25.7,
       "layers": [
         "art",
@@ -2193,7 +2193,7 @@
       "y": 600,
       "w": 880,
       "h": 24,
-      "text": "How Cori behaves",
+      "text": "How Cor behaves",
       "size": 15,
       "weight": 700,
       "font": "sans",
@@ -2374,7 +2374,7 @@
       "y": 926,
       "w": 740,
       "h": 54,
-      "text": "the same Cori: guides, idles, and draws the fun: silk, red thread, fireworks.",
+      "text": "the same Cor: guides, idles, and draws the fun: silk, red thread, fireworks.",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -2423,7 +2423,7 @@
     {
       "id": "k-buttons",
       "kind": "decision",
-      "text": "Controls as decided on Responsive: stick (site: dial sections · game: steer, rim = thruster), tap the stick = button 1 (next entry, LAUNCH · tie silk / let go), ring top = button 2 (previous entry · recall), side ? = Cori."
+      "text": "Controls as decided on Responsive: stick (site: dial sections · game: steer, rim = thruster), tap the stick = button 1 (next entry, LAUNCH · tie silk / let go), ring top = button 2 (previous entry · recall), side ? = Cor."
     },
     {
       "id": "h-tank",
@@ -2449,37 +2449,79 @@
     {
       "id": "h-call",
       "kind": "hypothesis",
-      "text": "? calls Cori to what you're looking at (the focused or hovered thing) for its line; her plate has REPLAY TOUR."
+      "text": "? calls Cor to what you're looking at (the focused or hovered thing) for its line; her plate has REPLAY TOUR."
     },
     {
       "id": "q-lines",
       "kind": "question",
-      "text": "Cori's line for each landing spot and section (user)."
+      "text": "Cor's line for each landing spot and section (user)."
     },
     {
       "id": "e-cori-runtime",
       "kind": "evidence",
-      "text": "Built 2026-11-22 in Alchemy (the Cori component: the butterfly and her plate, size and see-through as settings; she perches on her plate in Fab and the Web preview): she sparks out of the orb, lands on top edges of what matters (the lit action, the selected tab, a current link), rests on frame corners, visits the orb; idles every 8–20 s (loop 40 / corner 35 / orb 25); a section change and the orb's ? send her; each landing sends a pulse; a leader from her plate while she sits; drawn from the kit butterfly with the projection (rings from the orb, rim shimmer, pulse-lit rim, wing dropouts), 85% see-through. Calm: no flight. Not yet: her tour and per-spot lines (the user's), landing on the rail (it's at the screen's top edge)."
+      "text": "Built 2026-11-22 in Alchemy (the Cor component: the butterfly and her plate, size and see-through as settings; she perches on her plate in Fab and the Web preview): she sparks out of the orb, lands on top edges of what matters (the lit action, the selected tab, a current link), rests on frame corners, visits the orb; idles every 8–20 s (loop 40 / corner 35 / orb 25); a section change and the orb's ? send her; each landing sends a pulse; a leader from her plate while she sits; drawn from the kit butterfly with the projection (rings from the orb, rim shimmer, pulse-lit rim, wing dropouts), 85% see-through. Calm: no flight. Not yet: her tour and per-spot lines (the user's), landing on the rail (it's at the screen's top edge)."
     },
     {
       "id": "k-plate-speaks",
       "kind": "decision",
       "text": "Her plate shows only while she speaks: on landing somewhere new this visit (not a rest on a corner or a visit to the orb) or where ? sent her; 4–9 s by the line's length, then it fades (calm: no fade). The leader shows with it.",
       "why": "User, 2026-11-22: the plate covered content on phones."
+    },
+    {
+      "why": "A button that does nothing yet; the brief maps it to a site guide that needs lines the owner hasn't written. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-orb-side-site",
+      "kind": "evidence",
+      "text": "From the build (1299d20): On the site the orb's ? (C.O.R) is shown disabled until her site lines exist. Keep it visible-but-disabled, or hide it on the site until step 9?"
+    },
+    {
+      "why": "Without it the dial shows where you're aiming but not where you are; matches the rail's gold = current. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-orb-current-notch",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The orb's section notch for the current section is gold (others text-muted/35); the aimed one scales 1.6× and turns gold while dialing."
+    },
+    {
+      "why": "Seen in headless tests at 3 fps; untested on a real phone. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-orb-tap-window",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The 250 ms tap window measures press → release; if the page is busy (a section switch on a slow phone), a quick tap can arrive late and count as a press that didn't move (neither tap nor steer). Keep 250, or count any unmoved release as a tap on the site (where steering has no use without moving)?"
+    },
+    {
+      "why": "Under a 4px blur the moth was a smudge.",
+      "id": "build-orb-frost-tank",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The orb ring's backdrop frost is masked off the stick disc (radial mask at 40%) so the moth shows clear in his tank; the ring outside it stays frosted."
+    },
+    {
+      "why": "'Never covers content': the side-with-more-room rule put it over the Play title.",
+      "id": "build-plate-placement",
+      "kind": "evidence",
+      "text": "From the build (1299d20): C.O.R's plate tries 10 places around her and takes the one that covers the least of frames, the info readout, the rail, comms, the orb and LAUNCH (then the nearest), re-checked every 0.5 s or when she moves."
+    },
+    {
+      "why": "Answers orb-side-site: no longer disabled.",
+      "id": "build-side-replays-tour",
+      "kind": "evidence",
+      "text": "From the build (1299d20): On the site the orb's ? is enabled and replays C.O.R's tour (Opening: 'the side button replays it')."
+    },
+    {
+      "why": "The owner asked for a hold-and-select menu for C.O.R on the orb's left gold button; the design had only a single press.",
+      "id": "build-cor-hold-menu",
+      "kind": "evidence",
+      "text": "From the build (1299d20): C.O.R's ? button: tap = her contextual action, hold = a radial fan menu (quarter arc, one-line plates). Two-line plates collided at four items on a 92 px arc; one-line labels on a 104 px arc fit."
     }
   ],
   "agent": {
-    "brief": "The orb component gets four states (transmitter, docked, field down, recall) and holds the moth; Cori is one agent with a tour, landing spots, idles and lines, shared by site and game.",
+    "brief": "The orb component gets four states (transmitter, docked, field down, recall) and holds the moth; Cor is one agent with a tour, landing spots, idles and lines, shared by site and game.",
     "rules": [
-      "Landing spots are data: [{selector, line, weight}] per section; Cori picks among visible ones; a rest is any Frame corner in view.",
-      "Cori never covers text: she lands on an edge or corner of the target, her plate goes to the side with more room.",
+      "Landing spots are data: [{selector, line, weight}] per section; Cor picks among visible ones; a rest is any Frame corner in view.",
+      "Cor never covers text: she lands on an edge or corner of the target, her plate goes to the side with more room.",
       "Each landing and each recall triggers the orb pulse (Projection).",
       "Reduced motion: no flight or idles; she appears at the spot and the line shows whole."
     ],
     "open": [
-      "Cori's lines.",
+      "Cor's lines.",
       "Idle weights and timing on the real site.",
-      "Phone: where Cori rests when the screen is small (likely only the orb and the comms button)."
+      "Phone: where Cor rests when the screen is small (likely only the orb and the comms button)."
     ]
   }
 }

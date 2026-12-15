@@ -2,7 +2,7 @@
   "title": "Accessibility",
   "kicker": "Quality",
   "topic": "accessibility",
-  "updated": "2026-11-22",
+  "updated": "2026-12-14",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -1390,7 +1390,7 @@
       "y": 420,
       "w": 764,
       "h": 120,
-      "text": "Landmarks: nav (rail), main (section content), aside (comms). One h1 per section (its title), h2 for entries. Rail and Menu list are tablists (aria-selected, aria-controls). The sky canvas is aria-hidden with one sr-only line about the game. Cori's lines speak through one polite live region. document.title follows the section.",
+      "text": "Landmarks: nav (rail), main (section content), aside (comms). One h1 per section (its title), h2 for entries. Rail and Menu list are tablists (aria-selected, aria-controls). The sky canvas is aria-hidden with one sr-only line about the game. Cor's lines speak through one polite live region. document.title follows the section.",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -1543,7 +1543,7 @@
     {
       "id": "e-a11y",
       "kind": "evidence",
-      "text": "Survey: no prefers-reduced-motion; rail labels 6px on mobile; text-white/20–/30 on black ×14 under 3:1; no page title; aria/role only on flip tabs (Card.tsx) + Cori live region; html lang=\"en\" is set (app/layout.tsx:14)."
+      "text": "Survey: no prefers-reduced-motion; rail labels 6px on mobile; text-white/20–/30 on black ×14 under 3:1; no page title; aria/role only on flip tabs (Card.tsx) + Cor live region; html lang=\"en\" is set (app/layout.tsx:14)."
     },
     {
       "id": "e-frames",
@@ -1553,7 +1553,7 @@
     {
       "id": "k-reading",
       "kind": "decision",
-      "text": "Reading frames (Readout, Menu list, Detail, Cori) use void/60; HUD Plates and short readouts stay void/35.",
+      "text": "Reading frames (Readout, Menu list, Detail, Cor) use void/60; HUD Plates and short readouts stay void/35.",
       "why": "User pick: keeps paragraphs readable while the sky still shows through."
     },
     {
@@ -1569,17 +1569,53 @@
     {
       "id": "e-soft",
       "kind": "evidence",
-      "text": "At 90% opacity over the brightest nebula: text 12.4+, muted 7.3+, signal 6.0+, gold 9.3+, flame 5.9+; faint #9783A0 dropped to 4.09 (lifted to #A18FAA: 4.69); ember 4.0 on a /60 plate, so ember is never text now (Cori's alert: dot + glow only)."
+      "text": "At 90% opacity over the brightest nebula: text 12.4+, muted 7.3+, signal 6.0+, gold 9.3+, flame 5.9+; faint #9783A0 dropped to 4.09 (lifted to #A18FAA: 4.69); ember 4.0 on a /60 plate, so ember is never text now (Cor's alert: dot + glow only)."
+    },
+    {
+      "why": "Layouts' 'it's a tab' plus 'opens in place' can't both hold in ARIA.",
+      "id": "build-accordion-semantics",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Below 1280 the Menu list is an accordion: rows are buttons with aria-expanded and the open detail is a region under its row. From 1280 the rows are a tablist controlling the Detail tabpanel. (A tabpanel inside a tablist isn't valid, so the narrow layout uses disclosure semantics.)"
+    },
+    {
+      "why": "The brief said confirm only if progress would be lost.",
+      "id": "build-esc-no-confirm",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Esc in play disengages without a confirm: disengaging loses nothing (the moth resumes where it left off, the art is saved as it's made), which is the brief's condition for skipping it."
+    },
+    {
+      "why": "Copy comes from the owner; the brief asked for the paragraph but not its words. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-game-sr-description",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The one sr-only paragraph about the game (in Play's <main>) reads: \"A game over the real night sky: steer a luna moth, latch the butterfly onto stars and tie them with silk for fireworks. Keys: W A S D to move, Shift to thrust, hold Space for silk and let go to slingshot, R to recall, C to ask C.O.R, Escape to disengage.\" Worded from the pitch and the old controls hint. Keep, or give the wording?"
+    },
+    {
+      "why": "With focus on Disengage, Enter or Space during flight (Space is the silk) could end the run by accident. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-launch-focus",
+      "kind": "evidence",
+      "text": "From the build (1299d20): LAUNCH SHIP sends focus to the HUD region (\"Game\"), not to Disengage; Tab reaches Disengage next. Back from the game, focus returns to LAUNCH SHIP."
+    },
+    {
+      "why": "Keyboard users couldn't scroll a long readout (Skills at 700px tall) without a mouse.",
+      "id": "build-scroll-region-focus",
+      "kind": "evidence",
+      "text": "From the build (1299d20): A Frame whose content overflows makes its scroll box a tab stop (a region named by the Frame title) with the signal focus ring. A focused panel keeps arrows and PageUp/PageDown while it can still scroll that way, the same rule as the wheel; otherwise Page keys step sections."
+    },
+    {
+      "why": "Screen readers heard the section name twice, at two heading levels.",
+      "id": "build-infobar-title-hidden",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The info readout's big title duplicates the section's h1, so it is aria-hidden and is no longer a heading; one h1 per section."
     }
   ],
   "agent": {
     "brief": "The floor every Apply step is checked against. Tokens and components already carry most of it (Color, Type, Controls, Motion, Effects); this page adds the page-level wiring.",
     "rules": [
       "globals.css: --color-text-faint #A18FAA (was #9783A0, #8A7590 before).",
-      "Reading frames: Frame variant=\"reading\" → bg-void/60 (Readout, Menu list, Detail, Cori Plate); default stays bg-void/35.",
+      "Reading frames: Frame variant=\"reading\" → bg-void/60 (Readout, Menu list, Detail, Cor Plate); default stays bg-void/35.",
       "Layout: a \"Skip to content\" link (sr-only until focused) first in body; <nav aria-label=\"Sections\"> for the rail, <main id=\"content\"> for the section, <aside aria-label=\"Links\"> for comms. One <h1> per section = its Frame title; entries use h2.",
       "Rail: role=tablist aria-orientation=horizontal; rail buttons role=tab aria-selected aria-controls=\"content\". Menu list as Containers (tablist, arrows).",
-      "Sky <canvas> aria-hidden=\"true\" + one sr-only <p> describing the game; a single polite live region for Cori's lines (dedupe repeats).",
+      "Sky <canvas> aria-hidden=\"true\" + one sr-only <p> describing the game; a single polite live region for Cor's lines (dedupe repeats).",
       "document.title = `${section.title} · Richard Nunez` on every section change (hash). (Metadata in Pages.)",
       "Keys: Esc closes the LINKS Frame and, in play, disengages (confirm only if progress would be lost). PageUp/PageDown = previous/next section.",
       "Check per Apply step: no text token on a ground below 4.5 (table on this page); focus ring visible on every control; tab through the whole page once."

@@ -864,7 +864,7 @@
     {
       "id": "r-51",
       "type": "rect",
-      "name": "alive Cori speaking halo",
+      "name": "alive Cor speaking halo",
       "x": 56,
       "y": 698,
       "w": 26,
@@ -884,7 +884,7 @@
     {
       "id": "r-52",
       "type": "rect",
-      "name": "alive Cori speaking",
+      "name": "alive Cor speaking",
       "x": 61,
       "y": 703,
       "w": 16,
@@ -901,7 +901,7 @@
       "y": 692,
       "w": 300,
       "h": 38,
-      "text": "Cori speaking",
+      "text": "Cor speaking",
       "size": 17,
       "weight": 700,
       "font": "sans",
@@ -1196,7 +1196,7 @@
     {
       "id": "k-glow",
       "kind": "decision",
-      "text": "Glow means alive: no glow at rest (a 1px line); hover/focus and active glow in the element's role color; live things glow without a hover (launch button, active rail dot, selected card, the projection pulse, Cori speaking, a trail remapped).",
+      "text": "Glow means alive: no glow at rest (a 1px line); hover/focus and active glow in the element's role color; live things glow without a hover (launch button, active rail dot, selected card, the projection pulse, Cor speaking, a trail remapped).",
       "why": "A calmer screen, and a glow always says something."
     },
     {
@@ -1220,15 +1220,15 @@
     "brief": "Shapes and depth come from these tokens only: square frames with corner ticks, --radius-sm 2px, rounded-full, --shadow-glow-hover / --shadow-glow-active / --shadow-glow-dot colored by --glow-color (defaults to signal), one backdrop blur, five z layers.",
     "rules": [
       "@theme: --radius-sm 2px; frames use no radius. --shadow-glow-hover: 0 0 24px color-mix(in oklab, var(--glow-color) 20%, transparent), inset 0 0 24px color-mix(in oklab, var(--glow-color) 8%, transparent) · --shadow-glow-active: 32px at 28% / inset 12% · --shadow-glow-dot: 0 0 8px var(--glow-color). :root { --glow-color: var(--color-signal) }.",
-      "Radii: rounded-2xl (Card), rounded-lg (Cori), rounded, rounded-md on buttons and panels → none · chips and inputs → rounded-sm (2px) · rounded-full stays. Corner ticks: a shared <Ticks/> (4 L-shapes, 12px / 8px on phones, 2px, signal), absolutely placed on the frame.",
+      "Radii: rounded-2xl (Card), rounded-lg (Cor), rounded, rounded-md on buttons and panels → none · chips and inputs → rounded-sm (2px) · rounded-full stays. Corner ticks: a shared <Ticks/> (4 L-shapes, 12px / 8px on phones, 2px, signal), absolutely placed on the frame.",
       "Card glow border: rest shadow-[0_0_20px…] → none (keep the 1px border, color line or signal/30) · hover shadow-[0_0_30px…] → shadow-glow-hover · active shadow-[0_0_35px…] → shadow-glow-active. (The tarot back is gone — see Containers.)",
       "Button: --glow-primary → shadow-glow-active with --glow-color gold (the launch button is alive: it glows at rest) · --glow-primary-lg → glow-active + 1.02 scale already there · --glow-secondary* / --glow-white-sm → shadow-glow-hover (glow color of the variant) · --glow-danger → glow-hover in ember.",
       "NavBar active dot and stem: boxShadow \"0 0 6/8px #00ffff\" → shadow-glow-dot with --glow-color gold (the current section). Diamond star: 0 0 20px white, 0 0 40px cyan → 0 0 20px text, 0 0 40px signal.",
-      "Alive without hover: launch button, active rail dot, the detail frame of the selected menu row (active), the projection pulse, Cori bubble while typing (its mood color), scan complete (gold, one pulse). Nothing else glows at rest.",
+      "Alive without hover: launch button, active rail dot, the detail frame of the selected menu row (active), the projection pulse, Cor bubble while typing (its mood color), scan complete (gold, one pulse). Nothing else glows at rest.",
       "Focus: every button, tab and link gets focus-visible:outline-2 outline-offset-2 outline-signal.",
       "Drop shadows: drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] → drop-shadow-[0_2px_8px] in void/90 · filigree drop-shadow rgba(201,168,76,.4) → gold/40.",
       "Blur: every backdrop-blur → backdrop-blur-xs (4px).",
-      "Z: z-0 sky, z-20 content column, z-30 orb, z-40 rail / info bar / game sky, z-50 nav root, HUD, Cori. Frame roots get `isolate`.",
+      "Z: z-0 sky, z-20 content column, z-30 orb, z-40 rail / info bar / game sky, z-50 nav root, HUD, Cor. Frame roots get `isolate`.",
       "Softness: every component root opacity 0.9; lines and ticks use the -line / -tick colors at 89% alpha (gold-line, signal-tick), ≈ 80% on screen. Text is never set below the root's 90%."
     ],
     "open": []

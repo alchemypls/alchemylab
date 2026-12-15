@@ -2,7 +2,7 @@
   "title": "Opening",
   "kicker": "Structure",
   "topic": "opening",
-  "updated": "2026-11-22",
+  "updated": "2026-12-14",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -71,7 +71,7 @@
       "y": 138,
       "w": 1808,
       "h": 60,
-      "text": "The orb loads the moth and docks. Cori welcomes you, tours the site, and ends the tour on the mission. PLAY sends the moth out; pause brings him back to his tank.",
+      "text": "The orb loads the moth and docks. Cor welcomes you, tours the site, and ends the tour on the mission. PLAY sends the moth out; pause brings him back to his tank.",
       "size": 22,
       "weight": 400,
       "font": "sans",
@@ -99,7 +99,7 @@
     {
       "type": "rect",
       "name": "s1 blackout",
-      "x": 56.0,
+      "x": 56,
       "y": 232,
       "w": 342.4,
       "h": 192.6,
@@ -147,7 +147,7 @@
       "type": "line",
       "name": "s1 static",
       "from": {
-        "x": 335.0,
+        "x": 335,
         "y": 261.3
       },
       "to": {
@@ -215,7 +215,7 @@
       "type": "line",
       "name": "s1 static",
       "from": {
-        "x": 107.0,
+        "x": 107,
         "y": 241.9
       },
       "to": {
@@ -332,7 +332,7 @@
     },
     {
       "type": "text",
-      "x": 138.0,
+      "x": 138,
       "y": 388.9,
       "w": 178.3,
       "h": 10.7,
@@ -362,7 +362,7 @@
     },
     {
       "type": "text",
-      "x": 56.0,
+      "x": 56,
       "y": 432.6,
       "w": 342.4,
       "h": 22,
@@ -377,7 +377,7 @@
     },
     {
       "type": "text",
-      "x": 56.0,
+      "x": 56,
       "y": 456.6,
       "w": 342.4,
       "h": 54,
@@ -587,7 +587,7 @@
       "x": 895.8,
       "y": 271.2,
       "w": 128.4,
-      "h": 107.0,
+      "h": 107,
       "layers": [
         "glow",
         "rings",
@@ -602,9 +602,9 @@
       "name": "moth",
       "asset": "ss-moth",
       "x": 939.7,
-      "y": 309.0,
+      "y": 309,
       "w": 40.6,
-      "h": 38.0,
+      "h": 38,
       "layers": [
         "art",
         "projection",
@@ -751,7 +751,7 @@
     },
     {
       "type": "text",
-      "x": 1067.0,
+      "x": 1067,
       "y": 251.6,
       "w": 53.5,
       "h": 8.9,
@@ -946,8 +946,8 @@
       "asset": "ss-rail",
       "x": 1272.9,
       "y": 235.6,
-      "w": 107.0,
-      "h": 15.0,
+      "w": 107,
+      "h": 15,
       "layers": [
         "base",
         "cur-0",
@@ -962,7 +962,7 @@
       "asset": "ss-comms",
       "x": 1409.9,
       "y": 236.3,
-      "w": 82.0,
+      "w": 82,
       "h": 8.6,
       "opacity": 1,
       "id": "op-61"
@@ -1080,7 +1080,7 @@
       "type": "line",
       "name": "s5 bracket",
       "from": {
-        "x": 1538.0,
+        "x": 1538,
         "y": 237.7
       },
       "to": {
@@ -1148,7 +1148,7 @@
       "type": "line",
       "name": "s5 bracket",
       "from": {
-        "x": 1538.0,
+        "x": 1538,
         "y": 418.9
       },
       "to": {
@@ -1218,8 +1218,8 @@
       "asset": "ss-rail",
       "x": 1639.3,
       "y": 235.6,
-      "w": 107.0,
-      "h": 15.0,
+      "w": 107,
+      "h": 15,
       "layers": [
         "base",
         "cur-0",
@@ -1234,7 +1234,7 @@
       "asset": "ss-comms",
       "x": 1776.3,
       "y": 236.3,
-      "w": 82.0,
+      "w": 82,
       "h": 8.6,
       "opacity": 1,
       "id": "op-78"
@@ -1297,7 +1297,7 @@
         "y": 391.2
       },
       "to": {
-        "x": 1757.0,
+        "x": 1757,
         "y": 331.9
       },
       "stroke": "#FFD03B",
@@ -1312,9 +1312,9 @@
       "type": "asset",
       "name": "butterfly",
       "asset": "ss-cori",
-      "x": 1747.0,
+      "x": 1747,
       "y": 316.4,
-      "w": 20.0,
+      "w": 20,
       "h": 18.4,
       "layers": [
         "art",
@@ -1332,9 +1332,9 @@
       "x": 1767.7,
       "y": 274.8,
       "w": 89.2,
-      "h": 24.0,
+      "h": 24,
       "texts": {
-        "line": "Welcome. I'm C.O-R.I, Cosmic Operations – Research and Information, steward of this sector. Let me show you the lay of the stars."
+        "line": "Welcome. I'm C.O.R, Cosmic Operations – Research, steward of this sector. Let me show you the lay of the stars."
       },
       "id": "op-84"
     },
@@ -1374,7 +1374,7 @@
       "y": 456.6,
       "w": 342.4,
       "h": 54,
-      "text": "Cori sparks out of the orb: who she is, then the tour.",
+      "text": "Cor sparks out of the orb: who she is, then the tour.",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -1387,7 +1387,7 @@
       "type": "asset",
       "name": "s6 sky",
       "asset": "ss-sky",
-      "x": 56.0,
+      "x": 56,
       "y": 528,
       "w": 342.4,
       "h": 192.6,
@@ -1431,7 +1431,7 @@
       "type": "line",
       "name": "s6 bracket",
       "from": {
-        "x": 382.0,
+        "x": 382,
         "y": 533.7
       },
       "to": {
@@ -1499,7 +1499,7 @@
       "type": "line",
       "name": "s6 bracket",
       "from": {
-        "x": 382.0,
+        "x": 382,
         "y": 714.9
       },
       "to": {
@@ -1535,8 +1535,8 @@
       "asset": "ss-rail",
       "x": 173.7,
       "y": 531.6,
-      "w": 107.0,
-      "h": 15.0,
+      "w": 107,
+      "h": 15,
       "layers": [
         "base",
         "cur-0",
@@ -1551,7 +1551,7 @@
       "asset": "ss-comms",
       "x": 310.7,
       "y": 532.3,
-      "w": 82.0,
+      "w": 82,
       "h": 8.6,
       "opacity": 1,
       "id": "op-98"
@@ -1560,7 +1560,7 @@
       "type": "asset",
       "name": "s6 frame-reading",
       "asset": "ss-frame-reading",
-      "x": 179.0,
+      "x": 179,
       "y": 567.2,
       "w": 96.3,
       "h": 99.9,
@@ -1642,7 +1642,7 @@
       "asset": "ss-plate",
       "x": 280.7,
       "y": 586.9,
-      "w": 107.0,
+      "w": 107,
       "h": 28.8,
       "texts": {
         "line": "This orb steers the feed. Turn the stick to move between sections."
@@ -1666,7 +1666,7 @@
     },
     {
       "type": "text",
-      "x": 56.0,
+      "x": 56,
       "y": 728.6,
       "w": 342.4,
       "h": 22,
@@ -1681,7 +1681,7 @@
     },
     {
       "type": "text",
-      "x": 56.0,
+      "x": 56,
       "y": 752.6,
       "w": 342.4,
       "h": 54,
@@ -1846,8 +1846,8 @@
       "asset": "ss-rail",
       "x": 540.1,
       "y": 531.6,
-      "w": 107.0,
-      "h": 15.0,
+      "w": 107,
+      "h": 15,
       "layers": [
         "base",
         "cur-0",
@@ -1862,7 +1862,7 @@
       "asset": "ss-comms",
       "x": 677.1,
       "y": 532.3,
-      "w": 82.0,
+      "w": 82,
       "h": 8.6,
       "opacity": 1,
       "id": "op-118"
@@ -1939,8 +1939,8 @@
       "name": "s7 poi mark",
       "x": 668.1,
       "y": 531.8,
-      "w": 90.0,
-      "h": 18.0,
+      "w": 90,
+      "h": 18,
       "fill": "none",
       "stroke": "#FFD03B",
       "strokeWidth": 1,
@@ -1953,7 +1953,7 @@
       "asset": "ss-plate",
       "x": 647.1,
       "y": 586.9,
-      "w": 107.0,
+      "w": 107,
       "h": 28.8,
       "texts": {
         "line": "Résumé, GitHub and contact stay up here, wherever you are."
@@ -2157,8 +2157,8 @@
       "asset": "ss-rail",
       "x": 906.5,
       "y": 531.6,
-      "w": 107.0,
-      "h": 15.0,
+      "w": 107,
+      "h": 15,
       "layers": [
         "base",
         "cur-5",
@@ -2173,7 +2173,7 @@
       "asset": "ss-comms",
       "x": 1043.5,
       "y": 532.3,
-      "w": 82.0,
+      "w": 82,
       "h": 8.6,
       "opacity": 1,
       "id": "op-138"
@@ -2293,7 +2293,7 @@
       "y": 752.6,
       "w": 342.4,
       "h": 54,
-      "text": "Play: resurvey the sector. You remap; Cori makes it fun. LAUNCH.",
+      "text": "Play: resurvey the sector. You remap; Cor makes it fun. LAUNCH.",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -2454,8 +2454,8 @@
       "asset": "ss-rail",
       "x": 1272.9,
       "y": 531.6,
-      "w": 107.0,
-      "h": 15.0,
+      "w": 107,
+      "h": 15,
       "layers": [
         "base",
         "cur-5",
@@ -2470,7 +2470,7 @@
       "asset": "ss-comms",
       "x": 1409.9,
       "y": 532.3,
-      "w": 82.0,
+      "w": 82,
       "h": 8.6,
       "opacity": 0.3,
       "id": "op-157"
@@ -2550,9 +2550,9 @@
       "type": "asset",
       "name": "butterfly",
       "asset": "ss-cori",
-      "x": 1372.0,
+      "x": 1372,
       "y": 583.3,
-      "w": 30.0,
+      "w": 30,
       "h": 27.5,
       "layers": [
         "art",
@@ -2622,7 +2622,7 @@
       "type": "line",
       "name": "s10 bracket",
       "from": {
-        "x": 1538.0,
+        "x": 1538,
         "y": 533.7
       },
       "to": {
@@ -2690,7 +2690,7 @@
       "type": "line",
       "name": "s10 bracket",
       "from": {
-        "x": 1538.0,
+        "x": 1538,
         "y": 714.9
       },
       "to": {
@@ -2760,8 +2760,8 @@
       "asset": "ss-rail",
       "x": 1639.3,
       "y": 531.6,
-      "w": 107.0,
-      "h": 15.0,
+      "w": 107,
+      "h": 15,
       "layers": [
         "base",
         "cur-1",
@@ -2776,7 +2776,7 @@
       "asset": "ss-comms",
       "x": 1776.3,
       "y": 532.3,
-      "w": 82.0,
+      "w": 82,
       "h": 8.6,
       "opacity": 1,
       "id": "op-176"
@@ -2834,14 +2834,14 @@
     {
       "type": "poly",
       "name": "s10 swim path",
-      "x": 1837.0,
+      "x": 1837,
       "y": 694.7,
       "w": 8.1,
-      "h": 3.0,
+      "h": 3,
       "pts": [
         [
-          0.0,
-          1.0
+          0,
+          1
         ],
         [
           0.032,
@@ -2877,7 +2877,7 @@
         ],
         [
           0.5506,
-          0.0
+          0
         ],
         [
           0.6284,
@@ -2904,7 +2904,7 @@
           0.5806
         ],
         [
-          1.0,
+          1,
           0.7594
         ]
       ],
@@ -2921,7 +2921,7 @@
       "asset": "ss-cori",
       "x": 1801.9,
       "y": 659.4,
-      "w": 10.0,
+      "w": 10,
       "h": 9.2,
       "layers": [
         "art",
@@ -2941,7 +2941,7 @@
       },
       "to": {
         "x": 1803.4,
-        "y": 660.0
+        "y": 660
       },
       "stroke": "#FFD03B",
       "strokeWidth": 1,
@@ -2957,7 +2957,7 @@
       "asset": "ss-plate",
       "x": 1746.3,
       "y": 586.9,
-      "w": 107.0,
+      "w": 107,
       "h": 28.8,
       "texts": {
         "line": "Paused. I'll keep him company."
@@ -2966,7 +2966,7 @@
     },
     {
       "type": "text",
-      "x": 1533.0,
+      "x": 1533,
       "y": 549.4,
       "w": 160.5,
       "h": 8.9,
@@ -3000,7 +3000,7 @@
       "y": 752.6,
       "w": 342.4,
       "h": 54,
-      "text": "Back on the site, Cori idles: flies about, rests on a corner, visits the moth in his tank.",
+      "text": "Back on the site, Cor idles: flies about, rests on a corner, visits the moth in his tank.",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -3046,7 +3046,7 @@
       "y": 880,
       "w": 880,
       "h": 130,
-      "text": "· the work is on the site, never behind the game: the game is dessert\n· site and game: two places, one overlay, one orb, one Cori\n· load (1–4) about 6 s; SKIP › and Esc jump to 4",
+      "text": "· the work is on the site, never behind the game: the game is dessert\n· site and game: two places, one overlay, one orb, one Cor\n· load (1–4): until the site is ready, then 1 s more; SKIP › and Esc jump to 4",
       "size": 15,
       "weight": 400,
       "font": "sans",
@@ -3061,7 +3061,7 @@
       "y": 880,
       "w": 880,
       "h": 130,
-      "text": "· the tour never blocks: the site works under it; SKIP TOUR on every stop; NEXT = button 1\n· a returning visitor starts docked, no tour; Cori's side button replays it\n· calm: no flicker or spin, screens cross-fade, Cori's lines appear whole",
+      "text": "· the tour never blocks: the site works under it; SKIP TOUR on every stop; NEXT = button 1\n· a returning visitor starts docked, no tour; Cor's side button replays it\n· calm: no flicker or spin, screens cross-fade, Cor's lines appear whole",
       "size": 15,
       "weight": 400,
       "font": "sans",
@@ -3085,17 +3085,17 @@
     {
       "id": "k-welcome",
       "kind": "decision",
-      "text": "Cori welcomes with a few words of lore: \"Welcome. I'm C.O-R.I, Cosmic Operations – Research and Information, steward of this sector. Let me show you the lay of the stars.\""
+      "text": "Cor welcomes with a few words of lore: \"Welcome. I'm C.O.R, Cosmic Operations – Research, steward of this sector. Let me show you the lay of the stars.\""
     },
     {
       "id": "k-idle",
       "kind": "decision",
-      "text": "Cori is a little random, as in the game: between tour stops and after the tour she picks an idle: fly around, rest on a corner, come talk to the moth in his tank."
+      "text": "Cor is a little random, as in the game: between tour stops and after the tour she picks an idle: fly around, rest on a corner, come talk to the moth in his tank."
     },
     {
       "id": "k-mission",
       "kind": "decision",
-      "text": "The mission (Play tab): resurvey the stars and constellations of this sector. The moth remaps the trails; Cori helps, gathers new and updated info, and makes it fun."
+      "text": "The mission (Play tab): resurvey the stars and constellations of this sector. The moth remaps the trails; Cor helps, gathers new and updated info, and makes it fun."
     },
     {
       "id": "k-tour",
@@ -3105,12 +3105,12 @@
     {
       "id": "k-field",
       "kind": "decision",
-      "text": "On the site the moth swims in the orb's field (a tank) swimming about at random; the tank is where your thumb presses to move. LAUNCH drops the field and he flies to the center. Pause / back: Cori returns to being the site guide, the moth returns to his tank, field up."
+      "text": "On the site the moth swims in the orb's field (a tank) swimming about at random; the tank is where your thumb presses to move. LAUNCH drops the field and he flies to the center. Pause / back: Cor returns to being the site guide, the moth returns to his tank, field up."
     },
     {
       "id": "k-split",
       "kind": "decision",
-      "text": "Site and game stay separate places, themed and flowing the same: one overlay, the orb controls both, Cori guides in both."
+      "text": "Site and game stay separate places, themed and flowing the same: one overlay, the orb controls both, Cor guides in both."
     },
     {
       "id": "k-dessert",
@@ -3121,21 +3121,51 @@
     {
       "id": "k-tour-stops",
       "kind": "decision",
-      "text": "Tour stops: orb → comms (résumé, GitHub, contact) → rail → one entry → Play. One Cori line each, NEXT with button 1 or a click; the flight between stops varies."
+      "text": "Tour stops: orb → comms (résumé, GitHub, contact) → rail → one entry → Play. One Cor line each, NEXT with button 1 or a click; the flight between stops varies."
+    },
+    {
+      "id": "k-load-length",
+      "kind": "decision",
+      "text": "The load lasts as long as the site really takes to be ready to show, then one second more, then the site renders in (space on, dock). No fixed length.",
+      "why": "User, 2026-11-23: \"one second after it really loads… once the site is ready to be presented, give it a second, and start the site render.\""
+    },
+    {
+      "why": "Never invent C.O.R's lines; the Opening gives only the welcome. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-cor-lines-needed",
+      "kind": "evidence",
+      "text": "From the build (1299d20): C.O.R's lines are needed for: tour stops orb, comms, rail, entry, mission; and a landing line per section (about, work, skills, projects, osc, play). Until then production's tour is the welcome alone and she lands silently. Dev builds show [line needed: …] markers."
+    },
+    {
+      "why": "An entry needs a Menu list on screen; perching on the rail label hid it (the rail sits at the screen's top edge). Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-tour-sections",
+      "kind": "evidence",
+      "text": "From the build (1299d20): The tour's entry stop takes you to Work and the mission stop to Play (on NEXT, never by itself); the rail stop perches on the current dot, not the label."
+    },
+    {
+      "why": "The brief named the parts (rings, a gear, geometric shapes) but not their look or speeds. Settled in the build; shipped in v1.1 (site 1299d20). What the build chose is what stands.",
+      "id": "build-transmitter-parts",
+      "kind": "evidence",
+      "text": "From the build (1299d20): Transmitter parts as built: dashed outer ring (24 s), toothed gear ring (9 s, reverse), gold triangle (14 s), square (19 s, reverse), link ring out every 2.4 s; centred at 1.5×; the cocoon is a two-half signal outline with wrap lines."
+    },
+    {
+      "why": "Bottom-right overlapped the orb when calm (it waits in its corner).",
+      "id": "build-skip-position",
+      "kind": "evidence",
+      "text": "From the build (1299d20): SKIP › sits bottom-centre during the transmitter."
     }
   ],
   "agent": {
-    "brief": "First load, Cori's welcome + site tour, the mission on Play, and the site ↔ game handoff, all through the orb.",
+    "brief": "First load, Cor's welcome + site tour, the mission on Play, and the site ↔ game handoff, all through the orb.",
     "rules": [
       "Work content lives on the site only; nothing about the work is unlocked by play.",
       "The tour never blocks the page: everything stays clickable; SKIP TOUR on every stop; it runs once (localStorage, try/catch), the side button replays it.",
-      "Reduced motion: no flicker, no spinning parts, the orb fades to its corner, Cori's lines appear whole.",
+      "Reduced motion: no flicker, no spinning parts, the orb fades to its corner, Cor's lines appear whole.",
       "On the site the moth swims about the tank at random; the tank is the stick disc, where the thumb presses.",
-      "LAUNCH: field drops → moth flies to center → site shell fades, HUD fades into the same corners. Pause / Disengage reverses it."
+      "LAUNCH: field drops → moth flies to center → site shell fades, HUD fades into the same corners. Pause / Disengage reverses it.",
+      "Load length: the transmitter holds until the site is ready to show (fonts, the sky's first frame, the section's content), then 1 s more, then space turns on and the orb docks. Nothing waits on a fixed timer; SKIP › and Esc jump to the dock."
     ],
     "open": [
-      "Load length.",
-      "Cori's lines per stop (drafts on the screens).",
+      "Cor's lines per stop (drafts on the screens).",
       "Idle weights and timing."
     ]
   }

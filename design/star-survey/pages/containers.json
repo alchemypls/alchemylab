@@ -28589,7 +28589,7 @@
       "y": 554,
       "w": 594,
       "h": 90,
-      "text": "1px, from the thing to its menu: rail dot → panel, selected row → detail, orb node → info readout, Cori's plate → the butterfly · elbows at 45° · signal; gold when it leads from a selection",
+      "text": "1px, from the thing to its menu: rail dot → panel, selected row → detail, orb node → info readout, Cor's plate → the butterfly · elbows at 45° · signal; gold when it leads from a selection",
       "size": 15,
       "weight": 400,
       "font": "sans",
@@ -28619,7 +28619,7 @@
       "y": 682,
       "w": 594,
       "h": 90,
-      "text": "HUD readouts and Cori · a small Frame: 8px ticks, px-3 py-2 · alive → line brightens + glow",
+      "text": "HUD readouts and Cor · a small Frame: 8px ticks, px-3 py-2 · alive → line brightens + glow",
       "size": 15,
       "weight": 400,
       "font": "sans",
@@ -28697,7 +28697,7 @@
       "y": 862,
       "w": 884,
       "h": 120,
-      "text": "Tarot flip cards and the sun motif · gold filigree corners · Crystal glass and nebula fill inside cards · the 7-layer Card · rounded panels · Cori's one-off bubble. The Crystal effect itself is decided in Effects.",
+      "text": "Tarot flip cards and the sun motif · gold filigree corners · Crystal glass and nebula fill inside cards · the 7-layer Card · rounded panels · Cor's one-off bubble. The Crystal effect itself is decided in Effects.",
       "size": 15,
       "weight": 400,
       "font": "sans",
@@ -28717,7 +28717,7 @@
     {
       "id": "k-frame",
       "kind": "decision",
-      "text": "Menus and panels are faint see-through frames: void/35 + signal/6 tint, 4px frost, 1px signal/35 line, square, 12px corner ticks. Bright action items and buttons stand out on them. Reading frames (Readout, Menu list, Detail, Cori's Plate) use void/60 so body and meta text stay ≥ 4.5:1 over the bright nebula (Accessibility); HUD Plates and short readouts stay void/35."
+      "text": "Menus and panels are faint see-through frames: void/35 + signal/6 tint, 4px frost, 1px signal/35 line, square, 12px corner ticks. Bright action items and buttons stand out on them. Reading frames (Readout, Menu list, Detail, Cor's Plate) use void/60 so body and meta text stay ≥ 4.5:1 over the bright nebula (Accessibility); HUD Plates and short readouts stay void/35."
     },
     {
       "id": "k-no-echo",
@@ -28732,12 +28732,12 @@
     {
       "id": "h-leaders",
       "kind": "decision",
-      "text": "Leader lines: rail dot → panel, selected row → detail, orb node → info readout, Cori's plate → the butterfly. 1px, 45° elbows, signal (gold from a selection)."
+      "text": "Leader lines: rail dot → panel, selected row → detail, orb node → info readout, Cor's plate → the butterfly. 1px, 45° elbows, signal (gold from a selection)."
     },
     {
       "id": "h-plate",
       "kind": "decision",
-      "text": "Plate = a small Frame (8px ticks, px-3 py-2) for HUD readouts and Cori; alive brightens the line and glows."
+      "text": "Plate = a small Frame (8px ticks, px-3 py-2) for HUD readouts and Cor; alive brightens the line and glows."
     },
     {
       "id": "h-press",
@@ -28748,11 +28748,11 @@
   "agent": {
     "brief": "Four parts, shared by site and game: Frame, Menu list, Leader line, Plate. Colors, type, spacing, ticks, glow and motion come from the Foundation pages. Card.tsx (7 layers, crystal fill, tarot flip) is replaced, not restyled.",
     "rules": [
-      "Frame (shared/ui/containers/Frame.tsx): `relative isolate bg-void/35 (reading frames — Readout, Menu list, Detail, Cori: bg-void/60) backdrop-blur-xs border border-signal/35 p-4 tablet:p-6` + a wash layer bg-signal/6 + <Ticks size=12 (8 below tablet)>. Optional header: eyebrow (mono micro, signal, tracking-spaced) + title (font-display, text color). Clickable → hover/focus glow-hover; `alive` → border-signal/80 + glow-active.",
+      "Frame (shared/ui/containers/Frame.tsx): `relative isolate bg-void/35 (reading frames — Readout, Menu list, Detail, Cor: bg-void/60) backdrop-blur-xs border border-signal/35 p-4 tablet:p-6` + a wash layer bg-signal/6 + <Ticks size=12 (8 below tablet)>. Optional header: eyebrow (mono micro, signal, tracking-spaced) + title (font-display, text color). Clickable → hover/focus glow-hover; `alive` → border-signal/80 + glow-active.",
       "Menu list (replaces flippable Card + deckTabs): role=tablist in a Frame; each row role=tab: mono index (01…), title (font-display bold), meta (mono micro, text-faint). Selected (aria-selected): title gold, 3px gold bar on the left edge, bg-gold/8. Arrow keys move the selection.",
       "Detail: a Frame next to (tablet+) or under (mobile) the menu, `alive` while shown; a gold leader line runs from the selected row to it.",
-      "Leader line (shared/ui/Leader.tsx): an SVG path between two anchors measured with getBoundingClientRect (a ResizeObserver keeps it right), 1px, one 45° elbow, signal; gold when it starts at a selection. Draws in with stroke-dashoffset over DUR.enter; reduced motion: drawn whole. Uses: rail dot → panel, selected row → detail, orb node → info readout, Cori's plate → the butterfly (canvas coords from coriAnchor).",
-      "Plate: a Frame at small size: 8px ticks, px-3 py-2, no header. GameHUD groups and CoriBubble sit on Plates; Cori's Plate is alive in its mood color while typing.",
+      "Leader line (shared/ui/Leader.tsx): an SVG path between two anchors measured with getBoundingClientRect (a ResizeObserver keeps it right), 1px, one 45° elbow, signal; gold when it starts at a selection. Draws in with stroke-dashoffset over DUR.enter; reduced motion: drawn whole. Uses: rail dot → panel, selected row → detail, orb node → info readout, Cor's plate → the butterfly (canvas coords from coriAnchor).",
+      "Plate: a Frame at small size: 8px ticks, px-3 py-2, no header. GameHUD groups and CoriBubble sit on Plates; Cor's Plate is alive in its mood color while typing.",
       "Delete: gem/Card.tsx flippable mode, the tarot SVG, CrystalChrome, ResponsiveSparkles in cards, Crystal.Corner usage in cards, CornerSpacers (no ornaments to wrap around now).",
       "Press: every Frame row, button and node fires the contained firework preview (Effects decides the look); until Effects is decided, no press effect."
     ],

@@ -806,7 +806,7 @@
     {
       "id": "e-batch6",
       "kind": "evidence",
-      "text": "Built 2026-11-19 (batch 6): an Orb stick recipe (new Controls set: ring, disc = button 1's real button, ring-top button 2, side button, a dial label) and an `orb` behavior. Zones by where the pointer goes down (70% radius = stick, tap under 250ms / 6px = button 1; ring ±50° of the top = button 2); every zone is a real labelled button for keys. It sends a bubbling, cancelable `orb` event (stick x/y/mag with a 0.12 dead zone, aim, go, release, button1, button2, side); unless a listener takes it over, in site mode the stick dials the page's sections (notches round the ring, the aimed one named, release goes there), button 1 presses the section's lit button (LAUNCH) or opens the next tab or scrolls a step, button 2 goes back; pressed zones light and vibrate 10ms. A drag on it never swipes sections. star-survey: on Home, pinned bottom-right in one column (the orb overflows leftward at full size): gold disc, signal ring button, flame side button 'C'. Not yet: per-tier exact sizes (136 / 168 / 200 is a clamp on screen width), the safe-area inset, the mirror, Cori's lines."
+      "text": "Built 2026-11-19 (batch 6): an Orb stick recipe (new Controls set: ring, disc = button 1's real button, ring-top button 2, side button, a dial label) and an `orb` behavior. Zones by where the pointer goes down (70% radius = stick, tap under 250ms / 6px = button 1; ring ±50° of the top = button 2); every zone is a real labelled button for keys. It sends a bubbling, cancelable `orb` event (stick x/y/mag with a 0.12 dead zone, aim, go, release, button1, button2, side); unless a listener takes it over, in site mode the stick dials the page's sections (notches round the ring, the aimed one named, release goes there), button 1 presses the section's lit button (LAUNCH) or opens the next tab or scrolls a step, button 2 goes back; pressed zones light and vibrate 10ms. A drag on it never swipes sections. star-survey: on Home, pinned bottom-right in one column (the orb overflows leftward at full size): gold disc, signal ring button, flame side button 'C'. Not yet: per-tier exact sizes (136 / 168 / 200 is a clamp on screen width), the safe-area inset, the mirror, Cor's lines."
     },
     {
       "id": "e-batch7",
@@ -816,7 +816,7 @@
     {
       "id": "e-batch8",
       "kind": "evidence",
-      "text": "Built 2026-11-22 (batch 8, components pass): a `projection` behavior (scanline rings + a pulse from [data-role=\"orb\"] behind a part's contents, its edge shimmering through shared SVG noise filters near / mid / far, pulses every 12 s, on hashchange, on appear and on `al-projection-pulse`; still when calm) and component widths in recipes (`responsive[\"1248\"]`: a container query beside the tiers; Fabricator edits an existing one). star-survey: Button (action / quiet; danger gone) and Frame (new tone plate) projected; Menu + Detail side by side from a 1248 content area (= a 1280 screen) with its leader from 1280; the orb's side button is ?; a new Cori's plate (mood dot + C.O-R.I eyebrow in neutral signal / happy gold / curious flame / alert ember, a polite live region, alive, projected) pinned right on Home."
+      "text": "Built 2026-11-22 (batch 8, components pass): a `projection` behavior (scanline rings + a pulse from [data-role=\"orb\"] behind a part's contents, its edge shimmering through shared SVG noise filters near / mid / far, pulses every 12 s, on hashchange, on appear and on `al-projection-pulse`; still when calm) and component widths in recipes (`responsive[\"1248\"]`: a container query beside the tiers; Fabricator edits an existing one). star-survey: Button (action / quiet; danger gone) and Frame (new tone plate) projected; Menu + Detail side by side from a 1248 content area (= a 1280 screen) with its leader from 1280; the orb's side button is ?; a new Cor's plate (mood dot + C.O.R eyebrow in neutral signal / happy gold / curious flame / alert ember, a polite live region, alive, projected) pinned right on Home."
     },
     {
       "id": "g-tier-swap",
@@ -836,7 +836,7 @@
     {
       "id": "g-orb-cori",
       "kind": "hypothesis",
-      "text": "Not in Alchemy's reach yet: the orb's states (transmitter load, docked with the moth in his tank, field down, recall), the cocoon and space-on load, Cori flying, landing, touring and typing, and her leader to the butterfly. The site's own code builds those; Cori's plate is the static piece, and her landings can fire `al-projection-pulse`."
+      "text": "Not in Alchemy's reach yet: the orb's states (transmitter load, docked with the moth in his tank, field down, recall), the cocoon and space-on load, Cor flying, landing, touring and typing, and her leader to the butterfly. The site's own code builds those; Cor's plate is the static piece, and her landings can fire `al-projection-pulse`."
     }
   ],
   "agent": {

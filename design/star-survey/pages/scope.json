@@ -2,7 +2,7 @@
   "title": "Scope",
   "kicker": "Production",
   "topic": "scope",
-  "updated": "2026-11-22",
+  "updated": "2026-11-23",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -839,7 +839,7 @@
       "y": 618,
       "w": 360,
       "h": 24,
-      "text": "Opening + Cori",
+      "text": "Opening + Cor",
       "size": 18,
       "weight": 700,
       "font": "sans",
@@ -854,7 +854,7 @@
       "y": 642,
       "w": 760,
       "h": 28,
-      "text": "load, space on, dock · moth in his tank · Cori: welcome, tour, landings, idles, ? · the mission",
+      "text": "load, space on, dock · moth in his tank · Cor: welcome, tour, landings, idles, ? · the mission",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -1060,7 +1060,7 @@
       "y": 758,
       "w": 760,
       "h": 28,
-      "text": "entry links + comms URLs · Cori's site lines · voice pass on all copy",
+      "text": "entry links + comms URLs · Cor's site lines · voice pass on all copy",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -1576,7 +1576,7 @@
       "y": 336,
       "w": 220,
       "h": 20,
-      "text": "Cori's site lines",
+      "text": "Cor's site lines",
       "size": 15,
       "weight": 700,
       "font": "sans",
@@ -2234,30 +2234,36 @@
     {
       "id": "k-ships",
       "kind": "decision",
-      "text": "Ships in this rework — site: foundations + bug fixes, components + layouts, shell + accessibility, the overlay (projection, avatars), the Opening + Cori, content (links + Cori lines); game: orb stick, fireworks re-key, game calm mode; and a docs refresh."
+      "text": "Ships in this rework — site: foundations + bug fixes, components + layouts, shell + accessibility, the overlay (projection, avatars), the Opening + Cor, content (links + Cor lines); game: orb stick, fireworks re-key, game calm mode; and a docs refresh."
     },
     {
       "id": "k-order",
       "kind": "decision",
-      "text": "Apply order: 1 foundations + bugs · 2 components · 3 layouts + shell · 4 accessibility · 5 orb stick · 6 the overlay (projection, avatars) · 7 Opening + Cori · 8 fireworks + game calm · 9 content · 10 docs.",
-      "why": "Foundations first: every later step uses the tokens; content last because it waits on the user's URLs and lines. The overlay follows the orb (its source); the Opening needs the orb and the overlay; Cori's lines land with content."
+      "text": "Apply order: 1 foundations + bugs · 2 components · 3 layouts + shell · 4 accessibility · 5 orb stick · 6 the overlay (projection, avatars) · 7 Opening + Cor · 8 fireworks + game calm · 9 content · 10 docs.",
+      "why": "Foundations first: every later step uses the tokens; content last because it waits on the user's URLs and lines. The overlay follows the orb (its source); the Opening needs the orb and the overlay; Cor's lines land with content."
     },
     {
       "id": "k-waits",
       "kind": "decision",
       "text": "Waits: left-handed mirror, icons & imagery, states beyond the Opening, performance, real routes, new sections."
+    },
+    {
+      "id": "build-baseline-commit",
+      "kind": "evidence",
+      "text": "From the build (df9ff0a): The site's baseline is commit a2804e4 (2026-11-23): the tree surveyed at 96102a3 + uncommitted changes, now committed, minus the cleanup (legacy shooter code, stale docs, demo videos, unused art in assets/, the Gemini agent setup). Survey notes describe this code.",
+      "why": "Stamps and diffs need a real commit; most of src/ had never been committed."
     }
   ],
   "agent": {
     "brief": "The Apply plan. One step per session; each step follows site-survey Mode 4.",
     "rules": [
       "Before step 1: the user looks at the page edge (Spacing h-edge).",
-      "Step 8 needs the 8 designs from the user; step 9 needs URLs and Cori lines (step 7 builds Cori's tour and landings with the lines left empty). Don't start those parts without them; never invent URLs.",
+      "Step 8 needs the 8 designs from the user; step 9 needs URLs and Cor lines (step 7 builds Cor's tour and landings with the lines left empty). Don't start those parts without them; never invent URLs.",
       "After each step: log `apply: <topic> — N raw → tokens, left on purpose: …`."
     ],
     "open": [
       "URLs",
-      "Cori site lines",
+      "Cor site lines",
       "8 firework designs",
       "Page edge look",
       "References"

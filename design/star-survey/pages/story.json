@@ -2,7 +2,7 @@
   "title": "Story",
   "kicker": "Identity",
   "topic": "story",
-  "updated": "2026-11-22",
+  "updated": "2026-12-14",
   "background": "#0b0e16",
   "blocks": [],
   "elements": [
@@ -143,10 +143,10 @@
     {
       "type": "ellipse",
       "name": "rule nebula",
-      "x": 137.0,
-      "y": 369.0,
+      "x": 137,
+      "y": 369,
       "w": 148.5,
-      "h": 175.0,
+      "h": 175,
       "fill": "#7a4a32",
       "stroke": "none",
       "strokeWidth": 1,
@@ -163,7 +163,7 @@
       "type": "ellipse",
       "name": "rule nebula 2",
       "x": 69.5,
-      "y": 469.0,
+      "y": 469,
       "w": 94.5,
       "h": 112.5,
       "fill": "#38194C",
@@ -286,7 +286,7 @@
       "type": "ellipse",
       "name": "rule star",
       "x": 211.7,
-      "y": 501.0,
+      "y": 501,
       "w": 2,
       "h": 2,
       "fill": "#FFF4E3",
@@ -454,8 +454,8 @@
     {
       "type": "ellipse",
       "name": "rule star",
-      "x": 246.0,
-      "y": 558.0,
+      "x": 246,
+      "y": 558,
       "w": 2,
       "h": 2,
       "fill": "#FFF4E3",
@@ -682,7 +682,7 @@
       "y": 392,
       "w": 220,
       "h": 100,
-      "text": "the moth · Cori · silk\nthe HUD, rail, frames, orb\nthe fireworks\n(the orb projects them;\nwhimsy allowed)",
+      "text": "the moth · Cor · silk\nthe HUD, rail, frames, orb\nthe fireworks\n(the orb projects them;\nwhimsy allowed)",
       "size": 11,
       "weight": 400,
       "font": "sans",
@@ -755,7 +755,7 @@
       "type": "ellipse",
       "name": "cast moth star",
       "x": 790.1,
-      "y": 388.0,
+      "y": 388,
       "w": 3,
       "h": 3,
       "fill": "#FFF4E3",
@@ -767,7 +767,7 @@
     {
       "type": "ellipse",
       "name": "cast moth star",
-      "x": 743.0,
+      "x": 743,
       "y": 353.3,
       "w": 3,
       "h": 3,
@@ -793,7 +793,7 @@
     {
       "type": "ellipse",
       "name": "cast moth star",
-      "x": 735.0,
+      "x": 735,
       "y": 295.9,
       "w": 2,
       "h": 2,
@@ -859,10 +859,10 @@
       "type": "asset",
       "name": "moth",
       "asset": "ss-moth",
-      "x": 662.0,
-      "y": 270.0,
-      "w": 160.0,
-      "h": 150.0,
+      "x": 662,
+      "y": 270,
+      "w": 160,
+      "h": 150,
       "layers": [
         "art",
         "projection",
@@ -946,7 +946,7 @@
       "type": "ellipse",
       "name": "cast fly star",
       "x": 726.4,
-      "y": 566.0,
+      "y": 566,
       "w": 2,
       "h": 2,
       "fill": "#FFF4E3",
@@ -972,7 +972,7 @@
       "type": "ellipse",
       "name": "cast fly star",
       "x": 676.4,
-      "y": 518.0,
+      "y": 518,
       "w": 4,
       "h": 4,
       "fill": "#FFF4E3",
@@ -997,7 +997,7 @@
     {
       "type": "ellipse",
       "name": "cast fly star",
-      "x": 784.0,
+      "x": 784,
       "y": 447.2,
       "w": 4,
       "h": 4,
@@ -1024,7 +1024,7 @@
       "type": "ellipse",
       "name": "cast fly star",
       "x": 705.6,
-      "y": 565.0,
+      "y": 565,
       "w": 4,
       "h": 4,
       "fill": "#FFF4E3",
@@ -1056,7 +1056,7 @@
       "y": 436,
       "w": 416,
       "h": 24,
-      "text": "The butterfly · Cori, the local guide",
+      "text": "The butterfly · Cor, the local guide",
       "size": 17,
       "weight": 700,
       "font": "sans",
@@ -1071,7 +1071,7 @@
       "y": 462,
       "w": 416,
       "h": 16,
-      "text": "C.O-R.I · callsign",
+      "text": "C.O.R · callsign",
       "size": 10,
       "weight": 400,
       "font": "mono",
@@ -1086,7 +1086,7 @@
       "y": 484,
       "w": 416,
       "h": 84,
-      "text": "Cosmic Operations – Research and Information. Gathers updated info and makes it fun: the silk, the red thread, the fireworks are hers.",
+      "text": "Cosmic Operations – Research. Gathers updated info and makes it fun: the silk, the red thread, the fireworks are hers.",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -1101,7 +1101,7 @@
       "y": 596,
       "w": 576,
       "h": 40,
-      "text": "The work is plain; Cori is the fun. The moth remaps, the visitor reads a portfolio, and Cori draws the delight over both (Avatars).",
+      "text": "The work is plain; Cor is the fun. The moth remaps, the visitor reads a portfolio, and Cor draws the delight over both (Avatars).",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -1210,7 +1210,7 @@
       "y": 308,
       "w": 276,
       "h": 24,
-      "text": "Cori's marker on a trail",
+      "text": "Cor's marker on a trail",
       "size": 16,
       "weight": 400,
       "font": "sans",
@@ -1256,7 +1256,7 @@
       "y": 348,
       "w": 276,
       "h": 24,
-      "text": "Cori celebrating a remapped trail",
+      "text": "Cor celebrating a remapped trail",
       "size": 16,
       "weight": 400,
       "font": "sans",
@@ -1391,7 +1391,7 @@
       "y": 550,
       "w": 544,
       "h": 60,
-      "text": "A lore paragraph. Lore comes from Cori, a few words at a time: the welcome and the mission.",
+      "text": "A lore paragraph. Lore comes from Cor, a few words at a time: the welcome and the mission.",
       "size": 14,
       "weight": 400,
       "font": "sans",
@@ -1422,7 +1422,7 @@
       "y": 680,
       "w": 1200,
       "h": 24,
-      "text": "Opening · the orb is the transmitter · load about 6 s, skippable",
+      "text": "Opening · the orb is the transmitter · loads until ready, + 1 s, skippable",
       "size": 15,
       "weight": 700,
       "font": "sans",
@@ -1451,7 +1451,7 @@
     {
       "type": "rect",
       "name": "beat 1 tint",
-      "x": 56.0,
+      "x": 56,
       "y": 720,
       "w": 240,
       "h": 150,
@@ -1464,7 +1464,7 @@
     {
       "type": "rect",
       "name": "beat 1 line",
-      "x": 56.0,
+      "x": 56,
       "y": 720,
       "w": 240,
       "h": 150,
@@ -1478,11 +1478,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 64.0,
+        "x": 64,
         "y": 720
       },
       "to": {
-        "x": 56.0,
+        "x": 56,
         "y": 720
       },
       "stroke": "#3DBDB4",
@@ -1494,11 +1494,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 56.0,
+        "x": 56,
         "y": 720
       },
       "to": {
-        "x": 56.0,
+        "x": 56,
         "y": 728
       },
       "stroke": "#3DBDB4",
@@ -1510,11 +1510,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 288.0,
+        "x": 288,
         "y": 720
       },
       "to": {
-        "x": 296.0,
+        "x": 296,
         "y": 720
       },
       "stroke": "#3DBDB4",
@@ -1526,11 +1526,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 296.0,
+        "x": 296,
         "y": 720
       },
       "to": {
-        "x": 296.0,
+        "x": 296,
         "y": 728
       },
       "stroke": "#3DBDB4",
@@ -1542,11 +1542,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 64.0,
+        "x": 64,
         "y": 870
       },
       "to": {
-        "x": 56.0,
+        "x": 56,
         "y": 870
       },
       "stroke": "#3DBDB4",
@@ -1558,11 +1558,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 56.0,
+        "x": 56,
         "y": 870
       },
       "to": {
-        "x": 56.0,
+        "x": 56,
         "y": 862
       },
       "stroke": "#3DBDB4",
@@ -1574,11 +1574,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 288.0,
+        "x": 288,
         "y": 870
       },
       "to": {
-        "x": 296.0,
+        "x": 296,
         "y": 870
       },
       "stroke": "#3DBDB4",
@@ -1590,11 +1590,11 @@
       "type": "line",
       "name": "beat 1 tick",
       "from": {
-        "x": 296.0,
+        "x": 296,
         "y": 870
       },
       "to": {
-        "x": 296.0,
+        "x": 296,
         "y": 862
       },
       "stroke": "#3DBDB4",
@@ -1604,7 +1604,7 @@
     },
     {
       "type": "text",
-      "x": 70.0,
+      "x": 70,
       "y": 732,
       "w": 40,
       "h": 36,
@@ -1619,7 +1619,7 @@
     },
     {
       "type": "text",
-      "x": 70.0,
+      "x": 70,
       "y": 768,
       "w": 212,
       "h": 24,
@@ -1634,7 +1634,7 @@
     },
     {
       "type": "text",
-      "x": 70.0,
+      "x": 70,
       "y": 796,
       "w": 212,
       "h": 66,
@@ -1651,7 +1651,7 @@
       "type": "line",
       "name": "beat arrow",
       "from": {
-        "x": 299.0,
+        "x": 299,
         "y": 795
       },
       "to": {
@@ -2085,7 +2085,7 @@
         "y": 795
       },
       "to": {
-        "x": 837.0,
+        "x": 837,
         "y": 795
       },
       "stroke": "#3DBDB4",
@@ -2096,7 +2096,7 @@
     {
       "type": "rect",
       "name": "beat 4 tint",
-      "x": 840.0,
+      "x": 840,
       "y": 720,
       "w": 240,
       "h": 150,
@@ -2109,7 +2109,7 @@
     {
       "type": "rect",
       "name": "beat 4 line",
-      "x": 840.0,
+      "x": 840,
       "y": 720,
       "w": 240,
       "h": 150,
@@ -2123,11 +2123,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 848.0,
+        "x": 848,
         "y": 720
       },
       "to": {
-        "x": 840.0,
+        "x": 840,
         "y": 720
       },
       "stroke": "#3DBDB4",
@@ -2139,11 +2139,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 840.0,
+        "x": 840,
         "y": 720
       },
       "to": {
-        "x": 840.0,
+        "x": 840,
         "y": 728
       },
       "stroke": "#3DBDB4",
@@ -2155,11 +2155,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 1072.0,
+        "x": 1072,
         "y": 720
       },
       "to": {
-        "x": 1080.0,
+        "x": 1080,
         "y": 720
       },
       "stroke": "#3DBDB4",
@@ -2171,11 +2171,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 1080.0,
+        "x": 1080,
         "y": 720
       },
       "to": {
-        "x": 1080.0,
+        "x": 1080,
         "y": 728
       },
       "stroke": "#3DBDB4",
@@ -2187,11 +2187,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 848.0,
+        "x": 848,
         "y": 870
       },
       "to": {
-        "x": 840.0,
+        "x": 840,
         "y": 870
       },
       "stroke": "#3DBDB4",
@@ -2203,11 +2203,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 840.0,
+        "x": 840,
         "y": 870
       },
       "to": {
-        "x": 840.0,
+        "x": 840,
         "y": 862
       },
       "stroke": "#3DBDB4",
@@ -2219,11 +2219,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 1072.0,
+        "x": 1072,
         "y": 870
       },
       "to": {
-        "x": 1080.0,
+        "x": 1080,
         "y": 870
       },
       "stroke": "#3DBDB4",
@@ -2235,11 +2235,11 @@
       "type": "line",
       "name": "beat 4 tick",
       "from": {
-        "x": 1080.0,
+        "x": 1080,
         "y": 870
       },
       "to": {
-        "x": 1080.0,
+        "x": 1080,
         "y": 862
       },
       "stroke": "#3DBDB4",
@@ -2249,7 +2249,7 @@
     },
     {
       "type": "text",
-      "x": 854.0,
+      "x": 854,
       "y": 732,
       "w": 40,
       "h": 36,
@@ -2264,7 +2264,7 @@
     },
     {
       "type": "text",
-      "x": 854.0,
+      "x": 854,
       "y": 768,
       "w": 212,
       "h": 24,
@@ -2279,11 +2279,11 @@
     },
     {
       "type": "text",
-      "x": 854.0,
+      "x": 854,
       "y": 796,
       "w": 212,
       "h": 66,
-      "text": "Cori: a few words of lore",
+      "text": "Cor: a few words of lore",
       "size": 13,
       "weight": 400,
       "font": "sans",
@@ -2296,7 +2296,7 @@
       "type": "line",
       "name": "beat arrow",
       "from": {
-        "x": 1083.0,
+        "x": 1083,
         "y": 795
       },
       "to": {
@@ -2730,7 +2730,7 @@
         "y": 795
       },
       "to": {
-        "x": 1621.0,
+        "x": 1621,
         "y": 795
       },
       "stroke": "#3DBDB4",
@@ -2741,7 +2741,7 @@
     {
       "type": "rect",
       "name": "beat 7 tint",
-      "x": 1624.0,
+      "x": 1624,
       "y": 720,
       "w": 240,
       "h": 150,
@@ -2754,7 +2754,7 @@
     {
       "type": "rect",
       "name": "beat 7 line",
-      "x": 1624.0,
+      "x": 1624,
       "y": 720,
       "w": 240,
       "h": 150,
@@ -2768,11 +2768,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1632.0,
+        "x": 1632,
         "y": 720
       },
       "to": {
-        "x": 1624.0,
+        "x": 1624,
         "y": 720
       },
       "stroke": "#FFD03B",
@@ -2784,11 +2784,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1624.0,
+        "x": 1624,
         "y": 720
       },
       "to": {
-        "x": 1624.0,
+        "x": 1624,
         "y": 728
       },
       "stroke": "#FFD03B",
@@ -2800,11 +2800,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1856.0,
+        "x": 1856,
         "y": 720
       },
       "to": {
-        "x": 1864.0,
+        "x": 1864,
         "y": 720
       },
       "stroke": "#FFD03B",
@@ -2816,11 +2816,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1864.0,
+        "x": 1864,
         "y": 720
       },
       "to": {
-        "x": 1864.0,
+        "x": 1864,
         "y": 728
       },
       "stroke": "#FFD03B",
@@ -2832,11 +2832,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1632.0,
+        "x": 1632,
         "y": 870
       },
       "to": {
-        "x": 1624.0,
+        "x": 1624,
         "y": 870
       },
       "stroke": "#FFD03B",
@@ -2848,11 +2848,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1624.0,
+        "x": 1624,
         "y": 870
       },
       "to": {
-        "x": 1624.0,
+        "x": 1624,
         "y": 862
       },
       "stroke": "#FFD03B",
@@ -2864,11 +2864,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1856.0,
+        "x": 1856,
         "y": 870
       },
       "to": {
-        "x": 1864.0,
+        "x": 1864,
         "y": 870
       },
       "stroke": "#FFD03B",
@@ -2880,11 +2880,11 @@
       "type": "line",
       "name": "beat 7 tick",
       "from": {
-        "x": 1864.0,
+        "x": 1864,
         "y": 870
       },
       "to": {
-        "x": 1864.0,
+        "x": 1864,
         "y": 862
       },
       "stroke": "#FFD03B",
@@ -2894,7 +2894,7 @@
     },
     {
       "type": "text",
-      "x": 1638.0,
+      "x": 1638,
       "y": 732,
       "w": 40,
       "h": 36,
@@ -2909,7 +2909,7 @@
     },
     {
       "type": "text",
-      "x": 1638.0,
+      "x": 1638,
       "y": 768,
       "w": 212,
       "h": 24,
@@ -2924,7 +2924,7 @@
     },
     {
       "type": "text",
-      "x": 1638.0,
+      "x": 1638,
       "y": 796,
       "w": 212,
       "h": 66,
@@ -2943,7 +2943,7 @@
       "y": 900,
       "w": 1808,
       "h": 60,
-      "text": "Site and game are two places on one feed: one overlay, the orb controls both, Cori guides in both. All the work is on the site; the game is dessert.",
+      "text": "Site and game are two places on one feed: one overlay, the orb controls both, Cor guides in both. All the work is on the site; the game is dessert.",
       "size": 15,
       "weight": 400,
       "font": "sans",
@@ -2958,7 +2958,7 @@
       "y": 980,
       "w": 1808,
       "h": 40,
-      "text": "Cori across the site: flies around like in the game, lands on action items and points of interest, ≤ 2 sentences, speaks on landing or the side button, never over content.",
+      "text": "Cor across the site: flies around like in the game, lands on action items and points of interest, ≤ 2 sentences, speaks on landing or the side button, never over content.",
       "size": 15,
       "weight": 400,
       "font": "sans",
@@ -2972,7 +2972,7 @@
     {
       "id": "k-rule",
       "kind": "decision",
-      "text": "The rule: if it gives off its own light, it's the real sky (stars, nebulae, galaxies, the backdrop). Everything else is the AR overlay, projected from the orb (rings, shimmer, a pulse: Projection): moth, Cori, silk, HUD, frames, orb, fireworks.",
+      "text": "The rule: if it gives off its own light, it's the real sky (stars, nebulae, galaxies, the backdrop). Everything else is the AR overlay, projected from the orb (rings, shimmer, a pulse: Projection): moth, Cor, silk, HUD, frames, orb, fireworks.",
       "why": "The whimsical fantasy art and the real star map pulled two ways. The overlay can be whimsical because it's drawn; the sky stays real."
     },
     {
@@ -2983,29 +2983,29 @@
     {
       "id": "k-cast",
       "kind": "decision",
-      "text": "Cast: the moth is the engineer (the site owner), callsign SURVEYOR; the butterfly is Cori (C.O-R.I: Cosmic Operations – Research and Information, steward of this sector), the local guide, in the game and across the site. Cori no longer rides beside the butterfly: it is the butterfly."
+      "text": "Cast: the moth is the engineer (the site owner), callsign SURVEYOR; the butterfly is Cor (C.O.R: Cosmic Operations – Research, steward of this sector), the local guide, in the game and across the site. Cor no longer rides beside the butterfly: it is the butterfly."
     },
     {
       "id": "k-words",
       "kind": "decision",
-      "text": "Words: constellation = a trail to resurvey; silk and the red thread = Cori's markers; fireworks = Cori celebrating a remapped trail; the mission = resurvey this sector."
+      "text": "Words: constellation = a trail to resurvey; silk and the red thread = Cor's markers; fireworks = Cor celebrating a remapped trail; the mission = resurvey this sector."
     },
     {
       "id": "k-fun",
       "kind": "decision",
-      "text": "The work is plain; Cori is the fun. The moth just remaps trails and the visitor just reads a portfolio; Cori adds the silk, the red thread, the fireworks and the press bursts over both.",
+      "text": "The work is plain; Cor is the fun. The moth just remaps trails and the visitor just reads a portfolio; Cor adds the silk, the red thread, the fireworks and the press bursts over both.",
       "why": "User: \"i'm just remapping the trail, she makes it fun. the user is just reading a port site, cori makes it fun.\""
     },
     {
       "id": "k-tell",
       "kind": "decision",
-      "text": "Visuals tell the story, interactions tell the start. Lore only from Cori, a few words: the welcome and the mission on Play.",
+      "text": "Visuals tell the story, interactions tell the start. Lore only from Cor, a few words: the welcome and the mission on Play.",
       "why": "Recruiters give it 1–2 minutes; a line from a character reads, a paragraph does not."
     },
     {
       "id": "k-cori-site",
       "kind": "decision",
-      "text": "Cori on the site: spawns after loading, flies around as in the game, lands on action items and points of interest; ≤ 2 sentences, speaks on landing or the side button, never covers content, calm = no flight, the line just appears."
+      "text": "Cor on the site: spawns after loading, flies around as in the game, lands on action items and points of interest; ≤ 2 sentences, speaks on landing or the side button, never covers content, calm = no flight, the line just appears."
     },
     {
       "id": "k-orb-source",
@@ -3016,17 +3016,29 @@
       "id": "k-dessert",
       "kind": "decision",
       "text": "Site and game are separate places, themed and flowing the same. No work info behind the game: the game is dessert."
+    },
+    {
+      "why": "Old copy contradicts the decided story.",
+      "id": "build-cor-intro-line",
+      "kind": "evidence",
+      "text": "From the build (1299d20): C.O.R's current opening line in the game still says 'C.O.R online — Celestial Operations Research and Information. Call me C.O.R. I'll ride along on the butterfly.' The story now has Cosmic Operations, and she is the butterfly. Left for the owner's lines (step 9)."
+    },
+    {
+      "id": "k-cor-name",
+      "kind": "decision",
+      "text": "The guide is Cor: C.O.R, Cosmic Operations – Research (was Cori, C.O-R.I: the \"and Information\" is gone). Her eyebrow reads C.O.R.",
+      "why": "The owner, 2026-12-14. The site had already moved to C.O.R (its feedback says so); the bible follows. Code ids stay (the cori runtime, data-cori-* attributes, vault ss-cori): names in the output, not words anyone reads."
     }
   ],
   "agent": {
     "brief": "The story is told by the look, not by text: the real sky vs the drawn overlay, two ranger avatars, a feed. See Opening for the first-run screens and Avatars for the projection look.",
     "rules": [
       "Anything that isn't a celestial object renders as overlay: signal lines, see-through, never photographic.",
-      "No lore paragraphs: Cori's welcome and the mission are the lore. The trail words show as labels in the game (TRAIL 001 · COMMITTED).",
-      "Cori lines ≤ 2 sentences, no \"!\", no emoji (Voice)."
+      "No lore paragraphs: Cor's welcome and the mission are the lore. The trail words show as labels in the game (TRAIL 001 · COMMITTED).",
+      "Cor lines ≤ 2 sentences, no \"!\", no emoji (Voice)."
     ],
     "open": [
-      "Cori's site lines per section (user)."
+      "Cor's site lines per section (user)."
     ]
   }
 }
