@@ -4,7 +4,7 @@
 // recipeToMarkup and plain CSS. Two code paths, one promise: what the preview shows is what ships. This renders
 // both from the same recipe and use, and compares them as DOM trees, so a field only one path reads fails here.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -40,7 +40,9 @@ const exported = (r: Recipe, props?: PropValues, options?: OptionPicks, here?: s
 const uses = (r: Recipe): [string, OptionPicks | undefined][] =>
   [['as it comes', undefined], ...(r.variants ?? []).flatMap((v) => Object.keys(v.options).map((o): [string, OptionPicks] => [`${v.name}=${o}`, { [v.name]: o }]))];
 
-const project = JSON.parse(readFileSync('projects/star-survey.json', 'utf8')) as ProjectData & { components: NonNullable<ProjectData['components']> };
+// projects/ isn't committed: where star-survey is missing (CI) only the library is checked
+const SS = 'projects/star-survey.json';
+const project = (existsSync(SS) ? JSON.parse(readFileSync(SS, 'utf8')) : { pages: [], layouts: {}, components: {} }) as ProjectData & { components: NonNullable<ProjectData['components']> };
 const recipes = [...LIBRARY.map((r) => ['library', r] as const), ...Object.values(project.components).map((c) => ['star-survey', c.recipe] as const)];
 
 describe('preview = export: markup', () => {

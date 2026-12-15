@@ -6,6 +6,7 @@
 
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as design from '@/app/api/design/route';
 import * as vault from '@/app/api/vault/route';
@@ -68,9 +69,11 @@ describe('canvases mount without a render loop', () => {
     expect(host.querySelector('svg [data-text]')).not.toBeNull();   // the page really drew
   }, 30_000);
 
-  // Web and Live on the star-survey project (pages, components, a live backdrop), Fab on its components editor
+  // Web and Live on the star-survey project (pages, components, a live backdrop), Fab on its components editor.
+  // projects/ isn't committed: where it's missing (CI) these three skip
+  const hasProject = existsSync('projects/star-survey.json');
   for (const [file, name] of [['./FabCanvas', 'FabCanvas'], ['./WebCanvas', 'WebCanvas'], ['./LiveCanvas', 'LiveCanvas']] as const) {
-    it(name, async () => {
+    it.skipIf(!hasProject)(name, async () => {
       useWorkbenchStore.setState({ lastProjectId: 'star-survey', designView: { page: 'index' } });
       const { host, errors } = await mount(() => import(/* @vite-ignore */ file), name);
       expect(loops(errors)).toEqual([]);
