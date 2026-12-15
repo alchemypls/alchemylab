@@ -75,7 +75,9 @@ for (const id of bibles) {
     assets: ls(path.join(dir, 'assets')),
     vault,
   };
-  try { ctx.topics = read('bible.json').topics.map((t: { id: string }) => t.id); } catch { /* reported below */ }
+  try { const b = read('bible.json'); ctx.topics = b.topics.map((t: { id: string }) => t.id); ctx.kinds = [...(b.kinds ?? []), ...(b.things ?? [])].map((k: { id: string }) => k.id); ctx.links = (b.links ?? []).map((l: { id?: string }) => l.id).filter(Boolean); } catch { /* reported below */ }
+  ctx.knowledge = {};
+  for (const p of ctx.pages) { try { ctx.knowledge[p] = (read(`pages/${p}.json`).knowledge ?? []).map((k: { id: string }) => k.id); } catch { /* reported below */ } }
   report(`${id}/bible.json`, () => validateBible(read('bible.json'), ctx));
   for (const p of ctx.pages) {
     let page: unknown;

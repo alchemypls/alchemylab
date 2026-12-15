@@ -61,7 +61,7 @@ export const BEHAVIORS: Record<string, BehaviorDef> = {
     support: 'Baseline widely available — SVG feTurbulence/feDisplacementMap, CSS filter url(), radial gradients, ResizeObserver, CustomEvent',
   },
   cori: {
-    key: 'cori', name: 'Cori (the guide, flying and landing)',
+    key: 'cori', name: 'Cor (the guide, flying and landing)',
     attach: alchemyCori,
     support: 'Baseline widely available — SVG (clipPath, radialGradient spreadMethod), requestAnimationFrame, Element.animate, CustomEvent',
   },

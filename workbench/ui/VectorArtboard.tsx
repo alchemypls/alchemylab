@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { memo, useContext, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { boundText } from '@/lib/design/bind';
 import { drawOrder, layersOf, untouchable } from '@/lib/design/layers';
 import { pageSize, type Bible, type DesignPage, type FitReport } from '@/lib/design/types';
 import { outOfBounds, updateElement, visualBounds, type Pt, type VElement, type VText } from '@/lib/design/vector';
@@ -9,7 +10,7 @@ import { ACCENT, PAPER } from './DesignArtboard';
 import { SheetMenu } from './SheetMenu';
 import { toPoints, type PagePen, type VectorEdit } from './vector/gesture';
 import { Crowded, Footprints, Preview, Selection } from './vector/overlays';
-import { Element, GridLines, TraceImage } from './vector/shapes';
+import { Bound, Element, GridLines, TraceImage } from './vector/shapes';
 import { useGestures } from './vector/useGestures';
 
 export type { PagePen, VectorEdit, VTool } from './vector/gesture';
@@ -70,8 +71,13 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
   const els = lookOnly?.elements ?? page.elements ?? NO_ELEMENTS;
   const { width: W, height: H } = pageSize(page);
   const svgRef = useRef<SVGSVGElement>(null);
-  const g = useGestures({ svgRef, page, els, W, H, edit, penInput, lookOnly: !!lookOnly });
+  const bound = useContext(Bound);
+  const g = useGestures({ svgRef, page, els, W, H, edit, penInput, lookOnly: !!lookOnly, bindable: !!bound.write });
   const { pageRef, fpOf, single, editingText, setEditingText } = g;
+  // A bound text being typed into: its words, written to the bible's data (not the element) when the edit ends
+  const [boundDraft, setBoundDraft] = useState<{ id: string; text: string } | null>(null);
+  const boundRef = useRef(bound); boundRef.current = bound;
+  const draftRef = useRef(boundDraft); draftRef.current = boundDraft;
 
   useLayoutEffect(() => {
     const svg = svgRef.current;
@@ -86,7 +92,7 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
     const shown = new Set(drawOrder(els, layersOf(page)).map((x) => x.id));
     for (const el of els) if (shown.has(el.id) && el.type !== 'line' && outOfBounds(visualBounds(el, els), { width: W, height: H })) overflowing.push(el.id);
     onFit({ fits: overflowing.length === 0, overflowPx, overflowing });
-  }, [page, bible, onFit]); // eslint-disable-line react-hooks/exhaustive-deps -- els derives from page
+  }, [page, bible, bound.knowledge, onFit]); // eslint-disable-line react-hooks/exhaustive-deps -- els derives from page
 
   // Kept across renders: panning, zooming and live strokes shouldn't redraw every element.
   const editable = !!edit;
@@ -97,12 +103,21 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
     <Element
       key={el.id} el={el} all={els} bible={bible} bibleId={bibleId} editing={editable}
       onOpen={(id) => openRef.current(id)}
-      inlineEdit={editingText === el.id && el.type === 'text' ? {
+      inlineEdit={editingText === el.id && el.type === 'text' ? (el.bind ? {
+        value: boundDraft?.id === el.id ? boundDraft.text : boundText(el.bind, bible, boundRef.current.knowledge) ?? '',
+        onChange: (text) => setBoundDraft({ id: el.id, text }),
+        onDone: () => {
+          const d = draftRef.current, was = boundText(el.bind!, bible, boundRef.current.knowledge) ?? '';
+          if (d?.id === el.id && d.text !== was) boundRef.current.write?.(el.bind!, d.text);
+          setBoundDraft(null);
+          setEditingText(null);
+        },
+      } : {
         onChange: (text) => editRef.current?.apply(updateElement(pageRef.current, el.id, { text } as Partial<VText>), `text:${el.id}`),
         onDone: () => setEditingText(null),
-      } : undefined}
+      }) : undefined}
     />
-  )), [els, layers, bible, bibleId, editable, editingText]); // eslint-disable-line react-hooks/exhaustive-deps -- refs and a state setter
+  )), [els, layers, bible, bibleId, editable, editingText, boundDraft]); // eslint-disable-line react-hooks/exhaustive-deps -- refs and a state setter
 
   const line = 1.5 / (edit?.scale ?? 1);
   return (

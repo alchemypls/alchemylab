@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useWorkspace } from '@/workbench/hooks/useWorkspace';
 import { useWorkbenchStore } from '@/lib/store';
 import { useDesignEditor } from '@/workbench/hooks/useDesignEditor';
@@ -10,14 +10,16 @@ import { useVectorTools } from '@/workbench/hooks/useVectorTools';
 import { DesignArtboard } from '@/workbench/ui/DesignArtboard';
 import { DesignInspector } from '@/workbench/ui/DesignInspector';
 import { PANEL_SELECT as SELECT, PanelToggle, SheetPanel, TraceFields, TraceMover } from '@/workbench/ui/SheetPanel';
-import { Banner, CANVAS_BG, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
+import { Banner, CANVAS_BG, StaleBanner, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
 import { useTrace } from '@/workbench/hooks/useTrace';
 import { toolsFor, type ToolKey } from '@/workbench/ui/ToolRail';
 import { VectorArtboard } from '@/workbench/ui/VectorArtboard';
 import { VectorBox, VectorRail, VectorToolMenu } from '@/workbench/ui/VectorKit';
 import { SelectionBar } from '@/workbench/ui/vector/actions';
 import { addElement, newId } from '@/lib/design/vector';
-import { removeBlock, resizeBlock } from '@/lib/design/ops';
+import { removeBlock, resizeBlock, updateKnowledge } from '@/lib/design/ops';
+import { writeBound, type TextBind } from '@/lib/design/bind';
+import { Bound, type BoundData } from '@/workbench/ui/vector/shapes';
 import { pageSize, type DesignPage } from '@/lib/design/types';
 import { fitBlocks, placeAsset } from '@/lib/design/vault';
 import { VAULT_DRAG } from '@/workbench/shell/FileVault';
@@ -138,12 +140,39 @@ export function IdeationCanvas() {
   }, [armed, isVector, !!placing]); // eslint-disable-line react-hooks/exhaustive-deps -- setters are stable
   useEffect(() => { if (tool !== 'asset' && armed) setArmed(null); }, [tool]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the tool changes
 
+  // Text bound to the bible's data reads every page's knowledge (this page's from the draft, so it follows edits at
+  // once) and writes back to the data: a topic, kind, thing or link to bible.json, knowledge to the page it lives on
+  // Both kept stable across renders: the artboard re-measures the page when the knowledge changes, and that measuring
+  // sets state here, so a fresh object every render would loop. The write reads what it needs through a ref.
+  const live = useRef({ bible, pageId, doc, apply, current, setSave });
+  live.current = { bible, pageId, doc, apply, current, setSave };
+  const writeBoundText = useCallback(async (b: TextBind, text: string) => {
+    const { bible, pageId, doc, apply, current, setSave } = live.current;
+    if ('page' in b) {
+      const patch = { [b.field]: text };
+      if (b.page === pageId) { if (current.current) apply(updateKnowledge(current.current, b.knowledge, patch), `knowledge:${b.knowledge}`); return; }
+      const r = await doc.saveKnowledge(b.page, b.knowledge, patch);
+      if (!r.ok) setSave({ kind: r.conflict ? 'conflict' : 'error', message: r.conflict ? `${b.page} changed on disk: edit not saved` : r.error });
+      return;
+    }
+    const next = bible && writeBound(b, text, bible);
+    if (!next) return;
+    const r = await doc.saveBible(next);
+    if (!r.ok) setSave({ kind: r.conflict ? 'conflict' : 'error', message: r.conflict ? 'bible.json changed on disk: edit not saved' : r.error });
+  }, []);
+  const knowledge = useMemo(
+    () => (doc.knowledge && shown?.knowledge ? { ...doc.knowledge, [pageId]: shown.knowledge } : doc.knowledge),
+    [doc.knowledge, shown?.knowledge, pageId],
+  );
+  const bound = useMemo<BoundData>(() => ({ knowledge, write: writeBoundText }), [knowledge, writeBoundText]);
+
   // ── Render ──
   const editing = tool !== 'read';
   const banner = vt.blocked(isVector) ?? ('message' in doc.save ? doc.save.message : doc.error && shown ? `${doc.error} — showing last good copy` : null);
   const showInspector = !!shown && (isVector ? vsel.length > 0 || pageProps || layersOpen : editing);
 
   return (
+    <Bound.Provider value={bound}>
     <div className={CANVAS_BG}>
       <SheetSurface
         sv={sv} grab={!editing}
@@ -193,6 +222,7 @@ export function IdeationCanvas() {
       {shown && <VectorRail vt={vt} tools={tools} addImage={isVector ? { title: 'Add image', add: addImage } : undefined} />}
       {shown && isVector && <VectorToolMenu vt={vt} tools={tools} page={shown as DesignPage} />}
       {tool === 'asset' && placing && !banner && <Banner tone="hint">Placing “{placing.asset.title}”: click the page. Esc stops.</Banner>}
+      <StaleBanner stale={doc.stale} />
       {banner && <Banner>{banner}</Banner>}
 
       {active && (
@@ -225,7 +255,7 @@ export function IdeationCanvas() {
                   {doc.fit.fits ? 'fits' : `+${Math.round(doc.fit.overflowPx)}px`}
                 </span>
               )}
-              {bibleId && <HandOff bible={bibleId} />}
+              {bibleId && <HandOff bible={bibleId} saveNow={doc.saveNow} />}
               {isVector && (
                 <PanelToggle on={gridOn} onClick={() => { setGridOn(!gridOn); if (tool === 'read') setTool('select'); }} title="Show the placement grid (G). It also shows while placing or editing a floor zone.">grid</PanelToggle>
               )}
@@ -246,26 +276,53 @@ export function IdeationCanvas() {
         />
       )}
     </div>
+    </Bound.Provider>
   );
 }
 
-// Hand off: packs the finished bible into design/<bible>/handoff/ (the PDF, AGENT.md, briefs.md, and the web project's
-// tokens, components, behaviors and mockup) through /api/design/handoff. Pressed again it rebuilds the folder.
-function HandOff({ bible }: { bible: string }) {
-  const [busy, setBusy] = useState(false);
-  const run = async () => {
-    setBusy(true);
+// Hand off: packs the bible into design/<bible>/handoff/ (the PDF, AGENT.md, briefs.md, the shape for agents, stamp.json,
+// and the web project's tokens, components, behaviors and mockup) through /api/design/handoff; pending hand edits are
+// saved first, so what's packed is what's on screen. Pressed again it rebuilds the folder.
+// Take in: the way back, what the build wrote in the site's .alchemy/<bible>/ (bible:intake). A dot on it says there's
+// something new there (amber: apply entries or feedback not in the bible yet; grey: only the site moved since the last
+// take in), checked on open, every 30 s and when the window comes back into focus.
+function HandOff({ bible, saveNow }: { bible: string; saveNow: () => Promise<void> }) {
+  const [busy, setBusy] = useState<'out' | 'in' | null>(null);
+  const [pending, setPending] = useState<{ items: number; reasons: string[]; site?: string } | null>(null);
+  const check = useCallback(async () => {
+    const r = await fetch(`/api/design/handoff?bible=${encodeURIComponent(bible)}`, { cache: 'no-store' }).catch(() => null);
+    setPending(r?.ok ? await r.json() : null);
+  }, [bible]);
+  useEffect(() => {
+    check();
+    const t = setInterval(check, 30_000);
+    window.addEventListener('focus', check);
+    return () => { clearInterval(t); window.removeEventListener('focus', check); };
+  }, [check]);
+  const run = async (step: 'out' | 'in') => {
+    setBusy(step);
     try {
-      const res = await fetch(`/api/design/handoff?bible=${encodeURIComponent(bible)}`, { method: 'POST' });
+      if (step === 'out') await saveNow();
+      const res = await fetch(`/api/design/handoff?bible=${encodeURIComponent(bible)}${step === 'in' ? '&step=intake' : ''}`, { method: 'POST' });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) await tell(`Hand-off failed: ${body.error ?? res.status}`);
-      else await tell(`Hand-off written to ${body.dir}/: ${(body.files ?? []).join(', ')}`);
-    } finally { setBusy(false); }
+      if (!res.ok) await tell(`${step === 'in' ? 'Intake' : 'Hand-off'} failed: ${body.error ?? res.status}`);
+      else await tell(step === 'in' ? `Taken in from the build:\n${body.report}` : `Hand-off written to ${body.dir}/: ${(body.files ?? []).join(', ')}`);
+    } finally { setBusy(null); check(); }
   };
+  const cls = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-neutral-600 text-neutral-300 hover:text-white hover:border-neutral-400 disabled:opacity-50';
+  const why = pending && [...pending.reasons, ...(pending.site ? [pending.site] : [])];
+  const dot = pending?.items ? 'bg-amber-400' : pending?.site ? 'bg-neutral-400' : null;
   return (
-    <button onClick={run} disabled={busy} className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-neutral-600 text-neutral-300 hover:text-white hover:border-neutral-400 disabled:opacity-50"
-      title="Pack the finished bible to hand over: design/<bible>/handoff/ (the PDF without the as-is pages, AGENT.md, briefs.md, and the web project's tokens, components and mockup)">
-      {busy ? 'packing…' : 'hand off'}
-    </button>
+    <>
+      <button onClick={() => run('out')} disabled={!!busy} className={cls}
+        title="Pack the bible to hand over, as it is on screen: design/<bible>/handoff/ (the PDF without the as-is pages, AGENT.md, briefs.md, the shape for agents, stamp.json, and the web project's tokens, components and mockup)">
+        {busy === 'out' ? 'packing…' : 'hand off'}
+      </button>
+      <button onClick={() => run('in')} disabled={!!busy} className={`${cls} relative`}
+        title={`Take in what the build sent back: the apply log and its leanings, questions and facts from the site's .alchemy/<bible>/ (into log.md and the topics' pages)${why?.length ? `\n\nWaiting: ${why.join('; ')}` : ''}`}>
+        {busy === 'in' ? 'taking in…' : 'take in'}
+        {dot && !busy && <span className={`absolute -top-1 -right-1 w-2 h-2 rounded-full ${dot}`} />}
+      </button>
+    </>
   );
 }

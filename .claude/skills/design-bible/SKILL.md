@@ -18,6 +18,49 @@ The doc has layers:
 3. **The full bible**: `bible.json`, each page's `knowledge`, and block pages like `pages/skeleton.json`. It's there
    for anyone who wants depth, and it's where decisions live. Pages show them; they don't own them.
 
+## The shape: what agents are bound by
+
+Besides the pages for people, the bible holds the project's **shape** for agents: an information hierarchy the
+conversation fills as it goes, never a separate modeling step.
+
+1. **Taxonomy** (`bible.json` `kinds`): what kinds of things exist. Each kind: `id`, `title`, `is` (its parent kind),
+   `topic` (the topic that defines it), `status` (same discipline as topics), `summary`, `has` (properties in words),
+   `states`. The template gives the root kinds; children come from the user's own words.
+   **Things** (`bible.json` `things`): the named one-offs: `{id, title, of, status, summary, has?, states?}`, `of`
+   its kind. **The test: could there be two of it?** Yes → a kind (mob, cave, shop). Only ever one → a thing of a
+   kind (the dragon is a thing of boss, the iron sword of damage item, the goblin warren of dungeon). Rules about every
+   one go on the kind ("a dungeon's exit is sealed until the encounter is beaten"); facts about one go on the thing
+   ("the goblin warren has 3 goblins"). Kinds and things share one id space.
+2. **Ontology** (`bible.json` `links`): how kinds and things relate: `{from, rel, to, status, note?}`, `rel` a verb
+   phrase ("opens", "pays", "drops into").
+3. **Knowledge graph**: each knowledge entry names the kinds it's about (`about: [kind ids]`).
+4. **Guardrails**: a knowledge entry with `guard: true` is an invariant the build must enforce and test. A decision
+   is a hard rule, a hypothesis a rule to try. Write it so a test could check it ("a drain wipes both items"), not
+   as taste ("feels weighty" isn't a guard).
+
+**The shape questions.** In every topic session, alongside the design questions, ask until each is answered or
+left open on purpose:
+
+- **Kinds:** what does this topic bring in? Is each one a kind of something already there? Could there be two of
+  it (a kind), or only ever one (a thing)? Ask it whenever a new name comes up: it's cheap now and costly once
+  knowledge points at the wrong one.
+- **Links:** what does each one connect to, and how (opens, carries, pays, drops into)?
+- **Truths:** what's decided about them: what each has, its states, its numbers?
+- **Limits:** what must never happen, and what must always hold? (These become guards.)
+
+`design:check` warns on likely mistakes: a kind with a single subkind and no things, a bare kind among its parent's
+things, a kind titled "The …". Each warning is a question for the user, not a fix to make alone: bring it up in the
+session. Once the user says it's a kind, set the kind `decided`: the warning stops.
+
+Don't read out the hierarchy: ask in the game's or site's own words ("what can a mob be?", "what happens to gold on a
+drain?") and file the answers. Keep kind ids stable once used (knowledge points at them). Shape statuses follow the
+same rule as topics: never promote one yourself. Give every link an `id` (`<from>-<rel>-<to>`).
+
+**The shape page** (`pages/shape.json`) draws it: `npm run -s shape:draw -- <bible>`. Every word on it is bound to the
+data, so text edits (yours or the user's on the canvas) show at once; run it again when the structure changes (a kind,
+thing or link added or removed, a guard set). Boxes the user moved stay put, and their own additions are kept. The
+hand-off puts it in the PDF after the overview and writes the data as `shape.json`, with the guards in `AGENT.md`.
+
 ## Files (repo root `design/`)
 
 ```
@@ -29,7 +72,7 @@ design/<bible>/log.md            session handoffs — newest first
 design/<bible>/.render.json      written by the canvas: { <page>: { fits, overflowPx, overflowing[] } }
 ```
 
-Read `reference/vector.md` before writing a vector page, `reference/blocks.md` before a block page. Templates live in `templates/`: game.md, web.md (set `bible.json` `template` to match). An existing codebase goes through the site-survey skill instead.
+Read `reference/vector.md` before writing a vector page, `reference/blocks.md` before a block page. Templates live in `templates/`: game.md, web.md, brand.md, backend.md, software.md (set `bible.json` `template` to match). Use software for an app, tool or codebase (usually survey-first: draft from the code, interview on the gaps). Use brand for visual identities and animated logos, including work based on an existing mark. Use site-survey to survey an existing site's UI from its codebase.
 Ids are kebab-case slugs. The canvas reloads on every save — the user watches pages fill as you talk.
 
 ## Start of every invocation
@@ -42,6 +85,10 @@ Ids are kebab-case slugs. The canvas reloads on every save — the user watches 
 
 ## Mode 1 — Genesis (new bible)
 
+For a backend service, pipeline or analytical warehouse, follow `templates/backend.md`. Use constraints and one end-to-end data flow in place of Pillars and Core Loop throughout Genesis.
+
+For a brand bible, use the shorter Genesis in `templates/brand.md`. Keep the same files, status rules, fit checks, and session log.
+
 Goal: every topic in the template gets a status. Breadth, not depth. Target 10–15 turns.
 
 1. Ask for the spark: one sentence on what this is, plus anything they already know they want.
@@ -50,6 +97,8 @@ Goal: every topic in the template gets a status. Breadth, not depth. Target 10�
    **Ideation** canvas and pick the bible in the top-right panel. If no bible is open yet, it opens the first one.
 3. Go through the template one group at a time, **3–5 topics per turn**. For each topic ask its
    guiding question(s), in plain words. Then reflect back a one-line summary and a proposed status.
+   Seed `kinds` with the template's root kinds, and add the things each answer names as kinds under them
+   (`status` as the topic's); depth comes in topic sessions.
 4. After they confirm (or correct), update `bible.json` — summaries in the user's words, tightened,
    never embellished.
 5. As Pillars and Core Loop are settled, add them to the index (cards + flow blocks).
@@ -64,7 +113,9 @@ Goal: one topic (or one sub-target) becomes one page. Stay on it.
 
 1. Read `bible.json`, the top entry of `log.md`, and `.render.json`. Don't reread old pages unless needed.
 2. Show blanks and hypotheses, recommend one, and let the user pick.
-3. Deep dive: interview them. Capture each conclusion as a `knowledge` entry with the right kind.
+3. Deep dive: interview them, the shape questions included. Capture each conclusion as a `knowledge` entry with
+   the right kind, `about` the kinds it concerns and `guard: true` where it's a rule the build must hold; add or
+   update the topic's `kinds` and `links` in `bible.json`.
 4. Build `pages/<topic>.json` as a vector one-pager, plus an `agent` brief (what an agent implementing this
    part must know: brief, rules, open questions). Draw early and refine it as you go.
 5. Set the topic's `page`, `summary` and `status` in `bible.json`. The index links it automatically.
@@ -122,20 +173,31 @@ older pages keep the old look.
   (same box, same draw order), keep everything else.
 - `npm run -s asset:render -- <id>…` draws kit pieces and set pieces (nested ones included) to check them.
 
-## Hand-off
+## Hand-off and the way back
 
 When the user says the bible is ready to hand over, run `npm run -s bible:handoff -- <bible>` (or they press **hand off**
-on the Ideation panel). It replaces `design/<bible>/handoff/`: the PDF without as-is or Gaps pages, `AGENT.md`,
-`briefs.md` (every topic's decisions, flattened), and from the web project its tokens, components, behaviors and the
-mockup as code. Everything comes from the files, so fix a page, not the package; then run it again. Check `briefs.md`
-reads right (a decision that's only in a drawing doesn't reach it: put it in the page's knowledge). The folder isn't
-committed.
+on the Ideation panel). It replaces `design/<bible>/handoff/`: the PDF without as-is or Gaps pages, `AGENT.md` (with the
+site commit it was surveyed at and handed off at), `briefs.md` (every topic's decisions, flattened), `stamp.json`, and from
+the web project its tokens (the theme's `ship` list as the site's own `@theme`), components, behaviors and the mockup.
+Everything comes from the files, so fix a page, not the package; then run it again. Rules for the builder that are
+this project's own (never write X, Y lives elsewhere) go in the overview page's `agent.rules`: AGENT.md lists them under
+How to work. The button saves the canvas's
+pending edits first; with a shape (kinds), the hand-off also writes `shape.json` and lists the guards in `AGENT.md`. A decision that's only in a drawing
+doesn't reach `briefs.md`: put it in the page's knowledge. Give the project theme the site's real token names and list
+them in `theme.ship`, or every hand-off needs translating. The folder isn't committed.
+
+The builder writes back in the site's repo, `.alchemy/<bible>/`: `apply.md` (the apply log) and `feedback.json` (its
+leanings, questions and facts). **take in** shows a dot when there's something there not taken in yet (amber), or the site only moved (grey).
+`npm run -s bible:intake -- <bible>` (or **take in**) brings them into `log.md` and the
+topics' pages as `build-<id>` knowledge. A leaning from the build stays a leaning until the user decides it: bring each
+one to them in the next session.
 
 ## Log entry (prepend to log.md)
 
 ```
 ## <date> — <genesis | topic: <id>>
 Decided: …
+Shape: kinds +/~, things +/~, links +/~, guards +
 Open: …
 Next: <recommended topic + why>
 ```

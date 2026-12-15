@@ -26,7 +26,7 @@ set that belongs together (a table and everything on it, a labelled callout).
 | `capsule` | `x y w h`, `fill`, `stroke`, `strokeWidth`, `dash`, `taper` (0–1, default 1) — two circles joined by tangents along `w`: the left end is `h` across, the right `taper × h` (a flipper is about 0.6) |
 | `poly` | `x y w h`, `pts: [[fx, fy], …]` (corners as 0–1 fractions of the box), `open` (a path, unfilled), `fill`, `stroke`, `strokeWidth`, `dash` — any outline; resizes, rotates and lies in planes like a rect |
 | `line` | `from`, `to` (each `{x, y}` or `{el: id}`), `stroke`, `strokeWidth`, `dash`, `arrow: none\|end\|both` (default end), `bend` (px) |
-| `text` | `x y w h`, `text`, `size`, `weight`, `font: sans\|serif\|mono`, `color`, `align`, `valign`, `caps`, `bind: {topic, field: title\|summary}`, `bg` (color), `bgShape: block\|round\|pill\|ellipse` |
+| `text` | `x y w h`, `text`, `size`, `weight`, `font: sans\|serif\|mono`, `color`, `align`, `valign`, `caps`, `bind` (below), `bg` (color), `bgShape: block\|round\|pill\|ellipse` |
 | `image` | `x y w h`, `src` (file in assets/), `fit: contain\|cover` |
 | `status` | `x y`, `size`, `topic` — live status dot |
 | `stroke` | `points: [x, y][]`, `pressures?`, `color`, `width`, `brush: ink\|marker\|highlighter` — freehand |
@@ -46,8 +46,11 @@ set that belongs together (a table and everything on it, a labelled callout).
   between flat and isometric they follow it tile for tile (flat boxes lie in the floor plane when isometric; line and stroke
   points move). Without `on`, shapes over a floor are page layout and stay put. Callouts and labels beside a floor: leave it off.
 - **Attach arrows** with `{el: id}`: they stay connected when shapes move, and stop at the shape's edge.
-- **Bind, don't copy.** Use `bind` and `status` for anything that lives in bible.json, so the doc can't drift from it.
-  A bound text's `text` is ignored: write `""`.
+- **Bind, don't copy.** Use `bind` and `status` for anything that lives in the bible's data, so the doc can't drift from it.
+  A bound text's `text` is ignored: write `""`. `bind` is one of `{topic, field: title|summary}`, `{kind, field: title|summary}`
+  (a kind or a thing), `{link, field: rel|note}` (a link's `id`), `{page, knowledge, field: text|why}` (a knowledge entry on
+  any page). The user can type into bound text on the canvas: the edit goes to the data (bible.json, or the knowledge's
+  page), so every page showing it changes and the hand-off ships what they see.
 - **Text never grows.** Size the box for its content; text past the box is clipped and reported as overflow.
 
 ## Vault assets

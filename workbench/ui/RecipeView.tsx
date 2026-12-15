@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, memo, useEffect, useMemo, useRef, ReactNode } from 'react';
+import { createContext, createElement, memo, useContext, useEffect, useMemo, useRef, ReactNode } from 'react';
 import {
   Recipe, Part, Theme, ListItem, FontLoad, themeToCss, recipeToCss, partClass, fontsHref,
   NATIVE, VOID, bind, rootAttrs, partAttrs, shown, renderItems, PropValues, OptionPicks, BEHAVIORS,
@@ -18,6 +18,10 @@ import {
 const safe = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '');
 export const themeScope = (pid: string) => `al-theme-${safe(pid)}`;
 export const libScope   = (pid: string) => `al-lib-${safe(pid)}`;
+
+// The page's in-place sections (path → #id, as pageSections gives them): links to them become #id, as the export
+// writes them (generator/page.ts anchors), so runtimes and :target see the same links. The Web canvas provides it.
+export const PageAnchors = createContext<Record<string, string> | undefined>(undefined);
 
 export const RecipeStyles = memo(function RecipeStyles({ scope, theme, recipes, fonts }: {
   scope: string; theme: Theme; recipes: Recipe[]; fonts?: FontLoad[];   // fonts: the project's web fonts, loaded as the page loads them
@@ -41,6 +45,7 @@ export function RecipeView({ recipe, props, options, slotContent, here, still }:
   // Behaviors run the same runtime the exported page ships, on the rendered root. Re-attached
   // whenever the recipe or this use's props/options change (slides added, loop toggled…).
   const rootRef = useRef<HTMLElement | null>(null);
+  const anchors = useContext(PageAnchors);
   useEffect(() => {
     const el = rootRef.current;
     if (!el || !recipe.behaviors?.length) return;
@@ -61,7 +66,7 @@ export function RecipeView({ recipe, props, options, slotContent, here, still }:
       key,
       className: partClass(recipe, p.id),
       ...(isRoot ? { ...rootAttrs(recipe, props, options), ref: rootRef } : {}),
-      ...partAttrs(recipe, p, props, item, here),
+      ...partAttrs(recipe, p, props, item, here, anchors),
     };
     // In the workbench a nav link must not navigate the editor away
     if (p.kind === 'link') attrs.onClick = (e: { preventDefault: () => void }) => e.preventDefault();

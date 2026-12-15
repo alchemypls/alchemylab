@@ -10,7 +10,7 @@ export interface WorkspaceProject {
   name:      string;
   accent?:   string;
   archived:  boolean;
-  template?: 'game' | 'web';
+  template?: BibleSummary['template'];
   source?:   string;
   bible:     boolean;   // design/<id>/bible.json exists
   web:       boolean;   // projects/<id>.json exists

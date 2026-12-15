@@ -59,7 +59,7 @@ interface Grid { id: string | null; name: string; all: PagePlacement[] }   // ev
 const SECTION_CSS = [
   `.page-sec:not(:target) { display: none; }`,
   `.page-main:not(:has(.page-sec:target)) > .page-sec:first-child { display: grid; }`,
-  `.page-sec:target { animation: page-sec-in var(--motion-enter, 300ms) var(--motion-ease-enter, ease-out); }`,
+  `.page-sec:target { animation: page-sec-in var(--duration-enter, var(--motion-enter, 300ms)) var(--ease-enter, var(--motion-ease-enter, ease-out)); }`,
   `@keyframes page-sec-in { from { opacity: 0; transform: translateY(8px); } }`,
   `@keyframes page-sec-fade { from { opacity: 0; } }`,
   `@media (prefers-reduced-motion: reduce) { .page-sec:target { animation-name: page-sec-fade; } }`,

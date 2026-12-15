@@ -44,3 +44,34 @@ Ask in this order during genesis. Users can add topics (their Xs and Ys); keep t
 - `scope` · Scope & MVP — What's the smallest version that proves the core loop is fun? Team size and timeline?
 - `business` · Business Model — Premium, free-to-play, or a jam/portfolio piece? Does monetization touch design?
 - `risks` · Risks — What could kill this project? What's the riskiest assumption, and how do you test it first?
+
+## The shape
+
+The conversation also fills the project's shape (`bible.json` `kinds` + `links`, knowledge `about` + `guard`: SKILL.md,
+The shape). Start every game bible with these root kinds (`status: "blank"`), then grow children under them as topics
+name things (`is: "<root>"`). Drop a root the game doesn't have.
+
+- `player` · Player — what the player is or controls (an avatar, a ball, a cursor, a team).
+- `piece` · Piece — things in play the player acts on or around (targets, blocks, tiles, NPCs).
+- `foe` · Foe — what pushes back (enemies, bosses, hazards, a timer).
+- `item` · Item — things carried, equipped or used up.
+- `resource` · Resource — what's counted, earned and spent (gold, lives, energy, score).
+- `place` · Place — where play happens and how places join (levels, tables, rooms, a hub).
+- `run` · Run — the units of time play is cut into (a turn, a ball, a run, a season).
+
+Named one-offs are **things**, not kinds: the final boss, a hand-made level, a unique item, the player's character
+when there's only one. Ask "could there be two?" each time a name comes up: goblin and mob are kinds, the goblin
+warren and the dragon are things.
+
+Which topics fill which kinds (ask the shape questions there):
+
+- `core-loop`, `goals` → `run`, and the links that make the loop (`player` *breaks* `piece`, `piece` *pays* `resource`)
+- `mechanics`, `controls` → `player`, `item`: what each has, its states, the rules on using it
+- `challenge`, `opposition` → `foe`, `piece`: health, armor, how they're beaten, what they never do
+- `economy`, `progression` → `resource`, `item`: sources and sinks as links (*pays*, *buys*, *loses*), caps
+- `failure`, `session`, `replay` → `run`, `resource`: what ends, what resets, what carries over
+- `structure`, `setting` → `place`: the places and the links between them (*opens*, *drops into*, *returns to*)
+- `ui` → states the player must always be able to read (a guard per thing that must always be visible)
+
+Game rules are the best guards: "a drain wipes both items", "doubles don't stack", "never change ball physics". Each
+one is a test the build can write.

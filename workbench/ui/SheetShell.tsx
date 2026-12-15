@@ -51,6 +51,20 @@ export function Banner({ tone = 'error', children }: { tone?: 'error' | 'hint'; 
   );
 }
 
+// The open file changed on disk under unsaved edits (useFileDraft `stale`): the save is held until the user picks.
+// At the top, so it never hides behind the bottom banner.
+export function StaleBanner({ stale, what = 'This page' }: { stale: { takeDisk: () => void; keepMine: () => void } | null; what?: string }) {
+  if (!stale) return null;
+  const btn = 'px-2 py-0.5 rounded border border-amber-700/70 hover:bg-amber-900/60 text-amber-100';
+  return (
+    <div role="alert" className="absolute top-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 text-[11px] font-mono text-amber-200 bg-neutral-900/95 border border-amber-700/70 rounded px-3 py-1.5">
+      <span>{what} changed on disk (the agent or another tab) while you had unsaved edits. Yours are held, not saved.</span>
+      <button className={btn} onClick={stale.takeDisk} title="Show the version on disk. Ctrl+Z brings your edits back.">Take theirs</button>
+      <button className={btn} onClick={stale.keepMine} title="Save your version over the one on disk.">Keep mine</button>
+    </div>
+  );
+}
+
 // What the canvas says when there's nothing to show. `over`: drawn over a sheet, so it gets a backing.
 export function EmptyNote({ over, children }: { over?: boolean; children: ReactNode }) {
   return (

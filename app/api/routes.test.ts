@@ -1,6 +1,6 @@
 // The guards between the canvases, the agent and your files, run against a scratch folder.
 // The routes find their folders from process.cwd() when they load, so it points at a temp dir before importing them.
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -24,6 +24,13 @@ const call = (fn: Handler, url: string, method = 'GET', json?: unknown, base?: s
 const onDisk = (file: string) => JSON.parse(readFileSync(path.join(tmp, file), 'utf8'));
 
 const BIBLE = { title: 'Test', pitch: 'A test.', created: '2026-11-07', template: 'game', topics: [] };
+
+it('creates and lists a brand bible', async () => {
+  const brand = { ...BIBLE, title: 'Brand', template: 'brand' };
+  expect((await call(design.PUT, '/api/design?bible=brand&new=1', 'PUT', brand)).status).toBe(200);
+  const result = await call(design.GET, '/api/design');
+  expect(await result.json()).toContainEqual(expect.objectContaining({ id: 'brand', template: 'brand' }));
+});
 const PAGE = { title: 'Overview', blocks: [], elements: [{ id: 'r', type: 'rect', x: 10, y: 10, w: 100, h: 50 }] };
 const ASSET = { title: 'Post', kind: 'block', blocks: [], elements: [] };
 const PROJECT = { meta: { id: 'site', name: 'Site' }, pages: [{ path: '/', name: 'Home' }], layouts: {}, wireframes: {} };
@@ -49,6 +56,15 @@ describe('saving to disk', () => {
     expect(existsSync(path.join(tmp, 'design/test/pages/broken.json'))).toBe(false);
     expect((await call(vault.PUT, '/api/vault?asset=bad', 'PUT', { ...ASSET, kind: 'thing' })).status).toBe(422);
     expect((await call(projects.PUT, '/api/projects?id=bad', 'PUT', { meta: {} })).status).toBe(422);
+  });
+
+  it('a malformed bible.json on disk (the agent wrote it by hand) still answers saves with a reason, never a 500', async () => {
+    mkdirSync(path.join(tmp, 'design/hand'), { recursive: true });
+    writeFileSync(path.join(tmp, 'design/hand/bible.json'), JSON.stringify({ ...BIBLE, kinds: {}, things: [null], links: 'x' }));
+    expect((await call(design.PUT, '/api/design?bible=hand&page=index', 'PUT', PAGE)).status).toBe(200);
+    const fix = await call(design.PUT, '/api/design?bible=hand', 'PUT', { ...BIBLE, kinds: {} });
+    expect(fix.status).toBe(422);   // the shape is refused with its reason…
+    expect((await call(design.PUT, '/api/design?bible=hand', 'PUT', BIBLE)).status).toBe(200);   // …and a fixed one goes through
   });
 
   it("won't read or write outside its folders, whatever the id", async () => {

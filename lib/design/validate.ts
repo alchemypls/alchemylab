@@ -3,16 +3,18 @@
 // errors = the renderer would break or the data is wrong; warnings = dangling references, likely mistakes.
 
 import { checkFx } from './fx';
-import { ARTBOARD, GRID_COLUMNS, SLUG, type BlockType, type KnowledgeKind, type TopicStatus } from './types';
+import { ARTBOARD, BIBLE_TEMPLATES, GRID_COLUMNS, SLUG, type BlockType, type KnowledgeKind, type TopicStatus } from './types';
 import { outOfBounds, overlaps, PLANAR, ROTATABLE, visualBounds, type VElement, type VType } from './vector';
 import { ASSET_KINDS, FOOTPRINT_MAX, PARTS, type AssetKind, type BlockPart } from './vault';
 import { checkStructure } from './structure';
+import { checkBind, type TextBind } from './bind';
 import { validateLayers } from './layers';
 
 export interface Issues { errors: string[]; warnings: string[] }
 
 // What the cross-file checks need to know about the rest of the bible
-export interface BibleContext { pages: string[]; assets: string[]; topics?: string[]; vault?: string[] }
+// kinds: kind and thing ids; links: link ids; knowledge: page id → its knowledge ids (for binds to other pages)
+export interface BibleContext { pages: string[]; assets: string[]; topics?: string[]; vault?: string[]; kinds?: string[]; links?: string[]; knowledge?: Record<string, string[]> }
 
 const STATUSES: TopicStatus[] = ['blank', 'hypothesis', 'decided'];
 const KINDS: KnowledgeKind[] = ['decision', 'hypothesis', 'question', 'evidence'];
@@ -56,6 +58,12 @@ export function validatePage(raw: unknown, ctx?: BibleContext): Issues {
       else kIds.add(k.id);
       if (!KINDS.includes(k.kind as KnowledgeKind)) errors.push(`${at}.kind: one of ${KINDS.join(' | ')}`);
       if (!isStr(k.text)) errors.push(`${at}.text: required string`);
+      if (k.about !== undefined) {
+        if (!strArr(k.about)) errors.push(`${at}.about: kind ids (string[])`);
+        else if (ctx?.kinds) for (const a of k.about as string[]) if (!ctx.kinds.includes(a)) warnings.push(`${at}.about: no kind or thing "${a}" in bible.json`);
+      }
+      if (k.guard !== undefined && typeof k.guard !== 'boolean') errors.push(`${at}.guard: boolean`);
+      if (k.guard && k.kind !== 'decision' && k.kind !== 'hypothesis') errors.push(`${at}.guard: only a decision or hypothesis can be a guard`);
     });
   }
 
@@ -148,8 +156,16 @@ function validateElements(raw: unknown, ctx: BibleContext | undefined, errors: s
     if (e.type === 'text') {
       if (!isStr(e.text)) errors.push(`${name}.text: required string`);
       if (e.bind !== undefined) {
-        if (!isObj(e.bind) || !isStr(e.bind.topic) || !['title', 'summary'].includes(e.bind.field as string)) errors.push(`${name}.bind: {topic, field: title | summary}`);
-        else if (ctx?.topics && !ctx.topics.includes(e.bind.topic)) warnings.push(`${name}: bound to unknown topic "${e.bind.topic}"`);
+        const bad = checkBind(e.bind);
+        if (bad) errors.push(`${name}.${bad}`);
+        else {
+          const b = e.bind as TextBind;
+          const miss = 'topic' in b ? ctx?.topics && !ctx.topics.includes(b.topic) && `topic "${b.topic}"`
+            : 'kind' in b ? ctx?.kinds && !ctx.kinds.includes(b.kind) && `kind or thing "${b.kind}"`
+            : 'link' in b ? ctx?.links && !ctx.links.includes(b.link) && `link "${b.link}"`
+            : ctx?.knowledge && !(ctx.knowledge[b.page] ?? []).includes(b.knowledge) && `knowledge "${b.page} ${b.knowledge}"`;
+          if (miss) warnings.push(`${name}: bound to unknown ${miss}`);
+        }
       }
     }
     if (e.type === 'image') {
@@ -241,7 +257,9 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
   const errors: string[] = [], warnings: string[] = [];
   if (!isObj(raw)) return { errors: ['bible is not an object'], warnings };
   for (const f of ['title', 'pitch', 'created'] as const) if (!isStr(raw[f])) errors.push(`${f}: required string`);
-  if (raw.template !== 'game' && raw.template !== 'web') errors.push('template: "game" or "web"');
+  if (!BIBLE_TEMPLATES.some((template) => template === raw.template)) {
+    errors.push(`template: ${BIBLE_TEMPLATES.join(', ')}`);
+  }
   if (!Array.isArray(raw.topics)) return { errors: [...errors, 'topics: required array'], warnings };
 
   const ids = new Set<string>();
@@ -260,7 +278,81 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
     }
   });
   if (ctx && !ctx.pages.includes('index')) warnings.push('no pages/index.json yet');
+  checkShape(raw, ids, errors, warnings);
   return { errors, warnings };
+}
+
+// kinds (taxonomy) + things (instances) + links (ontology). Kinds and things share one id space (`about` and links
+// name either). Errors: broken references. Warnings: likely mis-modeling, caught while the conversation is still going:
+// a thing filed as a kind (alone under its parent, beside things, or named like one), a kind with a single subkind.
+function checkShape(raw: Obj, topics: Set<string>, errors: string[], warnings: string[]) {
+  const kinds = new Map<string, Obj>(), things = new Map<string, Obj>();
+  const entries = (field: 'kinds' | 'things', into: Map<string, Obj>) => {
+    const list = raw[field];
+    if (list === undefined) return;
+    if (!Array.isArray(list)) return errors.push(`${field}: must be an array`);
+    list.forEach((k, i) => {
+      const at = `${field}[${i}]`;
+      if (!isObj(k)) return errors.push(`${at}: not an object`);
+      const name = isStr(k.id) ? `${at} "${k.id}"` : at;
+      if (!isStr(k.id) || !SLUG.test(k.id)) errors.push(`${at}.id: kebab-case slug`);
+      else if (kinds.has(k.id) || things.has(k.id)) errors.push(`${name}: duplicate id (kinds and things share ids)`);
+      else into.set(k.id, k);
+      for (const f of ['title', 'summary'] as const) if (!isStr(k[f])) errors.push(`${name}.${f}: required string`);
+      if (!STATUSES.includes(k.status as TopicStatus)) errors.push(`${name}.status: one of ${STATUSES.join(' | ')}`);
+      for (const f of ['has', 'states'] as const) if (k[f] !== undefined && !strArr(k[f])) errors.push(`${name}.${f}: string[]`);
+      if (k.topic !== undefined && (!isStr(k.topic) || !topics.has(k.topic))) warnings.push(`${name}.topic: no topic "${String(k.topic)}"`);
+    });
+  };
+  entries('kinds', kinds);
+  entries('things', things);
+
+  const subkinds = new Map<string, string[]>(), thingsOf = new Map<string, string[]>();
+  const push = (m: Map<string, string[]>, k: string, v: string) => m.set(k, [...(m.get(k) ?? []), v]);
+  for (const [id, k] of Array.from(kinds)) {
+    if (k.is === undefined) continue;
+    if (!isStr(k.is) || !kinds.has(k.is)) {
+      errors.push(things.has(k.is as string) ? `kind "${id}".is: "${k.is}" is a thing; a kind can only be a kind of a kind` : `kind "${id}".is: no kind "${String(k.is)}"`);
+      continue;
+    }
+    push(subkinds, k.is, id);
+    const seen = new Set([id]);
+    for (let p: unknown = k.is; isStr(p); p = kinds.get(p)?.is) {
+      if (seen.has(p)) { errors.push(`kind "${id}".is: loops through "${p}"`); break; }
+      seen.add(p);
+    }
+  }
+  for (const [id, t] of Array.from(things)) {
+    if (!isStr(t.of) || !kinds.has(t.of)) errors.push(things.has(t.of as string) ? `thing "${id}".of: "${t.of}" is a thing; name its kind` : `thing "${id}".of: no kind "${String(t.of)}"`);
+    else push(thingsOf, t.of, id);
+  }
+
+  const ONE = 'if there can only ever be one, it\'s a thing';
+  for (const [id, k] of Array.from(kinds)) {
+    const subs = subkinds.get(id) ?? [], own = thingsOf.get(id) ?? [];
+    if (isStr(k.title) && /^the\s/i.test(k.title)) warnings.push(`kind "${id}": "${k.title}" names one thing; make it a thing`);
+    // the two "kind or thing?" questions are for kinds not decided yet: a decided kind is the user's answer
+    const settled = (x: string) => kinds.get(x)?.status === 'decided';
+    if (subs.length === 1 && !own.length && !settled(subs[0])) warnings.push(`kind "${id}" has one subkind ("${subs[0]}") and no things: is "${subs[0]}" a kind, or one ${id}? (${ONE})`);
+    // a bare kind among its parent's children when most of them are things: likely one more of those
+    const sibs = isStr(k.is) ? thingsOf.get(k.is) ?? [] : [];
+    const bare = (subkinds.get(k.is as string) ?? []).filter((s) => !subkinds.has(s) && !thingsOf.has(s));
+    if (!subs.length && !own.length && sibs.length > bare.length && !settled(id)) warnings.push(`kind "${id}" sits among things of "${k.is}" (${sibs.join(', ')}): ${ONE} of "${k.is}"`);
+  }
+
+  const linkIds = new Set<string>();
+  if (raw.links !== undefined) {
+    if (!Array.isArray(raw.links)) errors.push('links: must be an array');
+    else raw.links.forEach((l, i) => {
+      const at = `links[${i}]`;
+      if (!isObj(l)) return errors.push(`${at}: not an object`);
+      if (l.id !== undefined && (!isStr(l.id) || !SLUG.test(l.id))) errors.push(`${at}.id: kebab-case slug`);
+      else if (isStr(l.id)) { if (linkIds.has(l.id)) errors.push(`${at}.id: duplicate "${l.id}"`); linkIds.add(l.id); }
+      for (const f of ['from', 'to'] as const) if (!isStr(l[f]) || !(kinds.has(l[f] as string) || things.has(l[f] as string))) errors.push(`${at}.${f}: no kind or thing "${String(l[f])}"`);
+      if (!isStr(l.rel) || !l.rel.trim()) errors.push(`${at}.rel: required verb phrase`);
+      if (!STATUSES.includes(l.status as TopicStatus)) errors.push(`${at}.status: one of ${STATUSES.join(' | ')}`);
+    });
+  }
 }
 
 // Content fingerprint (FNV-1a over the JSON) — ties a fit report to the exact page it measured,

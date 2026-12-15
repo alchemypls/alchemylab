@@ -37,12 +37,13 @@ function snapping(lattice: Lattice, edit: VectorEdit | undefined, gridShown: boo
   return { on, mag, iso, vertex, pullPt };
 }
 
-export function useGestures({ svgRef, page, els, W, H, edit, penInput, lookOnly }: {
+export function useGestures({ svgRef, page, els, W, H, edit, penInput, lookOnly, bindable }: {
   svgRef: RefObject<SVGSVGElement>;
   page: DesignPage; els: VElement[]; W: number; H: number;
   edit?: VectorEdit;
   penInput?: MutableRefObject<((s: PagePen) => void) | null>;
   lookOnly: boolean;
+  bindable?: boolean;   // bound text can be typed into: its words go to the bible's data (VectorArtboard)
 }) {
   const pageRef = useRef(page); pageRef.current = page;
   const gesture = useRef<Gesture | null>(null);
@@ -426,7 +427,7 @@ export function useGestures({ svgRef, page, els, W, H, edit, penInput, lookOnly 
       // A click on existing text edits it, instead of stacking a new box on it. On release, because
       // the press itself would take focus straight back from the text field.
       const onText = g.type === 'text' && tiny ? elementAt(e) : undefined;
-      if (onText?.type === 'text' && !onText.bind) { edit.select([onText.id]); setEditingText(onText.id); return; }
+      if (onText?.type === 'text' && (!onText.bind || bindable)) { edit.select([onText.id]); setEditingText(onText.id); return; }
       const def = g.type === 'text' ? { w: 420, h: 96 } : { w: 240, h: 140 };
       const fin = iso || m || !snapOn ? Math.round : snap;   // isometric corners can sit off the 8px grid
       const corner = m ? (tiny ? s0 : onPlane(m, s0, b)) : b;   // a planed shape keeps its top-left where it's drawn
@@ -507,7 +508,7 @@ export function useGestures({ svgRef, page, els, W, H, edit, penInput, lookOnly 
       if (gesture.current?.kind === 'poly') return finishPoly();
       if (!edit || edit.tool !== 'select') return;
       const hit = elementAt(e);
-      if (hit?.type === 'text' && !hit.bind) setEditingText(hit.id);
+      if (hit?.type === 'text' && (!hit.bind || bindable)) setEditingText(hit.id);
     },
     onContextMenu: (e: React.MouseEvent<SVGSVGElement>) => {
       if (!edit) return;   // reading: the browser's own menu

@@ -17,7 +17,7 @@ import { PITCH_MAX, ROOF_OVER, ROOF_PITCH, ROOF_SHAPES, type Roof, type RoofShap
 import { Element } from '@/workbench/ui/vector/shapes';
 import { toPoints } from '@/workbench/ui/vector/gesture';
 import { ACCENT } from '@/workbench/ui/DesignArtboard';
-import { Banner, CANVAS_BG, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
+import { Banner, CANVAS_BG, StaleBanner, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
 import { MAP_RAIL, PANEL_SELECT, PanelToggle, SheetPanel } from '@/workbench/ui/SheetPanel';
 import { menuTop, ToolRail, toolsFor, type ToolKey } from '@/workbench/ui/ToolRail';
 import { AssetThumb } from '@/workbench/ui/AssetPicker';
@@ -392,6 +392,7 @@ export function StructureCanvas() {
         >{menu}</div>
       )}
 
+      <StaleBanner stale={file.stale} what="This structure" />
       {placing ? <Banner tone="hint">Placing {atomOf(placing)?.title}: click tiles · Esc to stop</Banner>
         : drag?.kind === 'paint' && drag.tool === 'wall' ? <Banner tone="hint">{wallEdges(drag.start, drag.cur, drag.room).length} wall tiles{drag.room ? ', a room' : ''}</Banner>
         : !drag && 'message' in file.save ? <Banner>{file.save.message}</Banner> : null}

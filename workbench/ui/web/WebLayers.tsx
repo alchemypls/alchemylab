@@ -8,6 +8,7 @@ import { RecipeView, themeScope } from '@/workbench/ui/RecipeView';
 import { PageGrid, cellStyle, planCellStyle } from './PageGrid';
 import { VectorArtboard } from '@/workbench/ui/VectorArtboard';
 import type { DesignPage } from '@/lib/design/types';
+import { pageHash } from '@/lib/design/validate';
 
 // The Web canvas's three layers of one page, bottom to top: the wireframe (sketch), the layout (component
 // placements on the column grid) and the preview (the real components). All in page px at the device width.
@@ -39,6 +40,10 @@ export function sketchPage(s: PageSketch, title: string, height = 0): DesignPage
 export const pageSketch = (p: DesignPage, base: Pick<PageSketch, 'width' | 'deviceId'>): PageSketch => ({
   ...base, height: p.size?.height, elements: p.elements ?? [], layers: p.layers, grid: p.grid, background: p.background === WIRE_PAPER ? undefined : p.background,
 });
+
+// A wireframe draft's version for useFileDraft's stale check: its drawing, not its size (the device sets the least
+// height, so a device change mid-edit isn't someone else's edit)
+export const wireVersion = (p: DesignPage) => pageHash({ ...p, size: undefined });
 
 // The wireframe, read-only, scaled from the width it was drawn at to `width`
 export const WireframeLayer = memo(function WireframeLayer({ sketch, width }: { sketch: PageSketch; width: number }) {

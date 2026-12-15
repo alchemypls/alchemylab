@@ -50,7 +50,7 @@ function AskBox({ a }: { a: Ask }) {
       // Keys and presses stay here: the sheet under it takes them as shortcuts and gestures otherwise
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (e.key === 'Escape') { e.preventDefault(); a.cancel ? cancel() : ok(); }
+        if (e.key === 'Escape') { e.preventDefault(); if (a.cancel) cancel(); else ok(); }
         else if (e.key === 'Enter' && e.target === field.current) { e.preventDefault(); ok(); }
       }}
       onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget && a.cancel) cancel(); }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { bindLabel } from '@/lib/design/bind';
 import { useCallback, useState } from 'react';
 import { ArrowDown, ArrowUp, Box, Circle, CircleDot, Eye, EyeOff, Grid3x3, Image as ImageIcon, Lock, Minus, MoveUpRight, Pentagon, PenLine, Pencil, RectangleHorizontal, Shapes, Square, SquareDashedMousePointer, Sticker, Trash2, Type, Unlock, type LucideIcon } from 'lucide-react';
 import { useVault } from '@/workbench/hooks/useVault';
@@ -35,7 +36,7 @@ export function ElementIcon({ el }: { el: VElement }) {
 export function elementLabel(el: VElement): string {
   if (el.name?.trim()) return el.name;
   switch (el.type) {
-    case 'text': return el.text.trim().slice(0, 28) || (el.bind ? `Bound ${el.bind.field}` : 'Text');
+    case 'text': return el.text.trim().slice(0, 28) || (el.bind ? `Bound: ${bindLabel(el.bind)}` : 'Text');
     case 'zone': return `Floor ${el.cols}×${el.rows}`;
     case 'asset': return el.asset;
     case 'line': return el.arrow === 'none' ? 'Line' : 'Arrow';

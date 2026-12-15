@@ -6,9 +6,9 @@ import { useSheetView } from '@/workbench/hooks/useSheetView';
 import { useFileDraft } from '@/workbench/hooks/useDesignEditor';
 import { useVectorTools, type VectorDoc } from '@/workbench/hooks/useVectorTools';
 import { PANEL_SELECT as SELECT, PanelToggle, SheetPanel } from '@/workbench/ui/SheetPanel';
-import { Banner, CANVAS_BG, EmptyNote, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
+import { Banner, CANVAS_BG, EmptyNote, Sheet, SheetSurface, StaleBanner } from '@/workbench/ui/SheetShell';
 import { DeviceBar } from '@/workbench/ui/DeviceBar';
-import { RecipeStyles, themeScope } from '@/workbench/ui/RecipeView';
+import { PageAnchors, RecipeStyles, themeScope } from '@/workbench/ui/RecipeView';
 import { ToolRail, toolsFor } from '@/workbench/ui/ToolRail';
 import { VectorArtboard } from '@/workbench/ui/VectorArtboard';
 import { VectorBox, VectorRail, VectorToolMenu } from '@/workbench/ui/VectorKit';
@@ -20,9 +20,9 @@ import { NoWebProject } from '@/workbench/ui/web/NoWebProject';
 import { BlockInspector } from '@/workbench/ui/web/BlockFields';
 import { ComponentsBox, LayoutEditor, VariantsBox, type Placing } from '@/workbench/ui/web/LayoutEditor';
 import { useBlockActions } from '@/workbench/ui/web/LayoutMenu';
-import { LayoutLayer, PinnedLayer, PreviewLayer, WEB_LAYERS, WireframeLayer, pageSketch, sketchHeight, sketchPage, type Placed, type WebLayer } from '@/workbench/ui/web/WebLayers';
+import { LayoutLayer, PinnedLayer, PreviewLayer, WEB_LAYERS, WireframeLayer, pageSketch, sketchHeight, sketchPage, wireVersion, type Placed, type WebLayer } from '@/workbench/ui/web/WebLayers';
 import { CodeBox } from '@/workbench/ui/web/CodeBox';
-import { GROUP, ROW_HEIGHT, componentOf, placedAt, readingOrder, GRID_GAP, getActivePlacements, hiddenAt, layoutEdit, liveBackdrop, pageInsets, projectTheme, resolvePlacement, safeBackdrop, sketchForWidth, type PageSketch } from '@/lib/project';
+import { GROUP, ROW_HEIGHT, componentOf, placedAt, readingOrder, GRID_GAP, getActivePlacements, hiddenAt, layoutEdit, liveBackdrop, pageInsets, pageSections, projectTheme, resolvePlacement, safeBackdrop, sketchForWidth, type PageSketch } from '@/lib/project';
 import { DEFAULT_VIEWPORT, TIERS, TIER_COLUMNS, tierOf } from '@/lib/devices';
 import { addElement, newId, visualBounds, type VElement } from '@/lib/design/vector';
 import { pageSize, type DesignPage } from '@/lib/design/types';
@@ -72,6 +72,9 @@ function WebProjectCanvas() {
   const project = projects[pid]!;   // WebCanvas checked
   const page = project.pages.find((p) => p.path === project.activePath) ?? project.pages[0];
   const viewport = project.viewport ?? DEFAULT_VIEWPORT, tier = tierOf(viewport.width), cols = TIER_COLUMNS[tier];
+  // Links to the page's in-place sections, as the export writes them (#id); kept the same object while they are
+  const anchorKey = page ? JSON.stringify(pageSections(project, page).map((x) => [x.path, `#${x.id}`])) : '[]';
+  const anchors = useMemo(() => Object.fromEntries(JSON.parse(anchorKey) as [string, string][]), [anchorKey]);
 
   const [layer, setLayerState] = useState<WebLayer>(readLayer);
   const [seeThrough, setSeeThrough] = useState(true);
@@ -92,7 +95,7 @@ function WebProjectCanvas() {
     if (page) updateWireframe(pid, page.path, tier, pageSketch(p, { width: base.width, deviceId: base.deviceId }));
     return { ok: true };
   }, [pid, page, tier, base.width, base.deviceId, updateWireframe]);
-  const draft = useFileDraft(`web:${pid}:${page?.path}:${tier}`, wirePage, saveWire);
+  const draft = useFileDraft(`web:${pid}:${page?.path}:${tier}`, wirePage, saveWire, { version: wireVersion });
   // Every edit keeps room under the drawing, so the page grows as you go
   const wdoc: VectorDoc = {
     ...draft,
@@ -228,6 +231,7 @@ function WebProjectCanvas() {
   const toggle = (b: Box) => () => { setBox(box === b ? null : b); if (b !== 'layers') setVsel([]); setBlock(null); };
 
   return (
+    <PageAnchors.Provider value={anchors}>
     <div className={CANVAS_BG}>
       <RecipeStyles scope={themeScope(pid)} theme={projectTheme(project)} recipes={recipes} fonts={project.meta.fonts} />
       <SheetSurface sv={sv} grab={!editing} onBackground={() => { if (editing) { setVsel([]); setBlock(null); } }}>
@@ -282,6 +286,7 @@ function WebProjectCanvas() {
       {laying && placing && <Banner tone="hint">Placing “{placing === GROUP ? "Group" : project.components?.[placing]?.recipe.name}”: click the page (or inside a group). Esc stops.</Banner>}
       {wiring && <VectorToolMenu vt={vt} tools={WIRE_TOOLS} page={draft.shown} />}
       {wiring && vt.blocked(true) && <Banner>{vt.blocked(true)}</Banner>}
+      <StaleBanner stale={draft.stale} what="This wireframe" />
 
       {active && (
         <SheetPanel
@@ -326,5 +331,6 @@ function WebProjectCanvas() {
         />
       )}
     </div>
+    </PageAnchors.Provider>
   );
 }

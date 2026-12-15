@@ -11,7 +11,7 @@ import { createAsset, createPalette, saveAsset, savePalette, usePalettes, useVau
 import { useVectorTools, type VectorDoc } from '@/workbench/hooks/useVectorTools';
 import { FabricatorHeader, FabricatorList, FabricatorOptions, FabricatorSide, FabricatorStage, FabricatorStyles, useFabricator } from '@/workbench/ui/Fabricator';
 import { PANEL_SELECT, PanelToggle, SheetPanel, TraceFields, TraceMover } from '@/workbench/ui/SheetPanel';
-import { Banner, CANVAS_BG, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
+import { Banner, CANVAS_BG, StaleBanner, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
 import { useTrace } from '@/workbench/hooks/useTrace';
 import { menuTop, toolsFor, type ToolKey } from '@/workbench/ui/ToolRail';
 import { VectorArtboard } from '@/workbench/ui/VectorArtboard';
@@ -225,6 +225,7 @@ function FabDrawCanvas() {
         </div>
       )}
 
+      <StaleBanner stale={paletteOpen ? pal.stale : file.stale} what={paletteOpen ? 'This palette' : 'This file'} />
       {banner && <Banner>{banner}</Banner>}
       {config.id === 'components' && !web && !banner && <Banner tone="hint">This project has no web project: browse the library here, and make one on Web to keep components.</Banner>}
 

@@ -7,6 +7,7 @@
 // Pure data + pure ops: the canvas tools and the agent produce the same shapes. Imports stay relative (CLI).
 
 import { ARTBOARD, pageSize, type DesignPage } from './types';
+import type { TextBind } from './bind';
 import { layersOf, type VLayer } from './layers';
 import { densify } from '../sketchErase';
 import { reshape, reshapes } from './fx';
@@ -73,7 +74,7 @@ export type VText = VBase & Box & Planed & {
   size?: number; weight?: number; font?: 'serif' | 'sans' | 'mono'; color?: string;
   align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle' | 'bottom';
   caps?: boolean;                   // uppercase + tracked out, for labels
-  bind?: { topic: string; field: 'title' | 'summary' };  // text comes live from bible.json; `text` is ignored
+  bind?: TextBind;                  // text comes live from the bible (a topic, kind, link or knowledge entry: bind.ts); `text` is ignored
   bg?: string; bgShape?: TextBackground;                 // colored backing behind the text; default shape is block
 };
 export type VStroke = VBase & {

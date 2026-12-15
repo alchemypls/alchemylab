@@ -18,6 +18,7 @@ import type { VLayer } from './layers';
 export const ARTBOARD = { width: 1920, height: 1080 } as const;
 export const GRID_COLUMNS = 12;
 export const SLUG = /^[a-z0-9][a-z0-9-]*$/;
+export const BIBLE_TEMPLATES = ['web', 'game', 'brand', 'backend', 'software'] as const;
 
 export type TopicStatus = 'blank' | 'hypothesis' | 'decided';
 
@@ -30,15 +31,55 @@ export interface Topic {
   page?:   string;      // page id once a topic session has built it
 }
 
+// The project's shape, filled by the design conversation (the template seeds it, topic sessions grow it):
+// kinds = the taxonomy (what sorts of things exist, `is` nests them), things = the instances (one named thing of a
+// kind: the dragon, the iron sword), links = the ontology (how they relate; either end a kind or a thing).
+// The test while asking: could there be two of it? Yes → a kind. Only ever one → a thing.
+// Knowledge entries point at kinds with `about` (the knowledge graph); `guard` marks the ones an agent must hold
+// as an invariant (the guardrails). The hand-off compiles all of it for agents.
+export interface Kind {
+  id:       string;      // slug
+  title:    string;
+  is?:      string;      // parent kind id: a boss is a mob
+  topic?:   string;      // the topic that defines it
+  status:   TopicStatus;
+  summary:  string;      // one line: what it is
+  has?:     string[];    // its properties, in words: "armor: extra hits taken first"
+  states?:  string[];    // the states it can be in
+}
+
+export interface Thing {
+  id:       string;      // slug, unique across kinds and things
+  title:    string;
+  of:       string;      // the kind it is one of
+  topic?:   string;
+  status:   TopicStatus;
+  summary:  string;
+  has?:     string[];    // its own values: "3 goblins", "+1 damage"
+  states?:  string[];
+}
+
+export interface Link {
+  id?:     string;       // slug: what page text binds to (bind.ts)
+  from:    string;       // kind or thing id
+  rel:     string;       // a verb phrase: "opens", "carries", "drops into"
+  to:      string;       // kind or thing id
+  status:  TopicStatus;
+  note?:   string;
+}
+
 export interface Bible {
   title:    string;
-  template: 'game' | 'web';
+  template: (typeof BIBLE_TEMPLATES)[number];
   source?:  string;     // web bibles from site-survey: the surveyed codebase's path
   accent?:  string;     // the project's color on the header picker (the workspace project: lib/workspace.ts)
   archived?: boolean;   // hidden from the project picker; files kept
   pitch:    string;
   created:  string;     // ISO date
   topics:   Topic[];
+  kinds?:   Kind[];     // the shape: taxonomy
+  things?:  Thing[];    // the shape: instances
+  links?:   Link[];     // the shape: ontology
 }
 
 // Where an element's `link` goes: a topic's id opens that topic's page, and goes nowhere until it has one; any other
@@ -56,6 +97,8 @@ export interface Knowledge {
   kind:  KnowledgeKind;
   text:  string;
   why?:  string;        // rationale / what would change it
+  about?: string[];     // kind or thing ids it concerns (bible.kinds, bible.things)
+  guard?: boolean;      // an invariant the build must enforce and test: a decision = hard rule, a hypothesis = try it
 }
 
 // Agent-facing recipe: what an agent working on this part of the project must know and obey

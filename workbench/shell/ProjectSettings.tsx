@@ -5,7 +5,7 @@ import { Archive, ArchiveRestore, Trash2, X } from 'lucide-react';
 import { useWorkbenchStore } from '@/lib/store';
 import { PROJECT_ACCENTS } from '@/lib/project';
 import { fontsText, parseFonts } from '@/lib/library/fonts';
-import type { Bible } from '@/lib/design/types';
+import { BIBLE_TEMPLATES, type Bible } from '@/lib/design/types';
 import { projectIdFor, type WorkspaceProject } from '@/lib/workspace';
 import { readBible, trashBible, useWorkspace, writeBible } from '@/workbench/hooks/useWorkspace';
 import { savePalette, saveAsset, usePalettes, useVault } from '@/workbench/hooks/useVault';
@@ -73,8 +73,8 @@ function NewProject({ close }: { close: () => void }) {
         <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) void create(); }} placeholder="Star-Survey Portfolio" className={`${FIELD} text-sm`} />
       </label>
       <div className="flex items-center gap-1.5">
-        <span className={`${LABEL} mr-1`}>Bible</span>
-        {(['web', 'game'] as const).map((t) => <button key={t} onClick={() => { setTemplate(t); setWeb(t === 'web'); }} className={SEG(template === t)}>{t}</button>)}
+        <span className={`${LABEL} mr-1`}>Type</span>
+        {BIBLE_TEMPLATES.map((t) => <button key={t} aria-pressed={template === t} onClick={() => { setTemplate(t); setWeb(t === 'web'); }} className={SEG(template === t)}>{t}</button>)}
       </div>
       <label className="flex items-center gap-2 text-xs text-neutral-300">
         <input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} /> Web project (pages on Web and Live)
@@ -128,8 +128,8 @@ function EditFields({ p, others, close }: { p: WorkspaceProject; others: Workspa
     if (!others.length) return void tell('This is the only open project: make or unarchive another first.');
     if (!(await askConfirm(`Delete “${p.name}”?\n\n• ${goes.join('\n• ')}`, { ok: 'Delete', danger: true }))) return;
     touch(others[0].id);
-    for (const a of assets) { const { project: _, ...rest } = a.asset; await saveAsset(a.id, rest); }
-    for (const a of palettes) { const { project: _, ...rest } = a.asset; await savePalette(a.id, rest); }
+    for (const a of assets) { const rest = { ...a.asset }; delete rest.project; await saveAsset(a.id, rest); }
+    for (const a of palettes) { const rest = { ...a.asset }; delete rest.project; await savePalette(a.id, rest); }
     if (web) deleteWeb(p.id);
     if (p.bible) { const err = await trashBible(p.id); if (err) void tell(`Couldn’t move the bible: ${err}`); }
     close();
@@ -154,7 +154,7 @@ function EditFields({ p, others, close }: { p: WorkspaceProject; others: Workspa
           <>
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] text-neutral-500 mr-1">template</span>
-              {(['web', 'game'] as const).map((t) => <button key={t} onClick={() => void patchBible({ template: t })} className={SEG(p.template === t)}>{t}</button>)}
+              {BIBLE_TEMPLATES.map((t) => <button key={t} aria-pressed={p.template === t} onClick={() => void patchBible({ template: t })} className={SEG(p.template === t)}>{t}</button>)}
             </div>
             <span className="text-[10px] text-neutral-500">Source codebase (site-survey)</span>
             <Commit value={p.source ?? ''} onCommit={(source) => void patchBible({ source: source.trim() || undefined })} placeholder="/path/to/the/site" />

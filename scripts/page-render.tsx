@@ -7,6 +7,7 @@ import path from 'path';
 import { spawnSync } from 'child_process';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { VectorArtboard } from '@/workbench/ui/VectorArtboard';
+import { Bound } from '@/workbench/ui/vector/shapes';
 import { placedNow, primeVault } from '@/workbench/hooks/useVault';
 import { fitBlocks, type VaultAsset } from '@/lib/design/vault';
 import { pageSize, type DesignPage } from '@/lib/design/types';
@@ -28,7 +29,10 @@ const byId = new Map(placedNow().entries.map((e) => [e.id, e.asset as VaultAsset
 const dir = path.join('design', bible);
 const page = fitBlocks(JSON.parse(readFileSync(path.join(dir, 'pages', `${pageId}.json`), 'utf8')) as DesignPage, (id) => byId.get(id));
 const bibleDoc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8'));
-let svg = renderToStaticMarkup(<VectorArtboard page={page} bible={bibleDoc} bibleId={bible} onOpen={() => {}} />);
+// Text bound to knowledge on any page reads it from here, as on the canvas
+const knowledge = Object.fromEntries(readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json'))
+  .map((f) => [f.slice(0, -5), (JSON.parse(readFileSync(path.join(dir, 'pages', f), 'utf8')) as DesignPage).knowledge ?? []]));
+let svg = renderToStaticMarkup(<Bound.Provider value={{ knowledge }}><VectorArtboard page={page} bible={bibleDoc} bibleId={bible} onOpen={() => {}} /></Bound.Provider>);
 
 const { width: W, height: H } = pageSize(page);
 const crop = opt('crop')?.split(',').map(Number), [cx, cy, cw, ch] = crop?.length === 4 ? crop : [0, 0, W, H];

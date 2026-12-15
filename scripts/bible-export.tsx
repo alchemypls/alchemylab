@@ -11,6 +11,8 @@ import path from 'path';
 import { spawnSync } from 'child_process';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { VectorArtboard } from '@/workbench/ui/VectorArtboard';
+import { Bound } from '@/workbench/ui/vector/shapes';
+import type { KnowledgeIndex } from '@/lib/design/bind';
 import { placedNow, primeVault } from '@/workbench/hooks/useVault';
 import { fitBlocks, type VaultAsset } from '@/lib/design/vault';
 import { pageSize, type Bible, type DesignPage } from '@/lib/design/types';
@@ -34,10 +36,10 @@ const read = (d: string) => readdirSync(d).filter((f) => f.endsWith('.json'))
 primeVault(read(path.join('vault', 'assets')), existsSync(path.join('vault', 'palettes')) ? read(path.join('vault', 'palettes')) : []);
 const byId = new Map(placedNow().entries.map((e) => [e.id, e.asset as VaultAsset]));   // structures built
 
-// Order: the index, then pages in topic order, then any page no topic names
+// Order: the index, the shape (kinds, links, guards) when there is one, then pages in topic order, then any page no topic names
 const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible;
 const files = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-const topicPages = ['index', ...doc.topics.map((t) => t.page).filter((p): p is string => !!p)];
+const topicPages = ['index', 'shape', ...doc.topics.map((t) => t.page).filter((p): p is string => !!p)];
 const order = Array.from(new Set([...topicPages, ...(handoff ? [] : files)])).filter((p) => files.includes(p));
 const leftOut = new Set(files.filter((f) => !order.includes(f)));
 // Handing off: a link to a page that isn't in it goes, and so does the rest of its group (a list of as-is links, its heading)
@@ -59,9 +61,12 @@ const dataUri = (name: string) => {
 };
 const unescAttr = (s: string) => s.replace(/&amp;/g, '&');
 
+// Text bound to knowledge on any page reads it from here, as on the canvas
+const knowledge: KnowledgeIndex = Object.fromEntries(files.map((id) => [id, (JSON.parse(readFileSync(path.join(dir, 'pages', `${id}.json`), 'utf8')) as DesignPage).knowledge ?? []]));
+
 const sections = pages.map(({ id, page }) => {
   const { width: W, height: H } = pageSize(page);
-  let svg = renderToStaticMarkup(<VectorArtboard page={fitBlocks(page, (a) => byId.get(a))} bible={doc} bibleId={bible} onOpen={() => {}} />);
+  let svg = renderToStaticMarkup(<Bound.Provider value={{ knowledge }}><VectorArtboard page={fitBlocks(page, (a) => byId.get(a))} bible={doc} bibleId={bible} onOpen={() => {}} /></Bound.Provider>);
   svg = svg.replace(/href="\/api\/design\?([^"]*)"/g, (_m, q: string) => `href="${dataUri(decodeURIComponent(new URLSearchParams(unescAttr(q)).get('asset') ?? ''))}"`)
     .replace(/<svg([^>]*?)>/, (_m, attrs: string) => `<svg${attrs.replace(/\s(width|height|style)="[^"]*"/g, '')} width="${W}" height="${H}">`);
   if (/href="idb:|useAssetUrl/.test(svg)) warn(`  ${id}: has browser-only images, drawn as empty frames`);

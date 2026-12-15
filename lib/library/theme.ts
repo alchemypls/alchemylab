@@ -13,6 +13,12 @@ export interface Theme {
   name:   string;
   origin?: { theme: string };          // what this was copied from, for opt-in "update from library"
   tokens: Record<string, string>;      // "color.primary" → "oklch(0.65 0.18 250)"
+  // The tokens the real build defines under these same names (a site's @theme): a hand-off ships these as the one set
+  // of names. The rest are the mockup's own (alpha mixes, library defaults) and travel marked as such.
+  ship?:  string[];
+  // Where the build writes a shipped token differently from the mockup (a font the mockup loads by link, the site through
+  // next/font's variable): the value the hand-off ships instead
+  shipAs?: Record<string, string>;
 }
 
 export const GLOBAL_THEME: Theme = {

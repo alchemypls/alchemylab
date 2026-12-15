@@ -8,6 +8,7 @@ import { filterSteps } from '@/lib/design/fx';
 import { useAssetUrl } from '@/lib/assets';
 import { assetView, blockPose, NEST_MAX, projectedElements, tintElements, withTexts, type VaultAsset } from '@/lib/design/vault';
 import { linkTarget, type Bible, type TopicStatus } from '@/lib/design/types';
+import { boundText, type KnowledgeIndex, type TextBind } from '@/lib/design/bind';
 import {
   capsulePath, dashProps, ellipsePath, extrusion, roofWalls, reshapedPath, reshapes, gridOf, lineControl, lineEnds, polyPath, rotateTransform, rubOrigin, smoothEllipse, zoneCorners, zonePoint,
   type Box, type Lattice, type Pt, type VElement, type VLine, type VStroke, type VText, type VZone,
@@ -20,7 +21,12 @@ import { toPoints } from './gesture';
 
 const FONT = { serif: SERIF, sans: SANS, mono: 'ui-monospace, "SF Mono", Menlo, monospace' } as const;
 
-type InlineEdit = { onChange: (text: string) => void; onDone: () => void };
+type InlineEdit = { onChange: (text: string) => void; onDone: () => void; value?: string };   // value: a bound text's words while typing
+
+// What bound text reads beyond the bible (every page's knowledge) and, on a canvas that edits, where its edits go:
+// the bible's data, not the element (lib/design/bind.ts). No provider = read the bible only, no editing of bound text.
+export interface BoundData { knowledge: KnowledgeIndex | null; write?: (bind: TextBind, text: string) => void }
+export const Bound = createContext<BoundData>({ knowledge: null });
 type Placement = Box & { asset: string; tint?: string; layers?: string[]; projected?: boolean; turn?: number; mirror?: boolean; texts?: Record<string, string> };
 
 // The assets being drawn around this one (an asset placing assets): a loop or a nest too deep draws as a warning box
@@ -295,8 +301,8 @@ function StatusDot({ el, status }: { el: Extract<VElement, { type: 'status' }>; 
 }
 
 function TextBox({ el, bible, linked, inlineEdit }: { el: VText; bible: Bible | null; linked?: boolean; inlineEdit?: InlineEdit }) {
-  const topic = el.bind ? bible?.topics.find((t) => t.id === el.bind!.topic) : undefined;
-  const text = el.bind ? (topic?.[el.bind.field] ?? '') : el.text;
+  const { knowledge } = useContext(Bound);
+  const text = el.bind ? (boundText(el.bind, bible, knowledge) ?? '') : el.text;
   const type: React.CSSProperties = {
     fontSize: el.size ?? 24, fontWeight: el.weight ?? 400, fontFamily: FONT[el.font ?? 'sans'], color: el.color ?? INK,
     textAlign: el.align ?? 'left', lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
@@ -309,7 +315,7 @@ function TextBox({ el, bible, linked, inlineEdit }: { el: VText; bible: Bible | 
     <foreignObject x={el.x + padX} y={el.y + padY} width={Math.max(el.w - 2 * padX, 1)} height={Math.max(el.h - 2 * padY, 1)}>
       {inlineEdit ? (
         <textarea
-          autoFocus value={el.text} placeholder="Type…"
+          autoFocus value={inlineEdit.value ?? el.text} placeholder="Type…"
           style={{ ...type, display: 'block', width: '100%', height: '100%', resize: 'none', overflow: 'hidden', scrollbarWidth: 'none', userSelect: 'text', WebkitUserSelect: 'text', background: 'rgba(255,255,255,0.7)', border: 'none', outline: `2px solid ${ACCENT}`, padding: 0 }}
           onChange={(e) => inlineEdit.onChange(e.target.value)} onBlur={inlineEdit.onDone}
           onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') e.currentTarget.blur(); }}

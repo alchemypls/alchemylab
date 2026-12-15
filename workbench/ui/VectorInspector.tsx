@@ -1,6 +1,9 @@
 "use client";
 
+import { useContext, useEffect, useState } from 'react';
 import { fabEditorFor } from '@/lib/design/vault';
+import { bindLabel, boundText } from '@/lib/design/bind';
+import { Bound } from './vector/shapes';
 import { ClipboardCopy, Link2, Unlink2, X } from 'lucide-react';
 import { useWorkbenchStore } from '@/lib/store';
 import { getSlideDir } from '@/lib/scenes';
@@ -231,7 +234,7 @@ function ElementPanel({ page, bible, pages, el, apply }: Props & { el: VElement 
         />
       )}
 
-      {el.type === 'text' && <TextFields el={el} set={set} topics={topics} />}
+      {el.type === 'text' && <TextFields el={el} set={set} topics={topics} bible={bible} />}
       {el.type === 'zone' && <ZoneFields el={el} set={set} />}
 
       {el.type === 'poly' && (
@@ -327,25 +330,42 @@ function ElementPanel({ page, bible, pages, el, apply }: Props & { el: VElement 
   );
 }
 
-function TextFields({ el, set, topics }: { el: VText; set: (p: Record<string, unknown>, k?: string) => void; topics: { id: string; title: string }[] }) {
+function TextFields({ el, set, topics, bible }: { el: VText; set: (p: Record<string, unknown>, k?: string) => void; topics: { id: string; title: string }[]; bible: Bible | null }) {
+  const bound = useContext(Bound);
+  const live = el.bind ? boundText(el.bind, bible, bound.knowledge) ?? '' : '';
+  const [draft, setDraft] = useState<string | null>(null);   // a bound text's words while typing: written to the data on blur
+  useEffect(() => setDraft(null), [el.id]);
+  const topicBind = el.bind && 'topic' in el.bind ? el.bind : undefined;
   return (
     <>
-      <Field label={el.bind ? 'Text (live from the bible)' : 'Text'}>
-        <textarea className={AREA} rows={4} disabled={!!el.bind} value={el.text} onChange={(e) => set({ text: e.target.value }, 'text')} />
+      <Field label={el.bind ? `Text (live: ${bindLabel(el.bind)})` : 'Text'}>
+        {el.bind
+          ? <textarea className={AREA} rows={4} disabled={!bound.write} value={draft ?? live} onChange={(e) => setDraft(e.target.value)}
+              onBlur={() => { if (draft !== null && draft !== live) bound.write?.(el.bind!, draft); setDraft(null); }} />
+          : <textarea className={AREA} rows={4} value={el.text} onChange={(e) => set({ text: e.target.value }, 'text')} />}
       </Field>
+      {el.bind && !topicBind ? (
+        <Field label="Live from">
+          <div className="flex gap-1 items-center">
+            <span className="flex-1 text-[11px] text-neutral-400 font-mono truncate">{bindLabel(el.bind)}</span>
+            <button className="text-[11px] text-neutral-300 border border-neutral-700 rounded px-2 py-0.5 hover:bg-neutral-800" onClick={() => set({ bind: undefined, text: live })}>unbind</button>
+          </div>
+        </Field>
+      ) : (
       <Field label="Live from topic">
         <div className="flex gap-1">
-          <select className={`${SEL} flex-1`} value={el.bind?.topic ?? ''} onChange={(e) => set({ bind: e.target.value ? { topic: e.target.value, field: el.bind?.field ?? 'summary' } : undefined })}>
+          <select className={`${SEL} flex-1`} value={topicBind?.topic ?? ''} onChange={(e) => set({ bind: e.target.value ? { topic: e.target.value, field: topicBind?.field ?? 'summary' } : undefined })}>
             <option value="">— not bound —</option>
             {topics.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
-          {el.bind && (
-            <select className={SEL} value={el.bind.field} onChange={(e) => set({ bind: { ...el.bind, field: e.target.value } })}>
+          {topicBind && (
+            <select className={SEL} value={topicBind.field} onChange={(e) => set({ bind: { ...topicBind, field: e.target.value } })}>
               <option>summary</option><option>title</option>
             </select>
           )}
         </div>
       </Field>
+      )}
       <Field label="Font">
         <Seg options={[{ value: 'sans', label: 'Sans' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Mono' }]} value={el.font ?? 'sans'} onChange={(font) => set({ font })} />
       </Field>

@@ -1,0 +1,70 @@
+// Text bound to the bible's data: what a page shows IS the data, and editing it on the page edits the data.
+//   { topic, field: title | summary }               a topic in bible.json
+//   { kind, field: title | summary }                a kind or a thing in bible.json (they share ids)
+//   { link, field: rel | note }                     a link in bible.json, by its id
+//   { page, knowledge, field: text | why }          a knowledge entry on any page of the bible
+// The renderer resolves them (boundText), the canvas writes them back (writeBound for bible.json; a knowledge entry
+// is written on its own page). A bound text's own `text` is ignored. Relative imports only (the CLI uses this).
+
+import type { Bible, Knowledge } from './types';
+
+export type TextBind =
+  | { topic: string; field: 'title' | 'summary' }
+  | { kind: string; field: 'title' | 'summary' }
+  | { link: string; field: 'rel' | 'note' }
+  | { page: string; knowledge: string; field: 'text' | 'why' };
+
+// Every page's knowledge, by page id: what knowledge binds read (the canvas and the PDF load it whole)
+export type KnowledgeIndex = Record<string, Knowledge[]>;
+
+export function boundText(b: TextBind, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null): string | undefined {
+  if ('topic' in b) return bible?.topics.find((t) => t.id === b.topic)?.[b.field];
+  if ('kind' in b) return [...(bible?.kinds ?? []), ...(bible?.things ?? [])].find((k) => k.id === b.kind)?.[b.field];
+  if ('link' in b) return bible?.links?.find((l) => l.id === b.link)?.[b.field];
+  return knowledge?.[b.page]?.find((k) => k.id === b.knowledge)?.[b.field];
+}
+
+// The bible with a bound field changed, or null when the bind isn't in bible.json (knowledge) or names nothing.
+// A title or rel can't be emptied: an empty edit leaves it as it was.
+export function writeBound(b: TextBind, text: string, bible: Bible): Bible | null {
+  const required = b.field === 'title' || b.field === 'rel';
+  if (required && !text.trim()) return null;
+  const set = <T extends object>(x: T): T => ({ ...x, [b.field]: text });
+  if ('topic' in b) return bible.topics.some((t) => t.id === b.topic) ? { ...bible, topics: bible.topics.map((t) => (t.id === b.topic ? set(t) : t)) } : null;
+  if ('kind' in b) {
+    if (bible.kinds?.some((k) => k.id === b.kind)) return { ...bible, kinds: bible.kinds.map((k) => (k.id === b.kind ? set(k) : k)) };
+    if (bible.things?.some((k) => k.id === b.kind)) return { ...bible, things: bible.things.map((k) => (k.id === b.kind ? set(k) : k)) };
+    return null;
+  }
+  if ('link' in b) return bible.links?.some((l) => l.id === b.link) ? { ...bible, links: bible.links.map((l) => (l.id === b.link ? set(l) : l)) } : null;
+  return null;
+}
+
+// A short name for where the words come from: the inspector and the layers list show it
+export function bindLabel(b: TextBind): string {
+  if ('topic' in b) return `topic ${b.topic} · ${b.field}`;
+  if ('kind' in b) return `kind ${b.kind} · ${b.field}`;
+  if ('link' in b) return `link ${b.link} · ${b.field}`;
+  return `${b.page} ${b.knowledge} · ${b.field}`;
+}
+
+// Validation: an error message for a malformed bind, else null. `known` checks what it names, as warnings
+export function checkBind(raw: unknown): string | null {
+  const o = raw as Record<string, unknown>;
+  const str = (k: string) => typeof o?.[k] === 'string' && !!o[k];
+  const field = (...f: string[]) => f.includes(o.field as string);
+  if (typeof raw !== 'object' || raw === null) return 'bind: an object';
+  if (str('topic')) return field('title', 'summary') ? null : 'bind: {topic, field: title | summary}';
+  if (str('kind')) return field('title', 'summary') ? null : 'bind: {kind, field: title | summary}';
+  if (str('link')) return field('rel', 'note') ? null : 'bind: {link, field: rel | note}';
+  if (str('page') && str('knowledge')) return field('text', 'why') ? null : 'bind: {page, knowledge, field: text | why}';
+  return 'bind: {topic | kind | link | page + knowledge, field}';
+}
+
+export function bindMissing(b: TextBind, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null): string | null {
+  if ('topic' in b) return bible?.topics.some((t) => t.id === b.topic) ? null : `bound to unknown topic "${b.topic}"`;
+  if ('kind' in b) return [...(bible?.kinds ?? []), ...(bible?.things ?? [])].some((k) => k.id === b.kind) ? null : `bound to unknown kind or thing "${b.kind}"`;
+  if ('link' in b) return bible?.links?.some((l) => l.id === b.link) ? null : `bound to unknown link "${b.link}"`;
+  if (!knowledge) return null;
+  return knowledge[b.page]?.some((k) => k.id === b.knowledge) ? null : `bound to unknown knowledge "${b.page} ${b.knowledge}"`;
+}

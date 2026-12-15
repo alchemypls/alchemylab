@@ -3,6 +3,7 @@
 //   GET /api/design                        → BibleSummary[]
 //   GET /api/design?bible=x                → bible.json        (x-mtime header)
 //   GET /api/design?bible=x&page=y         → pages/y.json      (x-mtime header)
+//   GET /api/design?bible=x&knowledge=1    → every page's knowledge, by page id (for text bound to it)
 //   GET /api/design?bible=x&asset=file.png → assets/file.png
 //   PUT /api/design?bible=x[&page=y]       → write bible.json / pages/y.json
 //       Validated (422 + issues on errors). Send x-base-mtime = the x-mtime you edited from:
@@ -16,7 +17,7 @@
 
 import { promises as fs } from 'fs';
 import path from 'path';
-import { SLUG, type BibleSummary } from '@/lib/design/types';
+import { SLUG, type BibleSummary, type Knowledge } from '@/lib/design/types';
 import { validateBible, validatePage, type BibleContext } from '@/lib/design/validate';
 import { log } from '@/lib/server/log';
 
@@ -41,12 +42,28 @@ async function readJson(file: string) {
 const mtime = (file: string) => fs.stat(file).then((s) => String(s.mtimeMs), () => null);
 const names = (dir: string) => fs.readdir(dir).catch(() => [] as string[]);
 
+// Every page's knowledge, by page id: what text bound to a knowledge entry on another page reads (lib/design/bind.ts)
+async function knowledgeIndex(dir: string): Promise<Record<string, Knowledge[]>> {
+  const out: Record<string, Knowledge[]> = {};
+  for (const f of (await names(path.join(dir, 'pages'))).filter((n) => n.endsWith('.json'))) {
+    const page = await readJson(path.join(dir, 'pages', f)).catch(() => null);
+    if (Array.isArray(page?.knowledge)) out[f.slice(0, -5)] = page.knowledge.filter((k: unknown) => typeof (k as Knowledge)?.id === 'string');
+  }
+  return out;
+}
+
 async function context(dir: string): Promise<BibleContext> {
   const bible = await readJson(path.join(dir, 'bible.json')).catch(() => null);
+  const knowledge = await knowledgeIndex(dir);
+  // ids from what's on disk, whatever shape it's in: a malformed bible.json must come back as 422s, never a 500
+  const ids = (xs: unknown) => (Array.isArray(xs) ? xs : []).map((x) => (x as { id?: unknown })?.id).filter((id): id is string => typeof id === 'string');
   return {
+    links:  ids(bible?.links),
+    knowledge: Object.fromEntries(Object.entries(knowledge).map(([p, ks]) => [p, ks.map((k) => k.id)])),
     pages:  (await names(path.join(dir, 'pages'))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)),
     assets: await names(path.join(dir, 'assets')),
-    topics: bible?.topics?.map((t: { id: string }) => t.id),
+    topics: Array.isArray(bible?.topics) ? ids(bible.topics) : undefined,
+    kinds:  [...ids(bible?.kinds), ...ids(bible?.things)],
     vault:  (await names(path.join(process.cwd(), 'vault', 'assets'))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)),
   };
 }
@@ -83,6 +100,8 @@ export async function GET(req: Request) {
   if (!q.get('bible')) return Response.json(await list());
   const t = target(q);
   if (t instanceof Response) return t;
+
+  if (q.get('knowledge')) return Response.json(await knowledgeIndex(t.dir));
 
   const asset = q.get('asset');
   if (asset) {

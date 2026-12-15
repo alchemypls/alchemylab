@@ -49,10 +49,10 @@ One canvas, one job (`lib/scenes.ts`, grid: Ideation | Fab over Live | Web). Eve
 ```
 app/
   page.tsx          — root: the active canvas (slide transition), CanvasPanel, SceneNavigator, FileVault; starts project sync
-  api/design/route.ts       — design bible files (design/<bible>/): list, bible.json, pages, assets; PUT writes (validated, x-base-mtime → 409 on conflict; &new=1 → 409 if it exists); DELETE a bible moves its folder to design/.trash/
+  api/design/route.ts       — design bible files (design/<bible>/): list, bible.json, pages, assets, &knowledge=1 (every page's knowledge, for bound text); PUT writes (validated, x-base-mtime → 409 on conflict; &new=1 → 409 if it exists); DELETE a bible moves its folder to design/.trash/
   api/design/watch/route.ts — SSE: one message per changed file under design/ (shared fs.watch)
   api/design/fit/route.ts   — PUT: page fit report (with pageHash) → design/<bible>/.render.json
-  api/design/handoff/route.ts — POST: runs bible:handoff for a bible (Ideation's "hand off" button), one run at a time
+  api/design/handoff/route.ts — POST: runs bible:handoff for a bible (Ideation's "hand off" button, which saves pending edits first), &step=intake runs bible:intake ("take in"); one run at a time. GET: anything to take in (the button's dot)
   api/vault/route.ts        — vault assets and palettes (?type=palette / ?palette=id): list, PUT (validated, x-base-mtime → 409), DELETE (409 + usedIn unless force), ?uses=id
   api/vault/watch/route.ts  — SSE: one message per changed file under vault/
   api/projects/route.ts     — web projects (projects/<id>.json): list, get, PUT (validated, x-base-mtime → 409), DELETE
@@ -76,9 +76,15 @@ scripts/
                        VectorArtboard printed by headless Chrome, each PDF page the artboard's size, topic links jump between pages, images
                        embedded; eraser masks shrunk to their content first (a full-size mask makes Chrome rasterize). Block pages are left out
   bible-handoff.tsx  — `npm run bible:handoff -- <bible>`: the finished bible packed to hand over, design/<bible>/handoff/ (replaced whole):
-                       the PDF (bible:export --handoff: overview + topic pages, no as-is or Gaps), AGENT.md (start here), briefs.md (every topic's
-                       decisions, leanings, questions and agent brief, flattened), and from projects/<bible>.json: tokens/, components/<id>/ (recipe,
-                       its CSS, a preview page), behaviors/*.js (reference), mockup/ (each page as HTML, links between them relinked; and as Next.js)
+                       the PDF (bible:export --handoff: overview + topic pages, no as-is or Gaps), AGENT.md (start here: which site commit it was
+                       surveyed at / handed off at, the order of work, the way back), stamp.json (the same, as data), briefs.md (every topic's
+                       decisions, leanings, questions and agent brief, flattened; a page shared by topics written once), and from projects/<bible>.json:
+                       tokens/ (the theme's `ship` tokens as the site's own @theme, the mockup-only rest apart), components/<id>/ (recipe, a preview
+                       page), behaviors/*.js (reference), mockup/ (each page as HTML, links between them relinked: for the look only)
+  shape-page.ts      — `npm run shape:draw -- <bible>`: pages/shape.json from bible.json's kinds/things/links + the guards, every word bound to the data; re-run on a structure change (moved boxes and the user's own elements kept; new boxes in a layered layout, `--relayout` redoes them all)
+  bible-intake.ts    — `npm run bible:intake -- <bible>`: the way back. Reads <bible.source>/.alchemy/<bible>/ in the site: apply.md (the apply log →
+                       new entries into log.md) and feedback.json (the build's leanings, questions, facts → knowledge `build-<id>` on the topic's
+                       page; a "decision" comes in as a leaning), and records the site's commit (design/<bible>/built.json). Never writes to the site
   asset-info.ts      — `npm run asset:info [-- <id>…]`: assets in inches, one line per asset or per element (read this, not the JSON)
   pen-bridge.py      — pen → JSON lines. `local`: grabs a USB tablet's evdev (EVIOCGRAB). `remarkable`: mirrors a Paper Pro pen over SSH (no grab — keeps inking on paper). Stdlib Python
   udev/70-alchemy-pen.rules — per-device `uaccess` rule so the bridge can read the tablet (never add the user to `input`)
@@ -92,7 +98,8 @@ design/<bible>/      — design bibles (agent + user content): bible.json, pages
                        An existing codebase: the site-survey skill (survey.json + as-is pages kept apart, then decide, bridge, apply)
 
 lib/
-  design/types.ts    — Bible / Topic / DesignPage / Block (semantic blocks, no x/y) / FitReport; ARTBOARD 1920×1080; linkTarget (a link naming a topic opens its page, and isn't clickable until it has one; what opens a page shows a small arrow icon: after a text's words, on a placed piece's or image's corner)
+  design/bind.ts     — text bound to the bible's data: a topic, kind/thing, link (by id) or knowledge entry on any page (boundText reads, writeBound writes bible.json; Ideation writes knowledge to its page). Ideation provides every page's knowledge + the write through `Bound` (vector/shapes.tsx), so typing into bound text on the canvas edits the data; page:render and bible:export provide it from disk
+  design/types.ts    — Bible / Topic / DesignPage / Block (semantic blocks, no x/y) / FitReport; the shape for agents: bible `kinds` (taxonomy, `is` nests) + `things` (instances: one named thing `of` a kind) + `links` (ontology), knowledge `about` (kind/thing ids) + `guard` (an invariant the build must hold), checked by validate.ts (errors for broken references, warnings for a thing filed as a kind); ARTBOARD 1920×1080; linkTarget (a link naming a topic opens its page, and isn't clickable until it has one; what opens a page shows a small arrow icon: after a text's words, on a placed piece's or image's corner)
   design/ops.ts      — pure edit ops (add/update/move/resize/duplicate/remove block, knowledge, topic) — all hand edits go through these
   design/vector.ts   — vector page elements (rect/ellipse(superellipse n, scalloped `lobes` for bushes)/capsule/poly/line/text/image/status/stroke/zone), planes (floor/left/right isometric mapping), solids (`extrusion`: a hull for convex shapes, walls swept edge by edge for dented ones; `roofWalls`: a roof's `walls` dropped from its outline to the floor), geometry, placement grid, pure ops; text + status bind live to bible topics; eraser marks (`erased`, drawn as masks: Fab rubs out anything, Ideation's eraser cuts ink only; the eraser's Line shape places a line and pulls it across the floor (square to it on the ground), rubArea rubs out the band as one `area` mark); groups (`group`: welded elements select and move as one) and the clipboard ops (copyElements/pasteElements: across pages, layers come along)
   design/structure.ts — structures (a block with part 'structure'): set pieces built from atoms, stored as data per level (floors per tile "a,b", walls per grid edge "a,b,a|b", objects) and drawn by composeStructure/builtStructure (each atom's drawing moved into place, back to front; an empty right face mirrors the left). Placed like any block: builtStructure's drawing is what placements measure (useVault's usePlacedVault/placedVault: structures built, cached per vault state; Ideation, gestures, thumbnails, page:render use it), and a turn turns the data and rebuilds (turnStructure, via vault.ts turnedAsset). Pure edits: pieceAt/piecesIn/movePieces/swapPieces/removePieces (the select tool), turnObjects (, and .), mirrorObjects (M: end to end, as a placed block mirrors; a mirrored object draws as the block posed, an `asset` element inside the structure), paintFloors, wallEdges/paintWalls (Shift: a room), placeObject, clearTiles, levels, fitFootprint. jointsOf: walls meeting at a grid corner pick the wall's state layer (end/corner/tee/cross, falling back to simpler ones), drawn at the faces' meeting corner. roomsOf: tiles closed in by walls; a wall drag that closes a room floors it (floorNewRooms)
@@ -104,6 +111,7 @@ lib/
   design/palette.ts  — Palette format, BASE_PALETTE fallback, sheet layout, validatePalette
   design/vault.ts    — VaultAsset (a vector page with a kind: shape/icon/block), what part of it places and at what size, a block's part (object / floor / wall / roof: floors, walls, roofs are atoms a structure is built from, drawn on one tile, their layers = states: a wall's Faces (one layer, the plane says left or right face; faceEls) and joints end/corner/tee/cross, picked by name in a state bar in place of the layer pips; partGuides, starter drawings), block's footprint + footing (scaled to the floor's tiles), fitBlocks (placed blocks follow their vault size; Ideation only moves/tints/turns them), turnedAsset/shownBlock/blockPose (a placed block's `turn` + `mirror`: isometric = rebuilt by quarter turns, top-down = any angle; one place says how a posed block draws), blockProjection (iso↔flat: the floor plane maps tile for tile) + projectedElements (top-down, walls squash to their base edge), placeAsset, tint
   server/fileWatch.ts — shared fs.watch → SSE for a folder
+  server/intake.ts   — the way back, read only: pendingIntake (apply entries and feedback in the site's .alchemy/<bible>/ not in the bible yet, the site moved) for GET /api/design/handoff (Ideation's take in dot), and the helpers bible:intake shares
   server/log.ts      — the dev server's own log, one line per file event under Next's request lines: what a save changed (elements +/−/~ and which fields), why one was refused (409 stale, 422 invalid), deletes, and files changed outside the app (the watcher, minus the server's own writes)
   design/toolStyles.ts — what each drawing tool makes next + favorites: types, defaults, conversion to element fields (saved per browser by useToolStyles)
   design/lifecycle.ts — every tool, action and effect has a stage: lab → stable → retired. Retired leaves the menus, keeps drawing; nothing is deleted automatically
@@ -131,7 +139,7 @@ lib/
   penCalibration.ts  — per-source pen area calibration + sideways hold (localStorage), boundsFromTrace(), penToSheet()
   sketchErase.ts     — precise (partial) eraser: cuts strokes, converts touched shapes to strokes
   library/           — the component library. Fabricator, the Web canvas and generator/page.ts all use this.
-    theme.ts          — Theme = token name → raw CSS value; GLOBAL_THEME; each project owns a COPY (copyTheme)
+    theme.ts          — Theme = token name → raw CSS value; GLOBAL_THEME; each project owns a COPY (copyTheme); `ship`: the tokens the real build defines under the same names (a hand-off's one set); `shipAs`: what the build writes instead where it differs (a next/font variable for a font the mockup links)
     fonts.ts          — a project's web fonts (`meta.fonts`: family + weights, set in Project settings) → one Google Fonts link in both exports and the previews
     recipe.ts         — Recipe format: anatomy (part tree) + props + variant axes + states + named behavior; ProjectComponent (a project's owned copy, with `origin`)
     css.ts            — recipe + theme → native CSS (tokens → CSS vars, variants → [data-*], states → pseudo-classes); optional selector scope
@@ -162,7 +170,7 @@ workbench/
     useCurrentProject.ts   — the open workspace project's web project (lastProjectId), undefined when it has none
     useWorkspace.ts        — every workspace project (bibles on disk + web projects, lib/workspace.ts) and the open one; read/write/trash a bible whole
     useDesignDoc.ts        — loads a bible + page from design/, follows disk over SSE, saves with mtime conflict checks
-    useDesignEditor.ts     — useFileDraft (any file: local draft, undo, autosave, conflicts) + useDesignEditor (useDesignDoc + draft + fit reports)
+    useDesignEditor.ts     — useFileDraft (any file: local draft, undo, autosave, conflicts; warn sooner: a version on disk that isn't its own, under unsaved edits, holds the save behind StaleBanner (Take theirs / Keep mine); `version` says what counts as the same copy: the Web wireframe's leaves out the size its device sets, wireVersion) + useDesignEditor (useDesignDoc + draft + fit reports)
     useVault.ts            — vault assets + palettes live from disk, one shared copy and watch; create, save, delete
     useTrace.ts            — tracing image under a sheet: per browser (IndexedDB blob `trace-*` + localStorage settings), never in the file
     useSheetView.ts        — pan/zoom over one sheet, fit, recenter, view keys (shared by full-screen canvases)
@@ -201,7 +209,7 @@ workbench/
     StyleFields.tsx   — controls shared by ToolMenu and VectorInspector: notched sliders, swatches (palette in use), segmented picks, border fields, transparency
     web/              — the Web canvas's parts: CodeBox (output), PageGrid (the export's grid for the canvas: mainStyle/cellStyle, measured tracks, a group's tracks), WebLayers (sketchPage/pageSketch, WireframeLayer, LayoutLayer, PreviewLayer, PlacementCell, Sizer), LayoutEditor (how blocks draw, + ComponentsBox, VariantsBox), useLayoutDrag (its pointer work: the container under the pointer, placing, move/resize drags, newPlacement), LayoutMenu (the right-click menu + useBlockActions, shared with the keys), BlockFields (BlockInspector), RouteTree, PageFields, NoWebProject (Web/Live when the project has no web project), WebChrome (minimap, layer pips, column bands)
     PageMap.tsx       — Ideation minimap: elements simplified by type (rails and arrows keep their width and bend, opacity kept), viewport box, click to move; a tall page's map is capped in height
-    RecipeView.tsx    — renders a recipe live as native elements + RecipeStyles (generated CSS, scoped per project)
+    RecipeView.tsx    — renders a recipe live as native elements + RecipeStyles (generated CSS, scoped per project); PageAnchors (from WebCanvas) turns links to in-place sections into #id as the export does
     InstanceControls.tsx — option/prop pickers for ONE use of a component (Fabricator preview, a Web layout block)
   shell/
     SceneNavigator.tsx      — scene grid navigation (arrows + labels)
@@ -262,10 +270,10 @@ npm run dev      # start dev server on :3000
 npm run build    # production build
 npm run lint     # ESLint
 npm test         # unit tests (Vitest); npm run test:watch while working
-npm run parts:build / asset:render / asset:info / page:render / bible:export / bible:handoff   # vault parts as code, pictures of them and of pages, summaries (see scripts/)
+npm run parts:build / asset:render / asset:info / page:render / bible:export / bible:handoff / bible:intake   # vault parts as code, pictures of them and of pages, summaries (see scripts/)
 ```
 
-`npm test` runs a few tests (Vitest, Node only, `*.test.ts` next to the code), kept small on purpose: only what's easy to break and costly when it does. The edit ops every tool uses (duplicate, copy/paste, groups, floors carrying pieces, locked layers), the export (escaping, both formats ship the same, the mobile-first cascade), the API's guards on disk (stale saves 409, invalid 422, ids can't leave their folder, vault pieces in use), the phone gateway's allow-list, and every registered action and effect (tools.test.ts: the page still validates; flips and turns undo themselves). CI also runs `design:check` (every content file) and `parts:build -- --check` (each part matches its vault file). Add a test when a bug is fixed (one that failed first) or a new guard appears, not for coverage. Canvas interactions aren't automated: verify UI changes by running dev and exercising the canvas.
+`npm test` runs a few tests (Vitest, Node, `*.test.ts` next to the code; `*.test.tsx` run in jsdom: the canvas smoke test (every canvas mounts on the real files, writes refused, fails on a render loop), useFileDraft (warn sooner), and preview = export (lib/generator/preview.test.tsx: RecipeView and the export's markup and CSS, every component and option and every placed block on star-survey)), kept small on purpose: only what's easy to break and costly when it does. The edit ops every tool uses (duplicate, copy/paste, groups, floors carrying pieces, locked layers), the export (escaping, both formats ship the same, the mobile-first cascade), the API's guards on disk (stale saves 409, invalid 422, ids can't leave their folder, vault pieces in use), the phone gateway's allow-list, and every registered action and effect (tools.test.ts: the page still validates; flips and turns undo themselves). CI also runs `design:check` (every content file) and `parts:build -- --check` (each part matches its vault file). Add a test when a bug is fixed (one that failed first) or a new guard appears, not for coverage. Canvas interactions aren't automated: verify UI changes by running dev and exercising the canvas.
 
 ---
 
