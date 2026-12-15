@@ -1,0 +1,65 @@
+{
+  "title": "Alchemy",
+  "template": "brand",
+  "pitch": "An animated logo for Alchemy, a personal brand with a sharp, minimalist style.",
+  "created": "2026-12-03",
+  "topics": [
+    {
+      "id": "pitch",
+      "group": "Intent",
+      "title": "Brand Intent",
+      "status": "decided",
+      "summary": "Alchemy is a personal brand."
+    },
+    {
+      "id": "use",
+      "group": "Intent",
+      "title": "Audience & Use",
+      "status": "decided",
+      "summary": "Standalone brand bumper first. Adapt the finished reveal for the Star Survey intro later."
+    },
+    {
+      "id": "direction",
+      "group": "Intent",
+      "title": "Creative Direction",
+      "status": "decided",
+      "summary": "Sharp, minimalist design."
+    },
+    {
+      "id": "mark",
+      "group": "Identity",
+      "title": "Mark & Wordmark",
+      "status": "hypothesis",
+      "summary": "Philosopher’s Stone geometry resolves into a liquid-filled eye. A slim test tube appears after the blink and holds alone at the end."
+    },
+    {
+      "id": "style",
+      "group": "Identity",
+      "title": "Color & Type",
+      "status": "blank",
+      "summary": ""
+    },
+    {
+      "id": "motion",
+      "group": "Identity",
+      "title": "Motion",
+      "status": "decided",
+      "summary": "Charge and spin, merge the three corner circles, then blink to reveal the liquid-filled vial.",
+      "page": "motion"
+    },
+    {
+      "id": "variants",
+      "group": "Delivery",
+      "title": "Variants & Fallbacks",
+      "status": "blank",
+      "summary": ""
+    },
+    {
+      "id": "outputs",
+      "group": "Delivery",
+      "title": "Outputs",
+      "status": "blank",
+      "summary": ""
+    }
+  ]
+}

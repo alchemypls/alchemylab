@@ -1,0 +1,98 @@
+{
+  "title": "Motion",
+  "topic": "motion",
+  "updated": "2026-12-14",
+  "knowledge": [
+    {
+      "id": "k-sequence",
+      "kind": "decision",
+      "text": "Neon fills from opposite outer corners inward in pairs; the triangle starts at 35% and ends with the tesseract, turns once to draw the outer ring and locks upright. Three circles glow at its corners for one second, then drift inward, erasing triangle and square as the tesseract flattens, and merge into the filled center. The ring becomes an eye around the liquid iris, blinks, and the lids slide open on the filled vial, then fade.",
+      "why": "The neon fill starts at opposite outer corners and works inward in pairs. The triangle starts at 35% and finishes with the tesseract, then turns once to draw the outer ring and locks upright. Three circles pop out of the tesseract and glow at the triangle’s corners for one second. They drift inward as the tesseract flattens. The inward drift progressively erases the triangle and square. The circles meet and merge into the filled center circle. After a brief hold, the outer ring takes on an eye shape around the liquid-filled iris. Both lids close fully for the blink. On reopening, the flat lids slide up and down to uncover the stationary filled vial from the center out, then both fade."
+    },
+    {
+      "id": "k-liquid",
+      "kind": "decision",
+      "text": "Neon liquid reveals and fills every tesseract edge in pairs from darkness and draws the triangle from darkness starting at 35% of the tesseract fill."
+    },
+    {
+      "id": "k-overlay",
+      "kind": "decision",
+      "text": "The existing projection overlay adds a project-specific accent to the base reveal."
+    },
+    {
+      "id": "k-runes",
+      "kind": "hypothesis",
+      "text": "Try a few alchemical glyphs as brief accents during the reveal."
+    },
+    {
+      "id": "k-square",
+      "kind": "decision",
+      "text": "The tesseract flattens into a square as the three circles drift inward. The triangle and square erase during the drift and are gone when the circles meet."
+    },
+    {
+      "id": "k-spin",
+      "kind": "decision",
+      "text": "The top vertex draws the outer ring in one full turn. The triangle locks upright when the ring closes."
+    },
+    {
+      "id": "k-study",
+      "kind": "hypothesis",
+      "text": "Both full bumpers run 9.5 seconds. The default reveals the vial. The transition version reopens to an empty frame. The two-second loading reveal builds the tesseract, triangle, and outer ring together from darkness, then lights the three corner circles. It then converges and blinks into the filled vial, with gentle slowdowns around 0.6 and 1.3 seconds. The vial-only variant loops the liquid over about 2.86 seconds, with a gentle ripple at the surface."
+    },
+    {
+      "id": "k-orb-study",
+      "kind": "decision",
+      "text": "Fill the final concentric inner circle with the same liquid material and project palette."
+    },
+    {
+      "id": "k-liquid-material",
+      "kind": "decision",
+      "text": "The fill should look like tinted molasses with suspended glitter. Keep smooth pearlescent swirls and sparse, dust-fine, translucent specks tinted toward the liquid that follow a quicker curved current and shimmer in and out inside the tubing. Use a thin glow outside and let each project choose one to three liquid colors that blend as ribbons inside the tubing."
+    }
+  ],
+  "blocks": [
+    {
+      "id": "sequence",
+      "type": "flow",
+      "title": "Reveal sequence",
+      "steps": [
+        "Charge from the corners inward",
+        "Draw the ring in one turn",
+        "Pop three circles to the corners",
+        "Hold for one second",
+        "Drift inward and erase",
+        "Merge into the final ring",
+        "Blink and reveal the vial"
+      ]
+    },
+    {
+      "id": "intent",
+      "type": "callout",
+      "tone": "pillar",
+      "text": "Neon liquid fills the lines. Each shape powers the next."
+    },
+    {
+      "id": "notes",
+      "type": "knowledge",
+      "ids": [
+        "k-sequence",
+        "k-overlay",
+        "k-runes",
+        "k-spin",
+        "k-study",
+        "k-orb-study",
+        "k-liquid-material"
+      ]
+    }
+  ],
+  "agent": {
+    "brief": "Explore an original Philosopher’s Stone mark and a staged reveal with a clear final hold.",
+    "rules": [
+      "Keep the existing project-specific projection overlay separate from the base reveal.",
+      "Keep the liquid effect and palette independent of the reveal timing and geometry."
+    ],
+    "open": [
+      "Timing and glyph placement."
+    ]
+  }
+}

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alchemy · Bumper study</title>
+<style>
+  :root {
+    --liquid-body: #39dfa8;
+    --liquid-second: #a784ff;
+    --liquid-third: #ffd479;
+    --liquid-ink: color-mix(in srgb, var(--liquid-body) 57%, white);
+    --liquid-light: color-mix(in srgb, var(--liquid-body) 25%, white);
+    --liquid-vapor: var(--liquid-body);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d1014; color: #e5eced; font: 16px system-ui; }
+  main { width: min(92vw, 620px); padding: 24px; }
+  svg { display: block; width: min(100%, 440px); margin: auto; }
+  .controls { display: flex; gap: 16px; align-items: center; }
+  button, select { font: inherit; color: inherit; background: #192226; border: 1px solid #658079; border-radius: 5px; padding: 6px 14px; }
+  input { flex: 1; min-width: 0; accent-color: var(--liquid-ink); }
+  .effect-controls { margin-top: 14px; flex-wrap: wrap; font-size: 14px; }
+  .effect-controls label { display: flex; gap: 8px; align-items: center; }
+  #mark[data-liquid="on"] {
+    stroke-width: 5.5;
+    stroke-linecap: round;
+    filter: url(#liquid-material);
+  }
+  #mark[data-liquid="on"] .base-glow { display: none; }
+  .swatches { margin-top: 10px; }
+  .swatches input { width: 40px; height: 32px; padding: 2px; }
+  .swatches input:disabled { opacity: .35; }
+  output { font-variant-numeric: tabular-nums; }
+</style>
+<main>
+  <svg viewBox="0 0 400 400" role="img" aria-label="A tesseract and triangle charge and send three circles to the corners of the triangle, then merge into a glowing inner ring before the eye blinks and opens to the selected ending">
+    <defs>
+      <path id="reopen-aperture"/>
+      <clipPath id="vial-reveal"><use href="#reopen-aperture"/></clipPath>
+      <path id="vial-body" d="M181 111H219C226 111 229 121 222 126L220 127V281A20 20 0 0 1 180 281V127L178 126C171 121 174 111 181 111Z"/>
+      <clipPath id="vial-interior">
+        <path d="M185 132H215V281A15 15 0 0 1 185 281Z"/>
+      </clipPath>
+      <g id="vial-glass">
+        <path id="vial-liquid" fill="var(--liquid-body)" stroke="none" clip-path="url(#vial-interior)"/>
+        <use href="#vial-body" stroke="var(--liquid-light)"/>
+      </g>
+      <path id="frame" d="M166 178H234V246H166Z"/>
+      <path id="triangle" d="M200 52L328 274H72Z"/>
+      <filter id="orb-light" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="4"/>
+      </filter>
+      <filter id="liquid-material" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="400" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".012 .071" numOctaves="2" seed="12" result="noise"/>
+        <feOffset id="cloud-flow" in="noise" dx="0" dy="0" result="flow"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".018 .023" numOctaves="2" seed="43" result="swirlField"/>
+        <feDisplacementMap in="flow" in2="swirlField" scale="24" xChannelSelector="R" yChannelSelector="G" result="pearlescence"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="softEdge"/>
+        <feFlood flood-color="var(--liquid-vapor)" flood-opacity=".19" result="vaporColor"/>
+        <feComposite in="vaporColor" in2="softEdge" operator="in" result="vapor"/>
+        <feFlood flood-color="var(--liquid-ink)" flood-opacity=".64" result="glassColor"/>
+        <feComposite in="glassColor" in2="SourceAlpha" operator="in" result="glass"/>
+        <feMorphology in="SourceAlpha" operator="erode" radius=".7" result="bore"/>
+        <feFlood style="flood-color: color-mix(in srgb, var(--liquid-body) 42%, #10141a)" result="fluidColor"/>
+        <feComposite in="fluidColor" in2="bore" operator="in" result="fluid"/>
+        <feColorMatrix in="pearlescence" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 2.2 0 0 -.85" result="clouds"/>
+        <feComposite in="clouds" in2="bore" operator="in" result="cloudFill"/>
+        <feFlood flood-color="var(--liquid-light)" flood-opacity=".26" result="highlightColor"/>
+        <feComposite in="highlightColor" in2="cloudFill" operator="in" result="highlights"/>
+        <feColorMatrix in="pearlescence" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -1.15" result="secondSwirl"/>
+        <feComposite in="secondSwirl" in2="bore" operator="in" result="secondMask"/>
+        <feFlood id="second-flood" flood-color="var(--liquid-second)" flood-opacity=".64" result="secondColor"/>
+        <feComposite in="secondColor" in2="secondMask" operator="in" result="secondRibbon"/>
+        <feColorMatrix in="pearlescence" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 3 0 -1.25" result="thirdSwirl"/>
+        <feComposite in="thirdSwirl" in2="bore" operator="in" result="thirdMask"/>
+        <feFlood id="third-flood" flood-color="var(--liquid-third)" flood-opacity=".6" result="thirdColor"/>
+        <feComposite in="thirdColor" in2="thirdMask" operator="in" result="thirdRibbon"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".947 1.04" numOctaves="1" seed="29" result="fineGrain"/>
+        <feColorMatrix in="fineGrain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 6.8 0 0 -4.56" result="flecks"/>
+        <feDisplacementMap in="flecks" in2="swirlField" scale="8" xChannelSelector="R" yChannelSelector="G" result="curvedFlecks"/>
+        <feOffset id="glitter-flow" in="curvedFlecks" dx="0" dy="0" result="driftingFlecks"/>
+        <feComposite in="driftingFlecks" in2="bore" operator="in" result="glitterMask"/>
+        <feFlood id="glitter-light" style="flood-color: color-mix(in srgb, var(--liquid-light) 72%, var(--liquid-body))" flood-opacity=".51" result="glitterColor"/>
+        <feComposite in="glitterColor" in2="glitterMask" operator="in" result="glitter"/>
+        <feOffset id="fine-flow" in="curvedFlecks" dx="31" dy="17" result="driftingFineFlecks"/>
+        <feComposite in="driftingFineFlecks" in2="bore" operator="in" result="fineMask"/>
+        <feFlood id="fine-light" style="flood-color: color-mix(in srgb, var(--liquid-ink) 78%, var(--liquid-body))" flood-opacity=".46" result="fineColor"/>
+        <feComposite in="fineColor" in2="fineMask" operator="in" result="fineGlitter"/>
+        <feOffset id="dust-flow" in="curvedFlecks" dx="-23" dy="41" result="driftingDust"/>
+        <feComposite in="driftingDust" in2="bore" operator="in" result="dustMask"/>
+        <feFlood id="dust-light" style="flood-color: color-mix(in srgb, var(--liquid-light) 62%, var(--liquid-body))" flood-opacity=".32" result="dustColor"/>
+        <feComposite in="dustColor" in2="dustMask" operator="in" result="glitterDust"/>
+        <feMerge>
+          <feMergeNode in="vapor"/>
+          <feMergeNode in="glass"/>
+          <feMergeNode in="fluid"/>
+          <feMergeNode in="secondRibbon"/>
+          <feMergeNode in="thirdRibbon"/>
+          <feMergeNode in="highlights"/>
+          <feMergeNode in="glitter"/>
+          <feMergeNode in="fineGlitter"/>
+          <feMergeNode in="glitterDust"/>
+        </feMerge>
+      </filter>
+      <mask id="convergence-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">
+        <rect width="400" height="400" fill="white" stroke="none"/>
+        <circle id="erase-front" cx="200" cy="200" r="0" fill="black" stroke="none"/>
+      </mask>
+    </defs>
+    <g id="mark" data-liquid="on" fill="none" stroke="var(--liquid-ink)" stroke-width="2.5" stroke-linejoin="round">
+      <g id="bumper-art">
+        <path id="upper-lid" vector-effect="non-scaling-stroke"/>
+        <path id="lower-lid" vector-effect="non-scaling-stroke"/>
+        <circle id="outer" cx="200" cy="200" r="148" transform="rotate(-90 200 200)"/>
+        <g mask="url(#convergence-mask)">
+          <g id="rotor">
+            <use id="emitter" href="#triangle" stroke="var(--liquid-light)"/>
+          </g>
+          <g id="battery"></g>
+          <use id="square" href="#frame" stroke="var(--liquid-light)"/>
+        </g>
+        <g id="corner-lights"></g>
+        <g id="orb" transform="rotate(-90 200 200)">
+          <circle id="glow" class="base-glow" cx="200" cy="200" r="48" stroke="var(--liquid-body)" stroke-width="6" filter="url(#orb-light)"/>
+          <circle id="inner" cx="200" cy="200" r="48" fill="var(--liquid-body)" stroke="var(--liquid-light)"/>
+        </g>
+        <use id="final-vial" href="#vial-glass" clip-path="url(#vial-reveal)"/>
+      </g>
+    </g>
+    <!-- Transition bumper's ending: the site's orb, as it is on the site (alchemypls.github.io OrbStick),
+         revealed by the eye's opening. Site colours: signal, gold, flame, on void. Not under the liquid. -->
+    <g id="site-orb" clip-path="url(#vial-reveal)" fill="none">
+      <g id="site-ring">
+        <circle cx="200" cy="200" r="108" fill="#0d0612" fill-opacity=".55" stroke="#3dbdb4" stroke-opacity=".35"/>
+        <g id="site-grooves" stroke="#3dbdb4" stroke-opacity=".1"></g>
+        <circle cx="200" cy="92" r="2.6" fill="#ffd03b" stroke="none"/>
+        <circle cx="200" cy="308" r="2.6" fill="#c9b8c4" fill-opacity=".35" stroke="none"/>
+      </g>
+      <circle id="site-stick" cx="200" cy="200" r="43.2" fill="#ffd03b" fill-opacity=".1" stroke="#ffd03b" stroke-opacity=".89"/>
+      <path id="site-arc" stroke="#f88f05" stroke-width="1.2"/>
+      <g id="site-button">
+        <circle cx="62" cy="200" r="22" fill="#0d0612" fill-opacity=".35" stroke="#f88f05"/>
+        <g transform="translate(47 185) scale(1.25)" fill="#f88f05" fill-rule="evenodd">
+          <path d="M13.6 13.4C11 12.2 7.2 9.6 6.4 5.8C5.9 3.2 7.6 1.4 9.9 2.1C13.1 3.1 15.3 8.4 14.6 13Z M7.3 5.2a0.75 1.15 -35 1 0 1.5 0a0.75 1.15 -35 1 0 -1.5 0Z M8.4 3.2a0.7 0.95 -60 1 0 1.4 0a0.7 0.95 -60 1 0 -1.4 0Z M10.6 3.9a0.6 0.95 -20 1 0 1.2 0a0.6 0.95 -20 1 0 -1.2 0Z M9.6 7.4C10.3 6.2 11.6 6.1 12.3 7.4C13 8.8 13.4 10.6 13.4 11.9C12.1 11.1 10.3 9.6 9.6 7.4Z"/>
+          <path d="M12.9 14.5C10 13.7 6.6 13.8 4.9 15.2C3.8 16.2 4.4 17.6 5.7 17.5C4.6 18.1 3.4 18.7 2.4 19.2C3.6 19.5 5.2 19.2 6.4 18.6C6.6 19.3 7.3 19.5 8 19.1C9.9 18.1 11.6 16.6 12.9 15.4Z M5.4 15.8a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0Z M7.4 15.4C8.6 14.9 10.2 14.9 11.4 15.2C10.4 16.2 9 16.9 7.8 17.2C7.2 16.7 7 16 7.4 15.4Z"/>
+          <circle cx="15.5" cy="11.2" r="1"/><circle cx="18.6" cy="7.1" r=".55"/>
+          <path d="M11.2 17.2L15 12.2" fill="none" stroke="#f88f05" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M15.9 10.4C16.5 8.7 17.3 7.5 18.4 7.2" fill="none" stroke="#f88f05" stroke-width=".7" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+  <div class="controls">
+    <select id="preview-mode" aria-label="Animation version">
+      <option value="bumper" selected>Full bumper</option>
+      <option value="transition">Transition bumper</option>
+      <option value="loading">Loading reveal</option>
+      <option value="vial">Vial loop</option>
+    </select>
+    <button id="replay" type="button">Play</button>
+    <input id="scrub" type="range" min="0" max="9.5" step=".01" value="0" aria-label="Animation time">
+    <output id="time" for="scrub">0.0 s</output>
+  </div>
+  <div class="controls effect-controls">
+    <label><input id="material" type="checkbox" checked> Liquid effect</label>
+    <label>Palette
+      <select id="palette">
+        <option value="mint">Mint</option>
+        <option value="violet">Violet</option>
+        <option value="ember">Ember</option>
+        <option value="site">Site (signal · gold · ember)</option>
+        <option value="custom">Custom</option>
+      </select>
+    </label>
+    <label>Colors
+      <select id="color-count">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+      </select>
+    </label>
+  </div>
+  <div class="controls swatches">
+    <input id="liquid-primary" type="color" value="#39dfa8" aria-label="Primary liquid color">
+    <input id="liquid-secondary" type="color" value="#a784ff" aria-label="Second liquid color">
+    <input id="liquid-tertiary" type="color" value="#ffd479" aria-label="Third liquid color">
+  </div>
+</main>
+<script>
+  const element = (id) => document.getElementById(id);
+  const previewDurations = { bumper: 9.5, transition: 9.5, loading: 2, vial: 2.86 };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stillTime = 8.8;
+  const cornerRadius = 18;
+  const clamp = (value) => Math.max(0, Math.min(1, value));
+  const progress = (time, start, end) => clamp((time - start) / (end - start));
+  const smooth = (value) => value * value * (3 - 2 * value);
+  const opacity = (id, value) => element(id).style.opacity = value;
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  // Two projected cubes, each with a front and back face.
+  const faces = [[194, 218, 33], [206, 206, 33], [197, 215, 16], [203, 209, 16]];
+  const vertices = faces.flatMap(([x, y, size]) =>
+    corners.map(([dx, dy]) => [x + dx * size, y + dy * size]));
+  const squareCorners = corners.map(([x, y]) => [200 + x * 34, 212 + y * 34]);
+  // The two fronts start at opposite corners and advance around each face as a pair.
+  const faceEdges = (face) => [0, 2, 1, 3].map((i) => [face * 4 + i, face * 4 + (i + 1) % 4]);
+  const connectors = (from, to) => [0, 2, 1, 3].map((i) => [from * 4 + i, to * 4 + i]);
+  const edges = [
+    ...faceEdges(0), ...faceEdges(1), ...connectors(0, 1),
+    ...connectors(0, 2), ...connectors(1, 3),
+    ...faceEdges(2), ...faceEdges(3), ...connectors(2, 3),
+  ].map(([from, to]) => {
+    const liquid = document.createElementNS(svgNS, 'line');
+    element('battery').append(liquid);
+    return { from, to, liquid };
+  });
+
+  const triangleCorners = [[200, 52], [328, 274], [72, 274]];
+  const cornerLights = triangleCorners.map(() => {
+    const light = document.createElementNS(svgNS, 'g');
+    const halo = document.createElementNS(svgNS, 'circle');
+    halo.setAttribute('class', 'base-glow');
+    halo.setAttribute('stroke', 'var(--liquid-body)');
+    halo.setAttribute('stroke-width', '6');
+    halo.setAttribute('filter', 'url(#orb-light)');
+    const ring = document.createElementNS(svgNS, 'circle');
+    ring.setAttribute('stroke', 'var(--liquid-light)');
+    light.append(halo, ring);
+    element('corner-lights').append(light);
+    return { light, halo, ring };
+  });
+
+  // The site orb's grooves (its projection rings) and C.O.R's arc: a band 24 wide, 30 out from the
+  // ring, from 9 o'clock (her button) clockwise to 334° (degrees from 12 o'clock, as OrbStick draws it)
+  for (let r = 50; r < 106; r += 5) {
+    const groove = document.createElementNS(svgNS, 'circle');
+    groove.setAttribute('cx', 200); groove.setAttribute('cy', 200); groove.setAttribute('r', r);
+    element('site-grooves').append(groove);
+  }
+  {
+    const rc = 138, h = 12, at = (deg, r) => [200 + r * Math.sin(deg * Math.PI / 180), 200 - r * Math.cos(deg * Math.PI / 180)];
+    const from = 270 + (Math.sqrt(22 * 22 - h * h) / rc) * (180 / Math.PI), to = 334;
+    const [ax, ay] = at(from, rc + h), [bx, by] = at(to, rc + h), [cx, cy] = at(to, rc - h), [dx, dy] = at(from, rc - h);
+    element('site-arc').setAttribute('d',
+      `M${ax} ${ay}A${rc + h} ${rc + h} 0 0 1 ${bx} ${by}A${h} ${h} 0 0 1 ${cx} ${cy}A${rc - h} ${rc - h} 0 0 0 ${dx} ${dy}`);
+  }
+
+  function segment(line, start, end, fill = 1) {
+    line.setAttribute('x1', start[0]);
+    line.setAttribute('y1', start[1]);
+    line.setAttribute('x2', start[0] + (end[0] - start[0]) * fill);
+    line.setAttribute('y2', start[1] + (end[1] - start[1]) * fill);
+  }
+
+  function drawStroke(id, fraction, length) {
+    const stroke = element(id);
+    stroke.style.strokeDasharray = length;
+    stroke.style.strokeDashoffset = length * (1 - fraction);
+    stroke.style.visibility = fraction > 0 ? 'visible' : 'hidden';
+  }
+
+  function lidCurve(inset, lift) {
+    return `M52 200 C${52 + inset} ${200 - lift} ${348 - inset} ${200 - lift} 348 200`;
+  }
+
+  function render(time, materialTime = time, displayTime = time, loopPhase = null, openingBuild = null) {
+    const chargedAt = 2.1;
+    const charge = openingBuild ?? progress(time, .1, chargedAt);
+    const triangleStart = .35;
+    const launchAt = 3.65;
+    const arriveAt = 4.15;
+    const returnAt = arriveAt + 1;
+    const mergeAt = 6.1;
+    const cornerBuild = openingBuild === null ? 1 : smooth(progress(openingBuild, .58, 1));
+    const launch = (1 - (1 - progress(time, launchAt, arriveAt)) ** 3) * cornerBuild;
+    const drift = smooth(progress(time, returnAt, mergeAt));
+    const flatten = smooth(progress(time, returnAt, 5.8));
+    const merge = smooth(progress(time, mergeAt, 6.45));
+    const spin = smooth(progress(time, chargedAt, launchAt));
+    const angle = 360 * spin;
+    const points = vertices.map((point, i) =>
+      point.map((value, axis) => value + (squareCorners[i % 4][axis] - value) * flatten));
+
+    edges.forEach(({ from, to, liquid }, i) => {
+      const fill = clamp(charge * (edges.length / 2) - Math.floor(i / 2));
+      liquid.style.visibility = fill > 0 ? 'visible' : 'hidden';
+      segment(liquid, points[from], points[to], fill);
+    });
+    opacity('battery', 1 - flatten);
+    opacity('square', flatten);
+    element('erase-front').setAttribute('r', 152 * drift);
+    drawStroke('emitter', openingBuild ?? progress(charge, triangleStart, 1), 256 + 2 * Math.hypot(128, 222));
+    element('rotor').setAttribute('transform', 'rotate(' + angle + ' 200 200)');
+    drawStroke('outer', openingBuild ?? spin, 2 * Math.PI * 148);
+    cornerLights.forEach(({ light, halo, ring }, index) => {
+      const [cornerX, cornerY] = triangleCorners[index];
+      const x = (200 + (cornerX - 200) * launch) * (1 - drift) + 200 * drift;
+      const y = (212 + (cornerY - 212) * launch) * (1 - drift) + 200 * drift;
+      const radius = cornerRadius * smooth(progress(time, launchAt, launchAt + .16)) * cornerBuild;
+      light.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+      halo.setAttribute('r', radius);
+      ring.setAttribute('r', radius);
+      light.style.opacity = time > launchAt ? 1 - merge : 0;
+    });
+    const finalRadius = cornerRadius + (48 - cornerRadius) * merge;
+    element('inner').setAttribute('r', finalRadius);
+    element('glow').setAttribute('r', finalRadius);
+    const eye = smooth(progress(time, 6.7, 7.2));
+    const blink = smooth(progress(time, 7.3, 7.62));
+    const controlInset = 72 * eye;
+    // Match the circular contour at the handoff, then bring its curves toward pointed corners.
+    const lidHeight = (197.33 - 79 * eye) * (1 - blink);
+    opacity('outer', time <= 6.7 ? 1 : 0);
+    element('orb').setAttribute('transform',
+      'translate(200 200) scale(1 ' + (1 - .98 * blink) + ') translate(-200 -200)');
+    opacity('orb', merge * (1 - blink));
+
+    const reopen = smooth(progress(time, 7.72, 8.46));
+    const upperY = 200 - 110 * reopen;
+    const lowerY = 200 + 113 * reopen;
+    const apertureTop = `M52 ${upperY}H348`;
+    element('reopen-aperture').setAttribute('d', `${apertureTop}V${lowerY}H52Z`);
+    element('upper-lid').setAttribute('d', time < 7.72 ? lidCurve(controlInset, lidHeight) : apertureTop);
+    element('lower-lid').setAttribute('d', time < 7.72 ? lidCurve(controlInset, -lidHeight) : `M52 ${lowerY}H348`);
+    const lidsVisible = time > 6.7 ? 1 - smooth(progress(time, 8.46, 8.77)) : 0;
+    opacity('upper-lid', lidsVisible);
+    opacity('lower-lid', lidsVisible);
+    const slosh = Math.sin((time - 7.8) * 5) * 4 * (1 - smooth(progress(time, 8.4, 9.2)));
+    const surfaceTilt = loopPhase === null ? slosh : 2.8 * Math.sin(loopPhase);
+    const leftSurface = loopPhase === null ? 195 : 195 + surfaceTilt;
+    const surfaceSwell = loopPhase === null ? 0 : Math.sin(2 * loopPhase);
+    element('vial-liquid').setAttribute('d',
+      `M169 ${leftSurface} Q184 ${202 + surfaceTilt} 200 ${196 + surfaceSwell}
+       T232 ${195 - surfaceTilt} V310 H169Z`);
+    renderMaterial(materialTime, displayTime);
+  }
+
+  function renderMaterial(materialTime, displayTime) {
+    const cloudFlow = element('cloud-flow');
+    cloudFlow.setAttribute('dx', 5 * Math.sin(materialTime * .52));
+    cloudFlow.setAttribute('dy', 2.1 * materialTime);
+    const glitterTime = materialTime * 2;
+    const glitterFlow = element('glitter-flow');
+    glitterFlow.setAttribute('dx', 7 * Math.sin(glitterTime * 1.05));
+    glitterFlow.setAttribute('dy', 5.4 * glitterTime + 2.2 * Math.sin(glitterTime * .9));
+    const fineFlow = element('fine-flow');
+    fineFlow.setAttribute('dx', 31 + 8 * Math.sin(glitterTime * .83 + 1.6));
+    fineFlow.setAttribute('dy', 17 + 4.2 * glitterTime + 2.5 * Math.sin(glitterTime * .8 + 1.2));
+    const dustFlow = element('dust-flow');
+    dustFlow.setAttribute('dx', -23 + 6 * Math.sin(glitterTime * .92 + 2.7));
+    dustFlow.setAttribute('dy', 41 + 3.5 * glitterTime + 1.8 * Math.sin(glitterTime * .73 + 2.1));
+    element('dust-light').setAttribute('flood-opacity', .32 + .11 * Math.sin(materialTime * 2.1 + 4.1));
+    element('glitter-light').setAttribute('flood-opacity', .51 + .2 * Math.sin(materialTime * 3.1));
+    element('fine-light').setAttribute('flood-opacity', .46 + .2 * Math.sin(materialTime * 2.6 + 2.4));
+    element('scrub').value = displayTime;
+    element('time').value = displayTime.toFixed(1) + ' s';
+  }
+
+  // The transition's ending: the site orb opens in the eye (the stick where the liquid orb was), then
+  // its ring settles and C.O.R's arc and button come in
+  function renderSiteOrb(time) {
+    // Inside the eye while it opens; whole once it's open (the arc reaches past the lids)
+    element('site-orb').setAttribute('clip-path', time < 8.46 ? 'url(#vial-reveal)' : 'none');
+    const ring = smooth(progress(time, 7.8, 8.6));
+    element('site-ring').style.opacity = ring;
+    element('site-ring').setAttribute('transform', `translate(200 200) scale(${.92 + .08 * ring}) translate(-200 -200)`);
+    element('site-stick').style.opacity = smooth(progress(time, 7.72, 8.2));
+    const arc = element('site-arc'), arcLength = arc.getTotalLength() + 1;
+    const draw = smooth(progress(time, 8.5, 9.2));
+    arc.style.strokeDasharray = arcLength;
+    arc.style.strokeDashoffset = arcLength * (1 - draw);
+    arc.style.opacity = draw > 0 ? 1 : 0;
+    const pop = smooth(progress(time, 8.35, 8.75));
+    element('site-button').style.opacity = pop;
+    element('site-button').setAttribute('transform', `translate(62 200) scale(${.6 + .4 * pop}) translate(-62 -200)`);
+  }
+
+  function renderPreview(mode, time) {
+    element('final-vial').style.visibility = mode === 'transition' ? 'hidden' : 'visible';
+    element('site-orb').style.visibility = mode === 'transition' ? 'visible' : 'hidden';
+    if (mode === 'transition') renderSiteOrb(time);
+    if (mode === 'loading') {
+      const firstEase = smooth(progress(time, .55, .75));
+      const secondEase = smooth(progress(time, 1.25, 1.45));
+      const motionTime = time - .1 * (firstEase + secondEase);
+      const converge = progress(motionTime, .64, 1.16);
+      const blink = progress(motionTime, 1.16, 1.8);
+      const pose = 5.15 + 1.55 * converge + (stillTime - 6.7) * blink;
+      const build = smooth(progress(motionTime, 0, .64));
+      opacity('bumper-art', smooth(progress(motionTime, 0, .24)));
+      if (motionTime < .64) render(4.15, time, time, null, build);
+      else render(pose, time, time);
+    } else if (mode === 'vial') {
+      opacity('bumper-art', 1);
+      const phase = 2 * Math.PI * ((time % previewDurations.vial) / previewDurations.vial);
+      render(stillTime, stillTime + .9 * (1 - Math.cos(phase)), time, phase);
+    } else {
+      opacity('bumper-art', 1);
+      render(time);
+    }
+  }
+
+  const modePicker = element('preview-mode');
+  const playButton = element('replay');
+  const scrub = element('scrub');
+  let frame;
+  let playing = false;
+
+  function stopPreview() {
+    cancelAnimationFrame(frame);
+    playing = false;
+    playButton.textContent = 'Play';
+  }
+
+  function playPreview(mode, from = 0) {
+    stopPreview();
+    const duration = previewDurations[mode];
+    const loop = mode === 'vial';
+    const start = performance.now() - from * 1000;
+    playing = true;
+    playButton.textContent = loop ? 'Pause' : 'Replay';
+    function tick(now) {
+      const elapsed = (now - start) / 1000;
+      renderPreview(mode, loop ? elapsed % duration : Math.min(duration, elapsed));
+      if (loop || elapsed < duration) frame = requestAnimationFrame(tick);
+      else playing = false;
+    }
+    renderPreview(mode, from);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function selectPreview() {
+    stopPreview();
+    const mode = modePicker.value;
+    scrub.max = previewDurations[mode];
+    const initialTime = reducedMotion && mode !== 'vial' ? (mode === 'bumper' ? stillTime : scrub.max) : 0;
+    renderPreview(mode, initialTime);
+    if (mode === 'vial' && !reducedMotion) playPreview(mode);
+  }
+
+  modePicker.addEventListener('change', () => {
+    // The transition hands over to the site: its palette (pick another after to compare)
+    if (modePicker.value === 'transition') {
+      element('palette').value = 'site';
+      presets.site.forEach((color, index) => { colorInputs[index].value = color; });
+      updatePalette();
+    }
+    selectPreview();
+  });
+  playButton.addEventListener('click', () => {
+    const mode = modePicker.value;
+    if (mode === 'vial' && playing) stopPreview();
+    else playPreview(mode, mode === 'vial' ? Number(scrub.value) : 0);
+  });
+  scrub.addEventListener('input', (event) => {
+    stopPreview();
+    renderPreview(modePicker.value, Number(event.target.value));
+  });
+  element('material').addEventListener('change', (event) => {
+    element('mark').dataset.liquid = event.target.checked ? 'on' : 'off';
+  });
+  const presets = {
+    mint: ['#39dfa8', '#a784ff', '#ffd479'],
+    violet: ['#9052ff', '#e657de', '#5edaff'],
+    ember: ['#ff743c', '#ff435d', '#ffd56b'],
+    // The site's palette (alchemypls.github.io globals.css): the orb's own three, so the liquid becomes it
+    site: ['#3dbdb4', '#ffd03b', '#e54f29'],
+  };
+  const colorInputs = ['liquid-primary', 'liquid-secondary', 'liquid-tertiary'].map(element);
+  const colorVariables = ['--liquid-body', '--liquid-second', '--liquid-third'];
+
+  function updatePalette() {
+    const count = Number(element('color-count').value);
+    colorInputs.forEach((input, index) => {
+      document.documentElement.style.setProperty(colorVariables[index], input.value);
+      input.disabled = index >= count;
+    });
+    element('second-flood').setAttribute('flood-opacity', count >= 2 ? .64 : 0);
+    element('third-flood').setAttribute('flood-opacity', count >= 3 ? .6 : 0);
+  }
+
+  element('palette').addEventListener('change', (event) => {
+    const colors = presets[event.target.value];
+    if (colors) colorInputs.forEach((input, index) => { input.value = colors[index]; });
+    updatePalette();
+  });
+  element('color-count').addEventListener('change', updatePalette);
+  colorInputs.forEach((input) => input.addEventListener('input', () => {
+    element('palette').value = 'custom';
+    updatePalette();
+  }));
+  selectPreview();
+</script>
+</html>

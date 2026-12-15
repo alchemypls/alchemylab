@@ -1,0 +1,30 @@
+{
+  "title": "Alchemy",
+  "kicker": "Brand",
+  "updated": "2026-12-03",
+  "knowledge": [
+    {
+      "id": "k-brand",
+      "kind": "decision",
+      "text": "Alchemy is the user's personal brand."
+    },
+    {
+      "id": "k-direction",
+      "kind": "decision",
+      "text": "Use a sharp, minimalist style."
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pitch",
+      "type": "callout",
+      "text": "An animated logo for Alchemy, a personal brand with a sharp, minimalist style.",
+      "tone": "pillar"
+    },
+    {
+      "id": "topics",
+      "type": "topics",
+      "compact": true
+    }
+  ]
+}
