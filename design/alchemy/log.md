@@ -1,5 +1,11 @@
 # Alchemy
 
+## 2026-12-17 — topic: motion (trim)
+Shortened three notes so the page fits; their full wording before the cut:
+- k-sequence: The neon fill starts at opposite outer corners and works inward in pairs. The triangle starts at 35% and finishes with the tesseract, then turns once to draw the outer ring and locks upright. Three circles pop out of the tesseract and glow at the triangle’s corners for one second. They drift inward as the tesseract flattens. The inward drift progressively erases the triangle and square. The circles meet and merge into the filled center circle. After a brief hold, the outer ring takes on an eye shape around the liquid-filled iris. Both lids close fully for the blink. On reopening, the flat lids slide up and down to uncover the stationary filled vial from the center out, then both fade.
+- k-study: Both full bumpers run 9.5 seconds. The default reveals the vial. The transition version reopens to an empty frame. The two-second loading reveal builds the tesseract, triangle, and outer ring together from darkness, then lights the three corner circles. It then converges and blinks into the filled vial, with gentle slowdowns around 0.6 and 1.3 seconds. The vial-only variant loops the liquid over about 2.86 seconds, with a gentle ripple at the surface.
+- k-liquid-material: The fill should look like tinted molasses with suspended glitter. Keep smooth pearlescent swirls and sparse, dust-fine, translucent specks tinted toward the liquid that follow a quicker curved current and shimmer in and out inside the tubing. Use a thin glow outside and let each project choose one to three liquid colors that blend as ribbons inside the tubing.
+
 ## 2026-12-04 — Vial at the end only
 
 - Decided. The eye holds the liquid-filled iris alone. The test tube appears after the blink.
