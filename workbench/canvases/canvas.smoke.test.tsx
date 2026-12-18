@@ -40,7 +40,8 @@ let root: Root | null = null;
 afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ''; });
 
 // Mount, let the fetches land and effects settle, and collect every error React reports on the way
-async function mount(load: () => Promise<{ default?: unknown } & Record<string, unknown>>, name: string) {
+// `ready`: what says it really drew; waited for up to 5 s past the settle, as a busy machine (the suite in parallel) loads slower
+async function mount(load: () => Promise<{ default?: unknown } & Record<string, unknown>>, name: string, ready: (host: HTMLElement) => boolean = () => true) {
   const errors: string[] = [];
   const spy = vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errors.push(a.map(String).join(' ')); });
   const onError = (e: ErrorEvent) => { errors.push(String(e.error ?? e.message)); e.preventDefault(); };
@@ -52,7 +53,7 @@ async function mount(load: () => Promise<{ default?: unknown } & Record<string, 
     document.body.appendChild(host);
     root = createRoot(host);
     await act(async () => { root!.render(createElement(App)); });
-    for (let i = 0; i < 20; i++) await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    for (let i = 0; i < 20 || (i < 250 && !ready(host)); i++) await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
     return { host, errors };
   } finally {
     spy.mockRestore();
@@ -64,7 +65,7 @@ const loops = (errors: string[]) => errors.filter((e) => /Maximum update depth|T
 describe('canvases mount without a render loop', () => {
   it('Ideation, on a page with text bound to kinds, links and other pages’ knowledge', async () => {
     useWorkbenchStore.setState({ lastProjectId: 'pinball-crawl', designView: { page: 'shape' } });
-    const { host, errors } = await mount(() => import('./IdeationCanvas'), 'IdeationCanvas');
+    const { host, errors } = await mount(() => import('./IdeationCanvas'), 'IdeationCanvas', (h) => !!h.querySelector('svg [data-text]'));
     expect(loops(errors)).toEqual([]);
     expect(host.querySelector('svg [data-text]')).not.toBeNull();   // the page really drew
   }, 30_000);
@@ -75,7 +76,7 @@ describe('canvases mount without a render loop', () => {
   for (const [file, name] of [['./FabCanvas', 'FabCanvas'], ['./WebCanvas', 'WebCanvas'], ['./LiveCanvas', 'LiveCanvas']] as const) {
     it.skipIf(!hasProject)(name, async () => {
       useWorkbenchStore.setState({ lastProjectId: 'star-survey', designView: { page: 'index' } });
-      const { host, errors } = await mount(() => import(/* @vite-ignore */ file), name);
+      const { host, errors } = await mount(() => import(/* @vite-ignore */ file), name, () => !!useWorkbenchStore.getState().projects['star-survey']?.pages?.length);
       expect(loops(errors)).toEqual([]);
       expect(host.childElementCount).toBeGreaterThan(0);
       expect(useWorkbenchStore.getState().projects['star-survey']?.pages?.length).toBeGreaterThan(0);   // the project really loaded
