@@ -195,7 +195,7 @@ workbench/
     fab/              — Fab's panel parts: AssetFile (file box, FootprintPicker, DimsInput; a file's kind is fixed, "Copy as" makes a new file of another kind), ComponentFilePicker, EditorPicker, StructureCanvas (the Structures editor), AtomBars (a floor/wall/roof atom's strip-size bar and state bar)
     VectorInspector.tsx — vector page properties panel: geometry, style, text + topic binding, link, z-order
     ToolRail.tsx      — left tool rail: one master tool list, each canvas or editor shows a subset
-    SheetPanel.tsx    — CanvasPanel contents for full-screen canvases: dropdowns, control row, minimap (layer pips docked outside the panel on its left, MAP_RAIL; `rail` for a canvas's own), panel toggles, box below; TraceFields (tracing image, in the page / file box), TraceMover
+    SheetPanel.tsx    — CanvasPanel contents for full-screen canvases: dropdowns, control row (PanelIcon: one square icon button size for recenter, grid, hand off, take in; PanelDivider between sets), minimap (layer pips docked outside the panel on its left, MAP_RAIL; `rail` for a canvas's own), panel toggles, box below; TraceFields (tracing image, in the page / file box), TraceMover
     Fabricator.tsx    — Fabricator parts (useFabricator, list, stage, options, styling): Library + project copies, layer style editor, theme editor
     LayersPanel.tsx   — a vector page's layers in the box under the minimap: active layer, hide, lock, rename, reorder, per-layer element list; right-click a layer for its menu (rename, select all on it, hide, lock, move, delete)
     PaletteEditor.tsx — a palette on Fab: swatch sheet + panel fields (colors, name, use in pickers)

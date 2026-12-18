@@ -9,7 +9,8 @@ import { usePlacedVault } from '@/workbench/hooks/useVault';
 import { useVectorTools } from '@/workbench/hooks/useVectorTools';
 import { DesignArtboard } from '@/workbench/ui/DesignArtboard';
 import { DesignInspector } from '@/workbench/ui/DesignInspector';
-import { PANEL_SELECT as SELECT, PanelToggle, SheetPanel, TraceFields, TraceMover } from '@/workbench/ui/SheetPanel';
+import { GridIcon, ICON_SIZE, PANEL_SELECT as SELECT, PanelDivider, PanelIcon, PanelToggle, SheetPanel, TraceFields, TraceMover } from '@/workbench/ui/SheetPanel';
+import { Inbox, Loader2, PackageOpen } from 'lucide-react';
 import { Banner, CANVAS_BG, StaleBanner, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
 import { useTrace } from '@/workbench/hooks/useTrace';
 import { toolsFor, type ToolKey } from '@/workbench/ui/ToolRail';
@@ -255,9 +256,9 @@ export function IdeationCanvas() {
                   {doc.fit.fits ? 'fits' : `+${Math.round(doc.fit.overflowPx)}px`}
                 </span>
               )}
-              {bibleId && <HandOff bible={bibleId} saveNow={doc.saveNow} />}
+              {bibleId && <><HandOff bible={bibleId} saveNow={doc.saveNow} /><PanelDivider /></>}
               {isVector && (
-                <PanelToggle on={gridOn} onClick={() => { setGridOn(!gridOn); if (tool === 'read') setTool('select'); }} title="Show the placement grid (G). It also shows while placing or editing a floor zone.">grid</PanelToggle>
+                <PanelIcon on={gridOn} onClick={() => { setGridOn(!gridOn); if (tool === 'read') setTool('select'); }} title="Grid: show the placement grid (G). It also shows while placing or editing a floor zone."><GridIcon /></PanelIcon>
               )}
             </>
           }
@@ -309,20 +310,20 @@ function HandOff({ bible, saveNow }: { bible: string; saveNow: () => Promise<voi
       else await tell(step === 'in' ? `Taken in from the build:\n${body.report}` : `Hand-off written to ${body.dir}/: ${(body.files ?? []).join(', ')}`);
     } finally { setBusy(null); check(); }
   };
-  const cls = 'text-[10px] font-mono px-1.5 py-0.5 rounded border border-neutral-600 text-neutral-300 hover:text-white hover:border-neutral-400 disabled:opacity-50';
   const why = pending && [...pending.reasons, ...(pending.site ? [pending.site] : [])];
   const dot = pending?.items ? 'bg-amber-400' : pending?.site ? 'bg-neutral-400' : null;
+  const spin = <Loader2 size={ICON_SIZE} className="animate-spin" />;
   return (
     <>
-      <button onClick={() => run('out')} disabled={!!busy} className={cls}
-        title="Pack the bible to hand over, as it is on screen: design/<bible>/handoff/ (the PDF without the as-is pages, AGENT.md, briefs.md, the shape for agents, stamp.json, and the web project's tokens, components and mockup)">
-        {busy === 'out' ? 'packing…' : 'hand off'}
-      </button>
-      <button onClick={() => run('in')} disabled={!!busy} className={`${cls} relative`}
-        title={`Take in what the build sent back: the apply log and its leanings, questions and facts from the site's .alchemy/<bible>/ (into log.md and the topics' pages)${why?.length ? `\n\nWaiting: ${why.join('; ')}` : ''}`}>
-        {busy === 'in' ? 'taking in…' : 'take in'}
+      <PanelIcon onClick={() => run('out')} disabled={!!busy}
+        title="Hand off: pack the bible to hand over, as it is on screen: design/<bible>/handoff/ (the PDF without the as-is pages, AGENT.md, briefs.md, the shape for agents, stamp.json, and the web project's tokens, components and mockup)">
+        {busy === 'out' ? spin : <PackageOpen size={ICON_SIZE} />}
+      </PanelIcon>
+      <PanelIcon onClick={() => run('in')} disabled={!!busy}
+        title={`Take in: what the build sent back, the apply log and its leanings, questions and facts from the site's .alchemy/<bible>/ (into log.md and the topics' pages)${why?.length ? `\n\nWaiting: ${why.join('; ')}` : ''}`}>
+        {busy === 'in' ? spin : <Inbox size={ICON_SIZE} />}
         {dot && !busy && <span className={`absolute -top-1 -right-1 w-2 h-2 rounded-full ${dot}`} />}
-      </button>
+      </PanelIcon>
     </>
   );
 }

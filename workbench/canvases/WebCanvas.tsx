@@ -5,7 +5,7 @@ import { useWorkbenchStore } from '@/lib/store';
 import { useSheetView } from '@/workbench/hooks/useSheetView';
 import { useFileDraft } from '@/workbench/hooks/useDesignEditor';
 import { useVectorTools, type VectorDoc } from '@/workbench/hooks/useVectorTools';
-import { PANEL_SELECT as SELECT, PanelToggle, SheetPanel } from '@/workbench/ui/SheetPanel';
+import { GridIcon, PANEL_SELECT as SELECT, PanelIcon, PanelToggle, SheetPanel } from '@/workbench/ui/SheetPanel';
 import { Banner, CANVAS_BG, EmptyNote, Sheet, SheetSurface, StaleBanner } from '@/workbench/ui/SheetShell';
 import { DeviceBar } from '@/workbench/ui/DeviceBar';
 import { PageAnchors, RecipeStyles, themeScope } from '@/workbench/ui/RecipeView';
@@ -310,7 +310,7 @@ function WebProjectCanvas() {
               <span className="text-[9px] font-mono text-neutral-500" title={borrowed ? `No ${tier} wireframe yet: drawing starts one; the faded one is from another tier` : 'Breakpoint tier and its column grid'}>
                 {TIERS.find((t) => t.id === tier)!.label} · {cols} cols{borrowed ? ' · new' : ''}
               </span>
-              {wiring && <PanelToggle on={vt.gridOn} onClick={() => vt.setGridOn(!vt.gridOn)} title="Show the snapping grid (G)">grid</PanelToggle>}
+              {wiring && <PanelIcon on={vt.gridOn} onClick={() => vt.setGridOn(!vt.gridOn)} title="Grid: show the snapping grid (G)"><GridIcon /></PanelIcon>}
               <PanelToggle on={seeThrough} onClick={() => setSeeThrough(!seeThrough)} title="See-through: the layers under this one show faded, like tracing paper"><span className="sr-only">see-through</span><ShadesIcon /></PanelToggle>
             </>
           }

@@ -10,7 +10,7 @@ import { useSheetView } from '@/workbench/hooks/useSheetView';
 import { createAsset, createPalette, saveAsset, savePalette, usePalettes, useVault } from '@/workbench/hooks/useVault';
 import { useVectorTools, type VectorDoc } from '@/workbench/hooks/useVectorTools';
 import { FabricatorHeader, FabricatorList, FabricatorOptions, FabricatorSide, FabricatorStage, FabricatorStyles, useFabricator } from '@/workbench/ui/Fabricator';
-import { PANEL_SELECT, PanelToggle, SheetPanel, TraceFields, TraceMover } from '@/workbench/ui/SheetPanel';
+import { GridIcon, PANEL_SELECT, PanelIcon, PanelToggle, SheetPanel, TraceFields, TraceMover } from '@/workbench/ui/SheetPanel';
 import { Banner, CANVAS_BG, StaleBanner, EmptyNote, SaveDot, Sheet, SheetSurface } from '@/workbench/ui/SheetShell';
 import { useTrace } from '@/workbench/hooks/useTrace';
 import { menuTop, toolsFor, type ToolKey } from '@/workbench/ui/ToolRail';
@@ -273,7 +273,7 @@ function FabDrawCanvas() {
           status={config.id !== 'components' && fileHere && <SaveDot save={save} saved="Saved to the vault" />}
           controls={drawing && (
             <>
-              <PanelToggle on={vt.gridOn} onClick={() => setGridOn(!vt.gridOn)} title="Show the grid (G)">grid</PanelToggle>
+              <PanelIcon on={vt.gridOn} onClick={() => setGridOn(!vt.gridOn)} title="Grid: show the grid (G)"><GridIcon /></PanelIcon>
             </>
           )}
           panels={drawing && (

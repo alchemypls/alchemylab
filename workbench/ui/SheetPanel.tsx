@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from 'react';
+import { Grid3x3, LocateFixed } from 'lucide-react';
 import { CanvasPanelSlot } from '@/workbench/shell/CanvasPanel';
 import { PageMap } from './PageMap';
 import { AUX_BAR, Docked } from './AuxDock';
@@ -26,6 +27,19 @@ export function PanelToggle({ on, onClick, title, children }: { on?: boolean; on
     >{children}</button>
   );
 }
+
+// The control row's icon buttons: one square size, so they line up (recenter, grid, hand off, take in)
+export const ICON_SIZE = 13;
+export function PanelIcon({ on, onClick, title, disabled, children, className = '' }: { on?: boolean; onClick: () => void; title: string; disabled?: boolean; children: ReactNode; className?: string }) {
+  return (
+    <button
+      onClick={onClick} title={title} aria-label={title.split(/[.:(\n]/)[0]} disabled={disabled}
+      className={`relative w-6 h-6 grid place-items-center rounded border disabled:opacity-50 ${on ? 'border-amber-600 text-amber-400' : 'border-neutral-700 text-neutral-400 hover:text-white hover:border-neutral-500'} ${className}`}
+    >{children}</button>
+  );
+}
+export const PanelDivider = () => <span className="w-px h-4 bg-neutral-700 mx-0.5" aria-hidden />;
+export const GridIcon = () => <Grid3x3 size={ICON_SIZE} />;
 
 export function SheetPanel({ pickers, row, status, controls, panels, undo, redo, canUndo, canRedo, sv, page, bible, below, mapFocus, onMapFocus, trace, view, map, rail, railTop, belowAux, mapLook }: {
   pickers: ReactNode;
@@ -58,7 +72,7 @@ export function SheetPanel({ pickers, row, status, controls, panels, undo, redo,
           {redo && <button onClick={redo} disabled={!canRedo} className={TBTN} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>}
           <span className="flex-1" />
           {controls}
-          <PanelToggle onClick={sv.recenter} title={`Center the sheet, staying at ${Math.round(sv.view.scale * 100)}% zoom. Ctrl+0 fits it, Ctrl+1 is 100%.`}>recenter</PanelToggle>
+          <PanelIcon onClick={sv.recenter} title={`Recenter: center the sheet, staying at ${Math.round(sv.view.scale * 100)}% zoom. Ctrl+0 fits it, Ctrl+1 is 100%.`}><LocateFixed size={ICON_SIZE} /></PanelIcon>
         </div>
         {/* the pips float outside the panel, left of the map, so the map keeps the panel's full width */}
         <Docked side="left" align="center" gap={14} aux={<div className="flex flex-col items-center gap-2">{railTop}{rail ?? (onMapFocus && page && <LayerPips page={page} focus={mapFocus ?? null} pick={onMapFocus} />)}</div>}>
