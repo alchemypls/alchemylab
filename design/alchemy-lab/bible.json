@@ -105,7 +105,7 @@
       "group": "Rules",
       "title": "Agent work",
       "status": "hypothesis",
-      "summary": "Agents read and write the same files through the same validation; commits only on /nowyoumaycommitdonkey; never invent copy or URLs.",
+      "summary": "Agents read and write the same files through the same validation; commit on a branch, push only on /nowyoumaypushdonkey; never invent copy or URLs.",
       "page": "agents"
     },
     {
