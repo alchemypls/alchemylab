@@ -16,16 +16,21 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import path from 'path';
-import { execFileSync, spawnSync } from 'child_process';
+import { spawnSync } from 'child_process';
 import { generatePageHTML } from '@/lib/generator/page';
 import { BEHAVIORS, behaviorsUsed, fontsHref } from '@/lib/library';
 import { pageSections, projectTheme, type PageDef, type ProjectData } from '@/lib/project';
 import type { Bible, DesignPage } from '@/lib/design/types';
+import { siteCommit, siteDir } from '@/lib/server/intake';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: bible:handoff -- <bible>'); process.exit(1); }
 const dir = path.join('design', bible), out = path.join(dir, 'handoff');
 if (!existsSync(path.join(dir, 'bible.json'))) { console.error(`no bible at ${dir}`); process.exit(1); }
+const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible & { pitch?: string; source?: string };
+// the site it's handed to: named but not on this machine stops here, before anything is replaced
+const site = siteDir(bible, doc.source);
+if (site?.error) { console.error(site.error); process.exit(1); }
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const put = (rel: string, text: string) => { const f = path.join(out, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, text); };
@@ -37,12 +42,10 @@ if (pdf.status !== 0) { console.error(pdf.stderr || pdf.stdout); process.exit(1)
 made.push(`${bible}.pdf`);
 
 // ── which site it's made from: the surveyed commit, the site now, the last intake ──
-const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible & { pitch?: string; source?: string };
 const readJson = (f: string) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
 const survey = readJson(path.join(dir, 'survey.json')) as { commit?: string; date?: string; committedAs?: string } | null;
 const built = readJson(path.join(dir, 'built.json')) as { commit?: string; dirty?: boolean; at?: string; applied?: string[]; answered?: Record<string, string> } | null;
-const git = (...a: string[]) => { try { return doc.source ? execFileSync('git', ['-C', doc.source, ...a], { encoding: 'utf8' }).trim() : ''; } catch { return ''; } };
-const now = { commit: git('rev-parse', '--short', 'HEAD'), dirty: !!git('status', '--porcelain'), branch: git('rev-parse', '--abbrev-ref', 'HEAD') };
+const { none: noCommit, ...now } = site?.dir ? siteCommit(site.dir) : { commit: '', dirty: false, branch: '', none: 'the bible names no site' };
 const today = new Date().toISOString().slice(0, 10);
 put('stamp.json', JSON.stringify({ bible, made: today, surveyed: survey ? { commit: survey.committedAs ?? survey.commit, asSurveyed: survey.commit, date: survey.date } : null,
   siteAtHandoff: now.commit ? { ...now, source: doc.source } : null, lastIntake: built }, null, 2) + '\n');
@@ -187,7 +190,8 @@ put('AGENT.md', [
   '## Which site it was made from', '',
   list([
     ...(surveyedAt ? [`Surveyed: the site at \`${surveyedAt}\`${survey?.committedAs ? ` (the tree surveyed as ${survey.commit}, committed as the baseline)` : ''}${survey?.date ? `, ${survey.date}` : ''}. The "found in the code" notes in \`briefs.md\` describe that code.`] : []),
-    ...(now.commit ? [`At hand-off: the site at \`${now.commit}\`${now.dirty ? ' with uncommitted changes' : ''}${now.branch ? ` on ${now.branch}` : ''}. Diff it against your HEAD to see what changed since; \`stamp.json\` has the same.`] : []),
+    ...(now.commit ? [`At hand-off: the site at \`${now.commit}\`${now.dirty ? ' with uncommitted changes' : ''}${now.branch ? ` on ${now.branch}` : ''}. Diff it against your HEAD to see what changed since; \`stamp.json\` has the same.`]
+      : [`At hand-off: no site commit could be read where this was made (${noCommit}). Go by the date above and the last intake below.`]),
     built?.commit ? `Last taken back in: the site at \`${built.commit}\` (${built.at}); applied so far: ${(built.applied ?? []).length ? (built.applied ?? []).join(' · ') : 'nothing yet'}.` : 'Nothing taken back in yet: no apply log so far.',
   ]), '',
   ...(Object.keys(built?.answered ?? {}).length ? ['## Answered: your questions', '', "Questions the build sent back, answered here (\`feedback.json\` ids). They stay closed; you can drop them from \`feedback.json\`.", '',
@@ -217,3 +221,4 @@ put('AGENT.md', [
 ].join('\n'));
 
 console.log(`${out}/\n${list(['AGENT.md', ...made])}`);
+if (noCommit) console.log(`site commit: ${noCommit}, so stamp.json has none (siteAtHandoff: null)`);

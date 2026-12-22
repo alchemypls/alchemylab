@@ -19,7 +19,7 @@ const running = new Set<string>();
 export async function GET(req: Request) {
   const bible = new URL(req.url).searchParams.get('bible');
   if (!bible || !SLUG.test(bible)) return Response.json({ error: 'bible required' }, { status: 400 });
-  return Response.json(pendingIntake(bible) ?? { items: 0, reasons: [], none: 'no site (bible.json source) to take in from' });
+  return Response.json(pendingIntake(bible) ?? { items: 0, reasons: [], none: 'no site (sources.local.json or bible.json source) to take in from' });
 }
 
 export async function POST(req: Request) {
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     const lines = out.split('\n').filter((l) => l.trim() && !/TensorFlow|^\[\d+:\d+/.test(l));   // Chrome's own chatter
     if (code !== 0) return Response.json({ error: lines.slice(-6).join('\n') || `the ${intake ? 'intake' : 'hand-off'} failed` }, { status: 500 });
     if (intake) return Response.json({ report: lines.join('\n') });
-    return Response.json({ dir: `design/${bible}/handoff`, files: lines.filter((l) => l.startsWith('- ')).map((l) => l.slice(2)) });
+    return Response.json({ dir: `design/${bible}/handoff`, files: lines.filter((l) => l.startsWith('- ')).map((l) => l.slice(2)), notes: lines.filter((l) => l.startsWith('site commit: ')) });
   } finally {
     running.delete(bible);
   }

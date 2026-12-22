@@ -1,7 +1,8 @@
 // What the build sent back, taken into the bible: the other half of the hand-off.
 //   npm run bible:intake -- <bible>   (the Ideation canvas's "take in" button runs this)
 //
-// The builder writes, in the site's repo (bible.json `source`), under .alchemy/<bible>/:
+// The builder writes, in the site's repo (where siteDir finds it: sources.local.json, else bible.json `source`), under
+// .alchemy/<bible>/:
 //   apply.md        the apply log: one "## <date> — apply: <topic> …" entry per step built (what changed, what was left
 //                   on purpose). Entries not in the bible's log.md yet are added to it, newest first.
 //   feedback.json   [{ "id", "topic", "kind": "hypothesis" | "question" | "evidence", "text", "why"?, "commit"? }]:
@@ -16,17 +17,19 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 import { validatePage } from '../lib/design/validate';
-import { applyEntries, buildChanged, buildEntry, buildId, siteCommit } from '../lib/server/intake';
+import { applyEntries, buildChanged, buildEntry, buildId, siteCommit, siteDir, SOURCES_FILE } from '../lib/server/intake';
 import type { Knowledge } from '../lib/design/types';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: bible:intake -- <bible>'); process.exit(1); }
 const dir = path.join('design', bible);
 const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as { source?: string; topics: { id: string; title: string; page?: string }[] };
-if (!doc.source) { console.error(`${bible} has no source (bible.json "source": the site's folder)`); process.exit(1); }
-const back = path.join(doc.source, '.alchemy', bible);
+const site = siteDir(bible, doc.source);
+if (!site) { console.error(`${bible} has no site: set bible.json "source" or ${SOURCES_FILE} { "${bible}": "<the site's folder>" }`); process.exit(1); }
+if (site.dir === undefined) { console.error(site.error); process.exit(1); }
+const back = path.join(site.dir, '.alchemy', bible);
 if (!existsSync(back)) { console.log(`nothing sent back yet: ${back}/ (apply.md, feedback.json)`); process.exit(0); }
-const { commit, dirty } = siteCommit(doc.source);
+const { commit, dirty, none: noCommit } = siteCommit(site.dir);
 const today = new Date().toISOString().slice(0, 10), report: string[] = [];
 
 const builtFile = path.join(dir, 'built.json');
@@ -92,5 +95,7 @@ if (existsSync(fbFile)) {
 }
 
 // ── what the site was at ──
-writeFileSync(builtFile, JSON.stringify({ commit, dirty, at: today, applied: [...applied, ...(built.applied ?? [])], answered, logged }, null, 2) + '\n');
-console.log(`${back}/ → ${dir}\n${report.map((r) => `- ${r}`).join('\n')}\n- site at ${commit || '?'}${dirty ? ' (with uncommitted changes)' : ''}`);
+// No commit readable here (the folder isn't a git repository): the last one recorded stays, with its date, not a blank
+const at = commit ? { commit, dirty, at: today } : { commit: built.commit ?? '', dirty: built.dirty ?? false, at: built.at ?? today };
+writeFileSync(builtFile, JSON.stringify({ ...at, applied: [...applied, ...(built.applied ?? [])], answered, logged }, null, 2) + '\n');
+console.log(`${back}/ → ${dir}\n${report.map((r) => `- ${r}`).join('\n')}\n- ${commit ? `site at ${commit}${dirty ? ' (with uncommitted changes)' : ''}` : `site commit: ${noCommit}, so none is recorded${built.commit ? ` (built.json keeps ${built.commit}, from ${built.at})` : ''}`}`);
