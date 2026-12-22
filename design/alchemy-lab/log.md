@@ -1,5 +1,9 @@
 # Alchemy Lab — log
 
+## 2026-12-22 — decided: commits are free on a branch, pushes are the owner's
+Decided: agents commit on branches without asking; only /nowyoumaypushdonkey (was /nowyoumaycommitdonkey) allows a push, which opens a PR; the owner merges (agents k-commits).
+Why: main takes pull requests only, so the merge is the review; the repo is public, so a push publishes before it.
+
 ## 2026-12-14 — pre-commit review: 7 fixed
 Fixed (code review, high): hand-off tokens with no ship list ship them all; guards reach AGENT.md without kinds and from any page (overview included), in shape:draw too; take-in keeps the owner's decision/about/guard on build items and doesn't re-stamp or rewrite unchanged ones (intake.test.ts); a malformed bible.json gets 422s, not 500s (routes.test.ts, failed first); shape:draw stops on a broken bible instead of looping.
 Open: 3 lint errors already committed (ProjectSettings unused _, Ask expression).

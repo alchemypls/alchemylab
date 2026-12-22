@@ -254,12 +254,21 @@ after 30 minutes). Keep it that way: never bind the app to the network or widen 
 
 ---
 
-## Git — commits are the user's call
+## Git — pushing and merging are the user's call
 
-**Never commit or push, and never ask or offer to.** Not after finishing a task, not "should I commit?", not as a
-suggested next step. Earlier approval doesn't carry over: "go ahead" on a task means the task, never a commit.
-The only thing that allows a commit is the user running **`/nowyoumaycommitdonkey`**. It covers that one run: commit
-the work as the skill says, then the rule applies again. A push needs the same skill run, with `push` in its arguments.
+**Commit on a branch, never on `main`.** Commits are local and need no go-ahead. For each one:
+- On `main`, first `git switch -c <short-name-for-the-work>`.
+- Only work the user asked for. Stage files by name, never `git add -A` or `git add .`. Leave out scratch files,
+  personal data (`projects/`), anything the user said doesn't ship, and anything that looks like a secret.
+- `npx tsc --noEmit`, `npm run lint` and `npm test` pass first. Don't commit around a failure: report it.
+- Unrelated work goes in separate commits. A short subject says what changed, the body says why.
+
+**Never push, and never ask or offer to.** The repo is public: a pushed branch is published before anyone reviews it.
+The only thing that allows a push is the user running **`/nowyoumaypushdonkey`**. It covers that one run (one branch,
+one pull request), then the rule applies again. "Go ahead" on a task means the task, never a push.
+
+**Never merge.** `main` takes changes only through pull requests (GitHub ruleset "main: PRs only", no bypass), and the
+user merges them.
 
 ---
 
