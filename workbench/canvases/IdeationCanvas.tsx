@@ -286,10 +286,11 @@ export function IdeationCanvas() {
 // saved first, so what's packed is what's on screen. Pressed again it rebuilds the folder.
 // Take in: the way back, what the build wrote in the site's .alchemy/<bible>/ (bible:intake). A dot on it says there's
 // something new there (amber: apply entries or feedback not in the bible yet; grey: only the site moved since the last
-// take in), checked on open, every 30 s and when the window comes back into focus.
+// take in; red: the site is named but isn't on this machine, said in the tooltip), checked on open, every 30 s and when
+// the window comes back into focus.
 function HandOff({ bible, saveNow }: { bible: string; saveNow: () => Promise<void> }) {
   const [busy, setBusy] = useState<'out' | 'in' | null>(null);
-  const [pending, setPending] = useState<{ items: number; reasons: string[]; site?: string } | null>(null);
+  const [pending, setPending] = useState<{ items: number; reasons: string[]; site?: string; error?: string } | null>(null);
   const check = useCallback(async () => {
     const r = await fetch(`/api/design/handoff?bible=${encodeURIComponent(bible)}`, { cache: 'no-store' }).catch(() => null);
     setPending(r?.ok ? await r.json() : null);
@@ -307,11 +308,11 @@ function HandOff({ bible, saveNow }: { bible: string; saveNow: () => Promise<voi
       const res = await fetch(`/api/design/handoff?bible=${encodeURIComponent(bible)}${step === 'in' ? '&step=intake' : ''}`, { method: 'POST' });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) await tell(`${step === 'in' ? 'Intake' : 'Hand-off'} failed: ${body.error ?? res.status}`);
-      else await tell(step === 'in' ? `Taken in from the build:\n${body.report}` : `Hand-off written to ${body.dir}/: ${(body.files ?? []).join(', ')}`);
+      else await tell(step === 'in' ? `Taken in from the build:\n${body.report}` : `Hand-off written to ${body.dir}/: ${(body.files ?? []).join(', ')}${body.notes?.length ? `\n\n${body.notes.join('\n')}` : ''}`);
     } finally { setBusy(null); check(); }
   };
-  const why = pending && [...pending.reasons, ...(pending.site ? [pending.site] : [])];
-  const dot = pending?.items ? 'bg-amber-400' : pending?.site ? 'bg-neutral-400' : null;
+  const why = pending && [...(pending.error ? [pending.error] : []), ...pending.reasons, ...(pending.site ? [pending.site] : [])];
+  const dot = pending?.error ? 'bg-red-500' : pending?.items ? 'bg-amber-400' : pending?.site ? 'bg-neutral-400' : null;
   const spin = <Loader2 size={ICON_SIZE} className="animate-spin" />;
   return (
     <>
@@ -320,7 +321,7 @@ function HandOff({ bible, saveNow }: { bible: string; saveNow: () => Promise<voi
         {busy === 'out' ? spin : <PackageOpen size={ICON_SIZE} />}
       </PanelIcon>
       <PanelIcon onClick={() => run('in')} disabled={!!busy}
-        title={`Take in: what the build sent back, the apply log and its leanings, questions and facts from the site's .alchemy/<bible>/ (into log.md and the topics' pages)${why?.length ? `\n\nWaiting: ${why.join('; ')}` : ''}`}>
+        title={`Take in: what the build sent back, the apply log and its leanings, questions and facts from the site's .alchemy/<bible>/ (into log.md and the topics' pages)${why?.length ? `\n\n${pending?.error ? "Can't take in" : 'Waiting'}: ${why.join('; ')}` : ''}`}>
         {busy === 'in' ? spin : <Inbox size={ICON_SIZE} />}
         {dot && !busy && <span className={`absolute -top-1 -right-1 w-2 h-2 rounded-full ${dot}`} />}
       </PanelIcon>

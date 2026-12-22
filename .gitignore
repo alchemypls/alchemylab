@@ -47,3 +47,6 @@ design/*/.render.json
 
 # generated hand-off packages (npm run bible:handoff)
 /design/*/handoff/
+
+# where each bible's site is on this machine (lib/server/intake.ts siteDir)
+/sources.local.json

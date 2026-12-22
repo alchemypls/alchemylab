@@ -33,15 +33,43 @@ export const buildEntry = (id: string, it: BuildItem, commit: string, prev?: Kno
 // apply.md's entries, each starting at a "## " line
 export const applyEntries = (md: string) => md.split(/^(?=## )/m).map((e) => e.trim()).filter((e) => e.startsWith('## '));
 
-export const siteCommit = (source: string) => {
-  const git = (...a: string[]) => { try { return execFileSync('git', ['-C', source, ...a], { encoding: 'utf8' }).trim(); } catch { return ''; } };
-  return { commit: git('rev-parse', '--short', 'HEAD'), dirty: !!git('status', '--porcelain') };
+// Where a bible's site is on this machine. In order: sources.local.json at the Alchemy root (not committed: a fact about
+// this machine, { "<bible>": "<folder>" }), then bible.json `source` (absolute, or relative to the Alchemy root). null:
+// the bible names no site. A site named but not here is an error, said in words, never "nothing sent back yet".
+export const SOURCES_FILE = 'sources.local.json';
+export type SiteDir = { dir: string; error?: undefined } | { dir?: undefined; error: string };
+
+export function siteDir(bible: string, source?: string, root = process.cwd()): SiteDir | null {
+  let local: Record<string, unknown> = {};
+  const file = path.join(root, SOURCES_FILE);
+  if (existsSync(file)) {
+    try { local = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { return { error: `${SOURCES_FILE} isn't JSON: ${(e as Error).message}` }; }
+    if (!local || typeof local !== 'object' || Array.isArray(local)) return { error: `${SOURCES_FILE}: an object, { "<bible>": "<the site's folder>" }` };
+  }
+  const mapped = typeof local[bible] === 'string' && (local[bible] as string).trim() ? (local[bible] as string).trim() : undefined;
+  const named = mapped ?? (source?.trim() || undefined);
+  if (!named) return null;
+  const dir = path.resolve(root, named);
+  if (!existsSync(dir)) {
+    return { error: `${bible}'s site folder isn't on this machine (${dir}${mapped ? `, from ${SOURCES_FILE}` : ', from bible.json source'}): set it in ${SOURCES_FILE}, { "${bible}": "<the site's folder>" }` };
+  }
+  return { dir };
+}
+
+// The site's commit, read with git. `none` says why there's none (the folder here isn't a git repository: a window onto
+// the site's .alchemy/ only), so a report can say so instead of recording a blank.
+export const siteCommit = (dir: string): { commit: string; dirty: boolean; branch: string; none?: string } => {
+  const git = (...a: string[]) => { try { return execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+  const commit = git('rev-parse', '--short', 'HEAD');
+  if (!commit) return { commit: '', dirty: false, branch: '', none: `no commit could be read: ${dir} isn't a git repository here` };
+  return { commit, dirty: !!git('status', '--porcelain'), branch: git('rev-parse', '--abbrev-ref', 'HEAD') };
 };
 
 export interface Pending {
   items: number;          // apply entries + feedback not in the bible yet: a reason to take in
   reasons: string[];      // said in words, for the button's tooltip
   site?: string;          // the site moved since the last intake (a weaker reason: only built.json would change)
+  error?: string;         // the site is named but can't be read here (siteDir): nothing can be taken in until it's set
 }
 
 export function pendingIntake(bible: string, root = process.cwd()): Pending | null {
@@ -49,8 +77,10 @@ export function pendingIntake(bible: string, root = process.cwd()): Pending | nu
   const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
   let doc: { source?: string; topics: { id: string; page?: string }[] };
   try { doc = read(path.join(dir, 'bible.json')); } catch { return null; }
-  if (!doc.source) return null;
-  const back = path.join(doc.source, '.alchemy', bible);
+  const site = siteDir(bible, doc.source, root);
+  if (!site) return null;
+  if (site.dir === undefined) return { items: 0, reasons: [], error: site.error };
+  const back = path.join(site.dir, '.alchemy', bible);
   const built = existsSync(path.join(dir, 'built.json')) ? read(path.join(dir, 'built.json')) : {};
   const reasons: string[] = [];
   let items = 0;
@@ -83,7 +113,7 @@ export function pendingIntake(bible: string, root = process.cwd()): Pending | nu
     if (fresh) { items += fresh; reasons.push(`${fresh} feedback ${fresh === 1 ? 'item' : 'items'} new or changed`); }
   }
 
-  const now = siteCommit(doc.source);
-  const site = now.commit && built.commit && now.commit !== built.commit ? `the site is at ${now.commit}, last taken in at ${built.commit}` : undefined;
-  return { items, reasons, ...(site && { site }) };
+  const now = siteCommit(site.dir);
+  const moved = now.commit && built.commit && now.commit !== built.commit ? `the site is at ${now.commit}, last taken in at ${built.commit}` : undefined;
+  return { items, reasons, ...(moved && { site: moved }) };
 }
