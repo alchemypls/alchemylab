@@ -103,11 +103,17 @@ for (const id of bibles) {
     const fresh = r && r.hash === pageHash(page) ? r : null;
     if (page.elements?.length) {
       let m;
-      try { m = measurePage(page, doc, knowledge, (f, w, cp) => measure(f, w)(cp)); } catch (e) { console.log(`  · ${p}: not measured (${(e as Error).message})`); continue; }
-      if (!m.fits) { failed = true; console.log(`  ✗ ${p}: overflows by ${m.overflowPx}px — ${m.overflowing.join(', ')}`); }
+      try { m = measurePage(page, doc, knowledge, (f, w, cp) => measure(f, w)(cp)); } catch (e) {
+        failed = true; console.log(`  ✗ ${p}: couldn't measure (${(e as Error).message})`); continue;
+      }
+      // Either measure saying it clips fails the check: the estimate here, or the canvas's own report on this version
+      const canvasOver = fresh && !fresh.fits;
+      if (!m.fits || canvasOver) failed = true;
+      if (!m.fits) console.log(`  ✗ ${p}: overflows by ${m.overflowPx}px — ${m.overflowing.join(', ')}`);
+      else if (canvasOver) console.log(`  ✗ ${p}: the canvas measured it overflowing by ${Math.round(fresh.overflowPx)}px — ${fresh.overflowing.join(', ')} (the estimate here says it fits)`);
       else console.log(`  ✓ ${p}: fits`);
       if (m.unknown.length) console.log(`    note    no page font has ${m.unknown.join(' ')}: measured wide, the browser borrows a system font`);
-      if (fresh && fresh.fits !== m.fits) console.log(`    note    the canvas measured it ${fresh.fits ? 'fitting' : `overflowing (${fresh.overflowing.join(', ')})`}`);
+      if (fresh && fresh.fits && !m.fits) console.log(`    note    the canvas measured this version fitting`);
       continue;
     }
     if (!r) console.log(`  · ${p}: no fit report (open it on the Ideation canvas)`);

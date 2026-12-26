@@ -1,12 +1,13 @@
 // The font stacks design pages are drawn in. The faces are lib/design/page-fonts.css (loaded by the app, inlined by
 // bible:export, read by design:check to measure text), so every machine wraps a page's text the same. The fallbacks
 // after the first family cover what it lacks: Inter has the arrows and symbols Gelasio doesn't, JetBrains Mono the box
-// drawing Inter doesn't. Pure, no imports: the client, scripts and design:check all read it.
+// drawing Inter doesn't. The names are the app's own, so a web project's "Inter" never resolves to these (its export
+// wouldn't have them). Pure, no imports: the client, scripts and design:check all read it.
 
 export const PAGE_FAMILIES = {
-  sans:  ['Inter', 'JetBrains Mono'],
-  serif: ['Gelasio', 'Inter'],
-  mono:  ['JetBrains Mono', 'Inter'],
+  sans:  ['Alchemy Inter', 'Alchemy JetBrains Mono'],
+  serif: ['Alchemy Gelasio', 'Alchemy Inter'],
+  mono:  ['Alchemy JetBrains Mono', 'Alchemy Inter'],
 } as const;
 
 export type PageFont = keyof typeof PAGE_FAMILIES;
