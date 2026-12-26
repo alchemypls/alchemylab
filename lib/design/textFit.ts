@@ -18,32 +18,59 @@ export type Advance = (font: PageFont, weight: number, cp: number) => number | n
 export const UNKNOWN_EM = 1;
 const LINE = 1.3, TRACK = 0.16, GLYPH = 0.35 + 0.72;   // LinkGlyph: margin + width, in em
 
-// Break opportunities: after a space (kept on the line, it hangs) and after a hyphen or dash between words
-const PIECE = /[^ \-‐–—]*(?:[\-‐–—]+(?=[^ \-‐–—])| +|[\-‐–—]+ *|$)/g;
+// Break opportunities: after white space (spaces and tabs: kept on the line, they hang) and after a hyphen or dash between words
+const PIECE = /[^ \t\-‐–—]*(?:[\-‐–—]+(?=[^ \t\-‐–—])|[ \t]+|[\-‐–—]+[ \t]*|$)/g;
+const TAB_SIZE = 8;   // CSS tab-size: a tab runs to the next stop, every 8 spaces from the line's start
 
-/** Lines a text takes in a box `w` wide, breaking as Chrome does for pre-wrap + overflow-wrap: anywhere. `tail`: the
- *  width of an unbreakable piece after the last word (a link's glyph) */
-export function lineCount(text: string, w: number, width: (s: string) => number, tail = 0): number {
+/** How a text lays out in a box `w` wide: its lines, and the widest line's words (hanging white space left out), wider
+ *  than `w` only when one letter or the link glyph is wider than the box: the box cuts it off */
+export interface LineLayout { lines: number; widest: number }
+
+/** Lays a text out as Chrome does for pre-wrap + overflow-wrap: anywhere: new lines kept, tabs to the next stop, breaks
+ *  after white space and dashes, a word longer than the line broken anywhere. `tail`: the width of an unbreakable piece
+ *  after the last word (a link's glyph) */
+export function lineLayout(text: string, w: number, width: (s: string) => number, tail = 0): LineLayout {
   const fits = (x: number) => x <= w + 0.01;
-  let lines = 0;
+  const stop = TAB_SIZE * width(' '), half = width('0') / 2;
+  // How far white space takes the pen from x: a tab to the next stop, or the one after when that's under half a "0" away
+  const blank = (s: string, x: number) => {
+    const x0 = x;
+    for (const ch of s) {
+      if (ch !== '\t') { x += width(ch); continue; }
+      let n = stop > 0 ? (Math.floor(x / stop) + 1) * stop : x;
+      if (stop > 0 && n - x < half) n += stop;
+      x = n;
+    }
+    return x - x0;
+  };
+  let lines = 0, widest = 0;
   const paras = text.split('\n');
   if (paras.length > 1 && paras[paras.length - 1] === '' && !tail) paras.pop();   // a last new line with nothing after it makes no line
   paras.forEach((para, i) => {
-    let cur = 0;
+    let cur = 0, ink = 0;   // the pen, and where the line's last word ends
+    const newLine = () => { widest = Math.max(widest, ink); lines++; cur = 0; ink = 0; };
     lines++;
-    const pieces = (para.match(PIECE) ?? []).filter(Boolean).map((p) => ({ bw: width(p.replace(/ +$/, '')), full: width(p), body: p.replace(/ +$/, '') }));
-    if (tail && i === paras.length - 1) pieces.push({ bw: tail, full: tail, body: '' });
-    for (const { bw, full, body } of pieces) {
-      if (cur > 0 && !fits(cur + bw)) { lines++; cur = 0; }
-      if (cur === 0 && !fits(bw) && body) {   // longer than a line: breaks anywhere
+    for (const p of (para.match(PIECE) ?? []).filter(Boolean)) {
+      const body = p.replace(/[ \t]+$/, ''), space = p.slice(body.length), bw = width(body);
+      if (cur > 0 && body && !fits(cur + bw)) newLine();
+      if (cur === 0 && body && !fits(bw)) {   // longer than a line: breaks anywhere
         let line = 0;
-        for (const ch of body) { const c = width(ch); if (line > 0 && !fits(line + c)) { lines++; line = 0; } line += c; }
-        cur = line + (full - bw);
-      } else cur += full;
+        for (const ch of body) { const c = width(ch); if (line > 0 && !fits(line + c)) { ink = line; newLine(); line = 0; } line += c; }
+        cur = ink = line;
+      } else if (body) cur = ink = cur + bw;
+      cur += blank(space, cur);
     }
+    if (tail && i === paras.length - 1) {
+      if (cur > 0 && !fits(cur + tail)) newLine();
+      cur = ink = cur + tail;
+    }
+    widest = Math.max(widest, ink);
   });
-  return lines;
+  return { lines, widest };
 }
+
+/** Lines a text takes in a box `w` wide (lineLayout) */
+export const lineCount = (text: string, w: number, width: (s: string) => number, tail = 0) => lineLayout(text, w, width, tail).lines;
 
 export interface MeasuredFit extends Omit<FitReport, 'hash' | 'at' | 'inputs'> { unknown: string[] }   // unknown: characters no page font has
 
@@ -66,9 +93,11 @@ function textOver(t: VText, bible: Bible | null, knowledge: KnowledgeIndex | nul
   };
   const shape = t.bg ? t.bgShape ?? 'block' : null;
   const padX = shape === 'ellipse' ? t.w * 0.15 : shape ? 12 : 0, padY = shape === 'ellipse' ? t.h * 0.15 : shape ? 8 : 0;
-  const tail = linked ? GLYPH * size : 0;
-  const lines = text || tail ? lineCount(text, Math.max(t.w - 2 * padX, 1), width, tail) : 0;   // an empty box has no line
-  return Math.round(lines * size * LINE) - Math.round(Math.max(t.h - 2 * padY, 1));
+  const tail = linked ? GLYPH * size : 0, innerW = Math.max(t.w - 2 * padX, 1);
+  const { lines, widest } = text || tail ? lineLayout(text, innerW, width, tail) : { lines: 0, widest: 0 };   // an empty box has no line
+  const down = Math.round(lines * size * LINE) - Math.round(Math.max(t.h - 2 * padY, 1));   // offsetHeight − clientHeight
+  const across = widest > innerW + 0.5 ? Math.ceil(widest - innerW) : 0;   // a letter wider than the box: cut off at its side
+  return Math.max(down, across);
 }
 
 // The most a text inside a placed asset runs over, in page units: the asset drawn as PosedAsset draws it (its words

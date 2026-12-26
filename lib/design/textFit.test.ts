@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'fs';
-import { fitInputs, lineCount, measurePage } from './textFit';
+import { fitInputs, lineCount, lineLayout, measurePage } from './textFit';
 import { pageFaces, pageFontMeasure } from './fontFaces';
 import type { Bible, DesignPage } from './types';
 import type { VaultAsset } from './vault';
@@ -21,6 +21,16 @@ describe('lineCount', () => {
     expect(lineCount('a\nb', 100, tenPx)).toBe(2);
     expect(lineCount('aaa', 40, tenPx, 15)).toBe(2);
   });
+  it('a tab runs to the next stop, 8 spaces apart, and breaks like a space', () => {
+    expect(lineCount('a\tb', 90, tenPx)).toBe(1);    // a, then the stop at 80: b ends at 90
+    expect(lineCount('a\tbb', 90, tenPx)).toBe(2);   // two letters don't fit after it
+    expect(lineCount('a\tb', 89, tenPx)).toBe(2);
+    expect(lineLayout('aaaaaaaa\tb', 200, tenPx).widest).toBe(170);   // a tab right at a stop runs to the next one
+  });
+  it('the widest line is wider than the box only when one letter is', () => {
+    expect(lineLayout('aaa bbb', 40, tenPx).widest).toBe(30);
+    expect(lineLayout('a', 5, tenPx)).toEqual({ lines: 1, widest: 10 });
+  });
   it('a last new line with nothing after it adds no line, unless a link glyph follows', () => {
     expect(lineCount('a\n', 100, tenPx)).toBe(1);
     expect(lineCount('a\n\n', 100, tenPx)).toBe(2);
@@ -38,6 +48,16 @@ describe('measurePage', () => {
     // 4 lines × 13px = 52px in a 40px box
     expect(measurePage(page('aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa', 40), null, null, em)).toMatchObject({ fits: false, overflowPx: 12, overflowing: ['g-1'] });
     expect(measurePage(page('aaaaaaaaa aaaaaaaaa aaaaaaaaa aaaaaaaaa', 52), null, null, em).fits).toBe(true);
+  });
+  it('a letter wider than its box is cut off at the side', () => {
+    const narrow: DesignPage = { ...page('a', 40), elements: [{ id: 'g-1', type: 'text', x: 0, y: 0, w: 5, h: 40, size: 10, text: 'a' }] };
+    expect(measurePage(narrow, null, null, em)).toMatchObject({ fits: false, overflowPx: 5, overflowing: ['g-1'] });
+  });
+  it('a pasted tab can push the words onto a second line', () => {
+    // 24px letters 0.6em wide (14.4px): a, then the tab stop at 8 spaces (115.2px); b no longer fits in 90px
+    const mono = () => 0.6;
+    const tab: DesignPage = { ...page('', 32), elements: [{ id: 'g-1', type: 'text', x: 0, y: 0, w: 90, h: 32, size: 24, font: 'mono', text: 'A\tB' }] };
+    expect(measurePage(tab, null, null, mono)).toMatchObject({ fits: false, overflowing: ['g-1'] });
   });
   it('names characters no page font has', () => {
     expect(measurePage(page('a♩', 40), null, null, (_f, _w, cp) => (cp === 0x2669 ? null : 1)).unknown).toEqual(['♩']);
