@@ -12,8 +12,9 @@ import { pageHash, validateAsset, validateBible, validatePage, type BibleContext
 import { validatePalette } from '../lib/design/palette';
 import { hiddenLayers } from '../lib/design/layers';
 import { unnamed, type VElement } from '../lib/design/vector';
-import { nestLoop, placedIn } from '../lib/design/vault';
-import { measurePage } from '../lib/design/textFit';
+import { isStructure, nestLoop, placedIn, type VaultAsset } from '../lib/design/vault';
+import { builtStructure } from '../lib/design/structure';
+import { fitInputs, measurePage } from '../lib/design/textFit';
 import { pageFontMeasure } from '../lib/design/fontFaces';
 import type { KnowledgeIndex } from '../lib/design/bind';
 import type { Bible, DesignPage } from '../lib/design/types';
@@ -64,6 +65,17 @@ if (!only) for (const id of vault) {
   });
   if (page) hidden(file, page);
 }
+// The vault as placements see it (structures built from their atoms), as the canvas and the PDF draw it
+const placedCache = new Map<string, VaultAsset | undefined>();
+const assetOf = (id: string): VaultAsset | undefined => {
+  if (!placedCache.has(id)) {
+    const a = vaultRead.get(id) as VaultAsset | undefined;
+    let out = a;
+    try { if (a && isStructure(a)) out = builtStructure(a, (x) => vaultRead.get(x) as VaultAsset | undefined); } catch { out = a; }
+    placedCache.set(id, out);
+  }
+  return placedCache.get(id);
+};
 const PALETTES = path.join(process.cwd(), 'vault', 'palettes');
 if (!only) for (const f of ls(PALETTES, '.json')) report(`vault/palettes/${f}`, () => validatePalette(JSON.parse(readFileSync(path.join(PALETTES, f), 'utf8'))));
 
@@ -102,18 +114,20 @@ for (const id of bibles) {
     if (!page) continue;
     const fresh = r && r.hash === pageHash(page) ? r : null;
     if (page.elements?.length) {
+      // The canvas's report counts only if it measured this page with the same bound words and placed assets
+      const current = fresh && fresh.inputs === fitInputs(page, doc, knowledge, assetOf) ? fresh : null;
       let m;
-      try { m = measurePage(page, doc, knowledge, (f, w, cp) => measure(f, w)(cp)); } catch (e) {
+      try { m = measurePage(page, doc, knowledge, (f, w, cp) => measure(f, w)(cp), assetOf); } catch (e) {
         failed = true; console.log(`  ✗ ${p}: couldn't measure (${(e as Error).message})`); continue;
       }
       // Either measure saying it clips fails the check: the estimate here, or the canvas's own report on this version
-      const canvasOver = fresh && !fresh.fits;
+      const canvasOver = current && !current.fits;
       if (!m.fits || canvasOver) failed = true;
       if (!m.fits) console.log(`  ✗ ${p}: overflows by ${m.overflowPx}px — ${m.overflowing.join(', ')}`);
-      else if (canvasOver) console.log(`  ✗ ${p}: the canvas measured it overflowing by ${Math.round(fresh.overflowPx)}px — ${fresh.overflowing.join(', ')} (the estimate here says it fits)`);
+      else if (canvasOver) console.log(`  ✗ ${p}: the canvas measured it overflowing by ${Math.round(current!.overflowPx)}px — ${current!.overflowing.join(', ')} (the estimate here says it fits)`);
       else console.log(`  ✓ ${p}: fits`);
       if (m.unknown.length) console.log(`    note    no page font has ${m.unknown.join(' ')}: measured wide, the browser borrows a system font`);
-      if (fresh && fresh.fits && !m.fits) console.log(`    note    the canvas measured this version fitting`);
+      if (current && current.fits && !m.fits) console.log(`    note    the canvas measured this version fitting`);
       continue;
     }
     if (!r) console.log(`  · ${p}: no fit report (open it on the Ideation canvas)`);

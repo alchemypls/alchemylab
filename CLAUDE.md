@@ -121,9 +121,9 @@ lib/
   design/fx/         — effects: an element's `fx` stack (index.ts: FX registry, the drawing pipeline, checkFx). One file per effect (roughen: reshapes the outline; blur: an SVG filter); its params drive the sliders and validation
   design/validate.ts — validatePage/validateBible (API writes + design:check), pageHash; relative imports only
   design/page-fonts.css + pageFonts.ts — the fonts design pages are drawn in (Inter, Gelasio, JetBrains Mono, from their npm packages, pinned):
-                       loaded by the app, inlined by bible:export, read by design:check, so a page wraps the same on every machine. fontFaces.ts
+                       loaded by the app, inlined by bible:export, read by design:check, so a page wraps the same on every machine (a character none of them has falls back to a system font, and the check guesses its width). fontFaces.ts
                        parses the CSS and picks a face as a browser does; fontMetrics.ts reads a WOFF2/TTF's advance widths
-  design/textFit.ts  — a vector page's fit from the file alone: TextBox's wrapping with the page fonts + the artboard check, the canvas's verdict
+  design/textFit.ts  — a vector page's fit from its files: TextBox's wrapping with the page fonts + the artboard check, the canvas's verdict; placed blocks fitted to the vault first, text inside placed assets counted under the placement (posedAsset in vault.ts, what PosedAsset draws); fitInputs: what a canvas report also depended on (bound words, placed assets), so design:check knows when it's stale
   routes.ts          — a project's pages as a route tree (buildRouteTree), normalizePath, nameFromPath
   project.ts         — ProjectData/PageDef/PageHead/PagePlacement types, tier cascade (resolvePlacement), the grid's version (upgradeGrid), groups (`kind: 'group'`, a block with no component: componentOf answers for both; parentOf/childrenOf, nest = the one walk of the block tree that the export, editor and layers share, containerCols, placedAt (kept inside a group's columns), pageRow, reparented, readingOrder, hiddenAt), wireframes per tier; pinned blocks
                        (`pin`: fixed to a screen edge/corner on every tier, `at[tier].pin` moves it, `reserve` keeps the edge clear: pageInsets,

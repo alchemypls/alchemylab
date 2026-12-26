@@ -3,14 +3,13 @@
 // How each vector element draws, as SVG. Shared by VectorArtboard, the minimap, the vault thumbnails and the render scripts.
 
 import { createContext, useContext, useId, type ReactNode } from 'react';
-import { drawOrder, layersOf } from '@/lib/design/layers';
 import { filterSteps } from '@/lib/design/fx';
 import { useAssetUrl } from '@/lib/assets';
-import { assetView, blockPose, NEST_MAX, projectedElements, tintElements, withTexts, type VaultAsset } from '@/lib/design/vault';
+import { NEST_MAX, posedAsset, type VaultAsset } from '@/lib/design/vault';
 import { linkTarget, type Bible, type TopicStatus } from '@/lib/design/types';
 import { boundText, type KnowledgeIndex, type TextBind } from '@/lib/design/bind';
 import {
-  capsulePath, dashProps, ellipsePath, extrusion, roofWalls, reshapedPath, reshapes, gridOf, lineControl, lineEnds, polyPath, rotateTransform, rubOrigin, smoothEllipse, zoneCorners, zonePoint,
+  capsulePath, dashProps, ellipsePath, extrusion, roofWalls, reshapedPath, reshapes, lineControl, lineEnds, polyPath, rotateTransform, rubOrigin, smoothEllipse, zoneCorners, zonePoint,
   type Box, type Lattice, type Pt, type VElement, type VLine, type VStroke, type VText, type VZone,
 } from '@/lib/design/vector';
 import type { TraceBox } from '@/workbench/hooks/useTrace';
@@ -189,8 +188,6 @@ function IdbImage({ id, x, y, w, h, fit }: { id: string; x: number; y: number; w
     : <rect x={x} y={y} width={w} height={h} fill="none" stroke="#a8a29e" strokeDasharray="8 6" strokeWidth={2} />;
 }
 
-const gridOfAsset = (a: VaultAsset) => !!gridOf(a).flat;
-
 // A vault asset in its box, live: it changes wherever it's placed when the asset changes.
 export function AssetDrawing({ el, solid }: { el: Placement; solid?: boolean }) {
   const { entries, loaded } = usePlacedVault();   // a structure comes built from its atoms, live
@@ -209,18 +206,13 @@ export function AssetDrawing({ el, solid }: { el: Placement; solid?: boolean }) 
 // A vault asset drawn in a placement's box, as placed: projected onto the floor's view, turned, mirrored, tinted.
 // Pure (no vault lookup), so scripts draw assets with exactly this (scripts/asset-render.tsx).
 export function PosedAsset({ asset, el, hit }: { asset: VaultAsset; el: Placement; hit?: boolean }) {
-  // A projected block is drawn in the other view: the floor's, which is the one its sheet isn't
-  const flat = el.projected ? !gridOfAsset(asset) : undefined, v = assetView(asset, flat, el);
-  // A block is posed (turned, mirrored, projected); any other asset only flips sideways when mirrored
-  const pose = asset.kind === 'block' ? blockPose(asset, flat, el) : null, shown = pose?.shown ?? asset;
-  const transform = pose ? pose.transform : el.mirror ? `matrix(-1 0 0 1 ${2 * v.x + v.w} 0)` : undefined;
-  const els = withTexts(tintElements(projectedElements(shown, flat), el.tint), el.texts);
+  const { view: v, transform, els, drawn } = posedAsset(asset, el);
   const around = useContext(Nesting);
   return (
     <Nesting.Provider value={[...around, el.asset]}>
-    <svg data-asset={el.asset} x={el.x} y={el.y} width={el.w} height={el.h} viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} overflow="visible" pointerEvents={hit ? 'visiblePainted' : 'none'}>
+    <svg data-asset={el.asset} data-placed={(el as { id?: string }).id} x={el.x} y={el.y} width={el.w} height={el.h} viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} overflow="visible" pointerEvents={hit ? 'visiblePainted' : 'none'}>
       <g transform={transform}>
-        {drawOrder(els, layersOf(shown), el.layers).map((x) => (
+        {drawn.map((x) => (
           <g key={x.id} opacity={x.opacity} transform={rotateTransform(x, els)}><Filtered el={x}><Erased el={x} all={els}><Shape el={x} all={els} bible={null} bibleId="" solid={false} /></Erased></Filtered></g>
         ))}
       </g>

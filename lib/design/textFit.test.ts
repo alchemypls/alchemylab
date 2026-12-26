@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'fs';
-import { lineCount, measurePage } from './textFit';
+import { fitInputs, lineCount, measurePage } from './textFit';
 import { pageFaces, pageFontMeasure } from './fontFaces';
-import type { DesignPage } from './types';
+import type { Bible, DesignPage } from './types';
+import type { VaultAsset } from './vault';
 
 const tenPx = (s: string) => Array.from(s).length * 10;
 
@@ -20,6 +21,11 @@ describe('lineCount', () => {
     expect(lineCount('a\nb', 100, tenPx)).toBe(2);
     expect(lineCount('aaa', 40, tenPx, 15)).toBe(2);
   });
+  it('a last new line with nothing after it adds no line, unless a link glyph follows', () => {
+    expect(lineCount('a\n', 100, tenPx)).toBe(1);
+    expect(lineCount('a\n\n', 100, tenPx)).toBe(2);
+    expect(lineCount('a\n', 100, tenPx, 15)).toBe(2);
+  });
 });
 
 describe('measurePage', () => {
@@ -35,6 +41,34 @@ describe('measurePage', () => {
   });
   it('names characters no page font has', () => {
     expect(measurePage(page('a♩', 40), null, null, (_f, _w, cp) => (cp === 0x2669 ? null : 1)).unknown).toEqual(['♩']);
+  });
+});
+
+describe('placed assets', () => {
+  // A 200 × 40 shape with a 10px label 100 wide: placed at half size, so 13px of overflow inside is 6.5px on the page
+  const label: VaultAsset = {
+    title: 'button', blocks: [], updated: '2026-12-26', kind: 'shape',
+    elements: [{ id: 'label', type: 'text', x: 0, y: 0, w: 200, h: 40, size: 10, text: 'short' }],
+  } as VaultAsset;
+  const page: DesignPage = {
+    title: 't', blocks: [], updated: '2026-12-26',
+    elements: [{ id: 'kit-1', type: 'asset', asset: 'button', x: 0, y: 0, w: 100, h: 20, texts: { label: 'a'.repeat(80) } }],
+  };
+  const em = () => 1;
+  it('counts the text inside a placed asset, with the placement\'s own words, under the placement', () => {
+    // 80 characters × 10px in a 200px box: 4 lines × 13px = 52px in 40px, 12px over, 6px on the page
+    expect(measurePage(page, null, null, em, () => label)).toMatchObject({ fits: false, overflowPx: 6, overflowing: ['kit-1'] });
+    const short = { ...page, elements: [{ ...page.elements![0], texts: { label: 'fits' } }] } as DesignPage;
+    expect(measurePage(short, null, null, em, () => label).fits).toBe(true);
+  });
+  it('a report goes stale when a bound title or a placed asset changes, not the page file', () => {
+    const bible = { title: 'b', template: 'game', pitch: '', created: '2026-12-26', topics: [{ id: 'core', group: 'g', title: 'Core', status: 'decided', summary: '' }] } as Bible;
+    const bound: DesignPage = { title: 't', blocks: [], updated: '2026-12-26', elements: [{ id: 'g-1', type: 'text', x: 0, y: 0, w: 100, h: 20, size: 10, text: '', bind: { topic: 'core', field: 'title' } }] };
+    const before = fitInputs(bound, bible, null);
+    expect(fitInputs(bound, { ...bible, topics: [{ ...bible.topics[0], title: 'Core loop' }] }, null)).not.toBe(before);
+    expect(fitInputs(bound, bible, null)).toBe(before);
+    const other = { ...label, elements: [{ ...label.elements![0], w: 150 }] } as VaultAsset;
+    expect(fitInputs(page, null, null, () => other)).not.toBe(fitInputs(page, null, null, () => label));
   });
 });
 

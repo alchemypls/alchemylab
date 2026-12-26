@@ -164,5 +164,6 @@ export interface FitReport {
   overflowPx:  number;
   overflowing: string[];  // block ids that cross the bottom edge
   hash:        string;    // pageHash() of the page that was measured
+  inputs?:     string;    // fitInputs() of what else it measured: bound words, placed assets (vector pages)
   at:          string;
 }

@@ -6,6 +6,8 @@ import { drawOrder, layersOf, untouchable } from '@/lib/design/layers';
 import { pageSize, type Bible, type DesignPage, type FitReport } from '@/lib/design/types';
 import { outOfBounds, updateElement, visualBounds, type Pt, type VElement, type VText } from '@/lib/design/vector';
 import type { TraceBox } from '@/workbench/hooks/useTrace';
+import { usePlacedVault } from '@/workbench/hooks/useVault';
+import { fitInputs } from '@/lib/design/textFit';
 import { ACCENT, PAPER } from './DesignArtboard';
 import { SheetMenu } from './SheetMenu';
 import { toPoints, type PagePen, type VectorEdit } from './vector/gesture';
@@ -94,21 +96,31 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
   const boundRef = useRef(bound); boundRef.current = bound;
   const draftRef = useRef(boundDraft); draftRef.current = boundDraft;
   const fontsLoaded = useFontsLoaded();
+  const vault = usePlacedVault().entries;   // what placed assets draw: a Fab edit re-measures the page
 
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg || !onFit) return;
     let overflowPx = 0;
     const overflowing: string[] = [];
+    const perUnit = (e: Element, units: number) => e.getBoundingClientRect().height / units;   // screen px per unit
+    const onPage = perUnit(svg, H);
     svg.querySelectorAll<HTMLElement>('[data-text]').forEach((box) => {
-      if (box.closest('[data-asset]')) return;   // an asset's own text belongs to the asset
-      const over = (box.firstElementChild as HTMLElement).offsetHeight - box.clientHeight;
-      if (over > 0) { overflowing.push(box.dataset.text!); overflowPx = Math.max(overflowPx, over); }
+      let over = (box.firstElementChild as HTMLElement).offsetHeight - box.clientHeight;   // in the box's own units
+      if (over <= 0) return;
+      // Text inside a placed asset counts under the placement on this page (the outermost one), in page units
+      let placed: Element | null = box.closest('[data-asset]'), top = placed;
+      while (placed) { top = placed; placed = placed.parentElement?.closest('[data-asset]') ?? null; }
+      const id = top ? (top as HTMLElement).dataset.placed : box.dataset.text;
+      if (!id) return;
+      if (top) { const k = perUnit(box, box.clientHeight) / onPage; if (Number.isFinite(k) && k > 0) over *= k; }
+      if (!overflowing.includes(id)) overflowing.push(id);
+      overflowPx = Math.max(overflowPx, Math.round(over));
     });
     const shown = new Set(drawOrder(els, layersOf(page)).map((x) => x.id));
     for (const el of els) if (shown.has(el.id) && el.type !== 'line' && outOfBounds(visualBounds(el, els), { width: W, height: H })) overflowing.push(el.id);
-    onFit({ fits: overflowing.length === 0, overflowPx, overflowing });
-  }, [page, bible, bound.knowledge, onFit, fontsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps -- els derives from page
+    onFit({ fits: overflowing.length === 0, overflowPx, overflowing, inputs: fitInputs(page, bible, bound.knowledge ?? null, (id) => vault.find((e) => e.id === id)?.asset) });
+  }, [page, bible, bound.knowledge, onFit, fontsLoaded, vault]); // eslint-disable-line react-hooks/exhaustive-deps -- els derives from page
 
   // Kept across renders: panning, zooming and live strokes shouldn't redraw every element.
   const editable = !!edit;
