@@ -2,7 +2,8 @@
 //   npm run design:check            → every bible in design/
 //   npm run design:check -- <bible> → one bible
 // With no bible named, also checks vault/assets/ and vault/palettes/.
-// Prints errors/warnings per file plus the canvas's last fit report; exits 1 on any error or overflow.
+// Prints errors/warnings per file plus each page's fit: a vector page is measured here with the page fonts (textFit.ts),
+// the canvas's last report kept as a cross-check; a block page has only the canvas's report. Exits 1 on any error or overflow.
 // Runs via jiti (a dev dependency), so imports must stay relative.
 
 import { readdirSync, readFileSync, existsSync } from 'fs';
@@ -12,10 +13,15 @@ import { validatePalette } from '../lib/design/palette';
 import { hiddenLayers } from '../lib/design/layers';
 import { unnamed, type VElement } from '../lib/design/vector';
 import { nestLoop, placedIn } from '../lib/design/vault';
+import { measurePage } from '../lib/design/textFit';
+import { pageFontMeasure } from '../lib/design/fontFaces';
+import type { KnowledgeIndex } from '../lib/design/bind';
+import type { Bible, DesignPage } from '../lib/design/types';
 
 const ROOT = path.join(process.cwd(), 'design');
 const only = process.argv[2];
 let failed = false;
+const measure = pageFontMeasure();
 
 const ls = (dir: string, ext?: string) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => !ext || f.endsWith(ext)) : [];
@@ -86,12 +92,26 @@ for (const id of bibles) {
   }
 
   const fit = existsSync(path.join(dir, '.render.json')) ? read('.render.json') : {};
+  const parsed: Record<string, DesignPage> = {};
+  for (const p of ctx.pages) { try { parsed[p] = read(`pages/${p}.json`); } catch { /* invalid JSON — already reported above */ } }
+  let doc: Bible | null = null;
+  try { doc = read('bible.json'); } catch { /* reported above */ }
+  const knowledge: KnowledgeIndex = Object.fromEntries(Object.entries(parsed).map(([p, page]) => [p, page.knowledge ?? []]));
   for (const p of ctx.pages) {
-    const r = fit[p];
-    let hash: string | null = null;
-    try { hash = pageHash(read(`pages/${p}.json`)); } catch { /* invalid JSON — already reported above */ }
+    const page = parsed[p], r = fit[p];
+    if (!page) continue;
+    const fresh = r && r.hash === pageHash(page) ? r : null;
+    if (page.elements?.length) {
+      let m;
+      try { m = measurePage(page, doc, knowledge, (f, w, cp) => measure(f, w)(cp)); } catch (e) { console.log(`  · ${p}: not measured (${(e as Error).message})`); continue; }
+      if (!m.fits) { failed = true; console.log(`  ✗ ${p}: overflows by ${m.overflowPx}px — ${m.overflowing.join(', ')}`); }
+      else console.log(`  ✓ ${p}: fits`);
+      if (m.unknown.length) console.log(`    note    no page font has ${m.unknown.join(' ')}: measured wide, the browser borrows a system font`);
+      if (fresh && fresh.fits !== m.fits) console.log(`    note    the canvas measured it ${fresh.fits ? 'fitting' : `overflowing (${fresh.overflowing.join(', ')})`}`);
+      continue;
+    }
     if (!r) console.log(`  · ${p}: no fit report (open it on the Ideation canvas)`);
-    else if (r.hash !== hash) console.log(`  · ${p}: fit report is stale — page changed since measured (open it on the Ideation canvas)`);
+    else if (!fresh) console.log(`  · ${p}: fit report is stale — page changed since measured (open it on the Ideation canvas)`);
     else if (!r.fits) { failed = true; console.log(`  ✗ ${p}: overflows by ${Math.round(r.overflowPx)}px — ${r.overflowing.join(', ')}`); }
     else console.log(`  ✓ ${p}: fits`);
   }

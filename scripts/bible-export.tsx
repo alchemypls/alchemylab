@@ -16,6 +16,7 @@ import type { KnowledgeIndex } from '@/lib/design/bind';
 import { placedNow, primeVault } from '@/workbench/hooks/useVault';
 import { fitBlocks, type VaultAsset } from '@/lib/design/vault';
 import { pageSize, type Bible, type DesignPage } from '@/lib/design/types';
+import { inlinedPageFonts } from '@/lib/design/fontFaces';
 
 const argv = process.argv.slice(2);
 const outAt = argv.indexOf('--out'), outFile = outAt >= 0 ? argv[outAt + 1] : undefined;
@@ -74,6 +75,7 @@ const sections = pages.map(({ id, page }) => {
 });
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><title>${doc.title.replace(/</g, '&lt;')}</title><style>
+${inlinedPageFonts()}
 ${sections.map((s, i) => `@page p${i}{size:${s.W}px ${s.H}px;margin:0}`).join('\n')}
 html,body{margin:0;padding:0}
 section{position:relative;overflow:hidden;break-after:page}

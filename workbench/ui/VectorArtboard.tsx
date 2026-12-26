@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useContext, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { boundText } from '@/lib/design/bind';
 import { drawOrder, layersOf, untouchable } from '@/lib/design/layers';
 import { pageSize, type Bible, type DesignPage, type FitReport } from '@/lib/design/types';
@@ -12,6 +12,21 @@ import { toPoints, type PagePen, type VectorEdit } from './vector/gesture';
 import { Crowded, Footprints, Preview, Selection } from './vector/overlays';
 import { Bound, Element, GridLines, TraceImage } from './vector/shapes';
 import { useGestures } from './vector/useGestures';
+
+// Counts the page fonts arriving: text measured before its font loaded measured the fallback's widths, so the fit
+// report is taken again once they're in
+function useFontsLoaded(): number {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.fonts) return;
+    const bump = () => setN((x) => x + 1);
+    let live = true;
+    document.fonts.ready.then(() => { if (live) bump(); });
+    document.fonts.addEventListener('loadingdone', bump);
+    return () => { live = false; document.fonts.removeEventListener('loadingdone', bump); };
+  }, []);
+  return n;
+}
 
 export type { PagePen, VectorEdit, VTool } from './vector/gesture';
 
@@ -78,6 +93,7 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
   const [boundDraft, setBoundDraft] = useState<{ id: string; text: string } | null>(null);
   const boundRef = useRef(bound); boundRef.current = bound;
   const draftRef = useRef(boundDraft); draftRef.current = boundDraft;
+  const fontsLoaded = useFontsLoaded();
 
   useLayoutEffect(() => {
     const svg = svgRef.current;
@@ -92,7 +108,7 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
     const shown = new Set(drawOrder(els, layersOf(page)).map((x) => x.id));
     for (const el of els) if (shown.has(el.id) && el.type !== 'line' && outOfBounds(visualBounds(el, els), { width: W, height: H })) overflowing.push(el.id);
     onFit({ fits: overflowing.length === 0, overflowPx, overflowing });
-  }, [page, bible, bound.knowledge, onFit]); // eslint-disable-line react-hooks/exhaustive-deps -- els derives from page
+  }, [page, bible, bound.knowledge, onFit, fontsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps -- els derives from page
 
   // Kept across renders: panning, zooming and live strokes shouldn't redraw every element.
   const editable = !!edit;

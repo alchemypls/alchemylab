@@ -17,9 +17,10 @@ import type { TraceBox } from '@/workbench/hooks/useTrace';
 import { usePlacedVault } from '@/workbench/hooks/useVault';
 import { ACCENT, INK, SANS, SERIF, STATUS_COLOR } from '../DesignArtboard';
 import { SketchStroke } from '../SketchStroke';
+import { PAGE_FONT } from '@/lib/design/pageFonts';
 import { toPoints } from './gesture';
 
-const FONT = { serif: SERIF, sans: SANS, mono: 'ui-monospace, "SF Mono", Menlo, monospace' } as const;
+const FONT = { serif: SERIF, sans: SANS, mono: PAGE_FONT.mono } as const;
 
 type InlineEdit = { onChange: (text: string) => void; onDone: () => void; value?: string };   // value: a bound text's words while typing
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "@/lib/design/page-fonts.css";   // the fonts design pages are drawn in
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
