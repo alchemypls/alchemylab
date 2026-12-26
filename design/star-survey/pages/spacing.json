@@ -130,7 +130,7 @@
       "type": "text",
       "x": 80,
       "y": 244,
-      "w": 700,
+      "w": 760,
       "h": 30,
       "text": "Delete  * { margin: 0; padding: 0 }  and body margin / padding",
       "size": 20,
