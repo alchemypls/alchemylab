@@ -4,7 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { Crosshair } from 'lucide-react';
 import { Toggle } from './Toggle';
 import { FxFields } from './FxFields';
-import { BorderFields, Field, Seg, SELECT_CLASS as SEL, SliderField, Swatches, Transparency } from './StyleFields';
+import { PAGE_FONT } from '@/lib/design/pageFonts';
+import { BorderFields, Field, FONT_OPTIONS, Seg, SELECT_CLASS as SEL, SliderField, Swatches, Transparency } from './StyleFields';
 import { PEN_SOURCES, type PenSource, type PenStatus } from '@/workbench/hooks/usePenBridge';
 import type { PenTurn } from '@/lib/penCalibration';
 import { AuxBar, AuxButton, Docked } from './AuxDock';
@@ -152,7 +153,7 @@ function FavoriteBar({ tool, favorites, current, onPick, onSave, onRemove }: {
 function Chip({ tool, style }: { tool: keyof Favorites; style: object }) {
   if (tool === 'text') {
     const t = style as TextTool;
-    return <span style={{ fontWeight: t.weight, color: t.color, background: t.bg, fontFamily: t.font === 'serif' ? 'serif' : t.font === 'mono' ? 'monospace' : 'sans-serif', fontSize: 13, padding: t.bg ? '0 3px' : 0, borderRadius: 3 }}>Aa</span>;
+    return <span style={{ fontWeight: t.weight, color: t.color, background: t.bg, fontFamily: PAGE_FONT[t.font ?? 'sans'], fontSize: 13, padding: t.bg ? '0 3px' : 0, borderRadius: 3 }}>Aa</span>;
   }
   const s = style as ShapeTool | ZoneTool;
   const paint = { fill: s.fill ?? 'none', stroke: s.stroke ?? 'none', strokeWidth: Math.min(s.strokeWidth, 2.5), strokeDasharray: s.dash === 'dot' ? '0.1 4' : s.dash ? '4 3' : undefined, strokeLinecap: 'round' as const, opacity: s.opacity };
@@ -281,7 +282,7 @@ function TextParams({ s, set }: { s: TextTool; set: (p: Partial<TextTool>) => vo
   return (
     <>
       <Field label="Font">
-        <Seg options={[{ value: 'sans', label: 'Sans' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Mono' }]} value={s.font} onChange={(font) => set({ font })} />
+        <Seg options={FONT_OPTIONS} value={s.font} onChange={(font) => set({ font })} />
       </Field>
       <SliderField label="Size" value={s.size} min={8} max={160} notches={TEXT_SIZES} onChange={(size) => set({ size })} />
       <SliderField label="Weight" value={s.weight} min={400} max={700} step={100} notches={TEXT_WEIGHTS} onChange={(weight) => set({ weight })} />

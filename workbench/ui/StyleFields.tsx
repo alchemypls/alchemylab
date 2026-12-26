@@ -7,6 +7,7 @@ import { useWorkbenchStore } from '@/lib/store';
 import { usePalettes } from '@/workbench/hooks/useVault';
 import { BASE_PALETTE, HEX, type Palette } from '@/lib/design/palette';
 import type { LinePattern } from '@/lib/design/vector';
+import { PAGE_FONT, type PageFont } from '@/lib/design/pageFonts';
 
 // The controls both Ideation menus are built from: the tool menu (what a tool makes next)
 // and the properties panel (what's selected). A setting looks and works the same in either.
@@ -85,18 +86,25 @@ export function SliderField({ label, value, min, max, step = 1, notches, onChang
   );
 }
 
-export function Seg<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+export function Seg<T extends string>({ options, value, onChange }: { options: { value: T; label: string; style?: React.CSSProperties }[]; value: T; onChange: (v: T) => void }) {
   return (
     <div className="flex rounded border border-neutral-700 overflow-hidden">
       {options.map((o) => (
         <button
-          key={o.value} onClick={() => onChange(o.value)} aria-pressed={value === o.value}
+          key={o.value} onClick={() => onChange(o.value)} aria-pressed={value === o.value} style={o.style}
           className={`flex-1 min-w-0 py-1 text-[11px] truncate ${value === o.value ? 'bg-amber-500/20 text-amber-400' : 'text-neutral-400 hover:bg-neutral-800'}`}
         >{o.label}</button>
       ))}
     </div>
   );
 }
+
+// The page fonts a text can be set in, each label drawn in its own font (the same stacks the canvas draws text with)
+export const FONT_OPTIONS: { value: PageFont; label: string; style: React.CSSProperties }[] = [
+  { value: 'sans', label: 'Sans', style: { fontFamily: PAGE_FONT.sans } },
+  { value: 'serif', label: 'Serif', style: { fontFamily: PAGE_FONT.serif } },
+  { value: 'mono', label: 'Mono', style: { fontFamily: PAGE_FONT.mono } },
+];
 
 const PATTERNS: { value: string; label: string }[] = [{ value: 'solid', label: 'Solid' }, { value: 'dash', label: 'Dashed' }, { value: 'dot', label: 'Dotted' }];
 
