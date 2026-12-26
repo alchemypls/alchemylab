@@ -4,8 +4,9 @@
 // Everything that comes from the data is bound to it (lib/design/bind.ts), so the page follows the data and editing a
 // bound text on the canvas edits the data: box titles → kinds and things, arrow labels → links, guard lines → their
 // knowledge entries. Run it again when the shape's STRUCTURE changes (a kind, thing or link added or removed, a guard
-// set): boxes already on the page keep where they were moved, new ones take the next free slot in their root's
-// column, and anything the user added that this script doesn't own stays. Relative imports only (runs via jiti).
+// set): boxes already on the page keep where they were moved, a new one takes its slot in a layered layout (below),
+// moved down a row at a time until it clears every box on the page, and anything the user added that this script
+// doesn't own stays. Relative imports only (runs via jiti).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
@@ -99,7 +100,15 @@ if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) 
     }
   }
   const gap = cols > 1 ? Math.min(360, (GRAPH_W - NW) / (cols - 1)) : 0, rowH = 200;
-  layers.forEach((l, c) => l.forEach((n, r) => { if (!box.has(n)) box.set(n, { x: Math.round(80 + c * gap), y: ROW0 + r * rowH }); }));
+  // A new box never lands on one already there (kept or new): while it would, it moves down a row
+  const hits = (x: number, y: number) => Array.from(box.values()).some((b) => x < b.x + NW + 16 && b.x < x + NW + 16 && y < b.y + NH + 16 && b.y < y + NH + 16);
+  layers.forEach((l, c) => l.forEach((n, r) => {
+    if (box.has(n)) return;
+    const x = Math.round(80 + c * gap);
+    let y = ROW0 + r * rowH;
+    while (hits(x, y)) y += rowH;
+    box.set(n, { x, y });
+  }));
 }
 for (const id of nodes) {
   const { x, y } = box.get(id)!, [stroke, tag] = colorOf(root(id)), k = byId.get(id)!, g = `node-${id}`;
