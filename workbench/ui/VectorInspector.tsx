@@ -17,7 +17,7 @@ import { Toggle } from './Toggle';
 import { FxFields } from './FxFields';
 import { actionsFor } from '@/lib/design/actions';
 import { actionCtx, actionIcon, runAction } from './vector/actions';
-import { BorderFields, Field, NumberField, Seg, SELECT_CLASS as SEL, SliderField, Swatches, Transparency } from './StyleFields';
+import { BorderFields, Field, FONT_OPTIONS, NumberField, Seg, SELECT_CLASS as SEL, SliderField, Swatches, Transparency } from './StyleFields';
 import { PLANE_OPTIONS, RoofFields, TEXT_SIZES, TEXT_WEIGHTS } from './ToolMenu';
 import { setPageField } from '@/lib/design/ops';
 import { copyElements, GRID_CELLS, LOBE_DEPTH, groupElements, ungroupElements, PLANAR, planeOf, ROOF_LIFT, ROTATABLE, updateElement, type VAsset, type VElement, type VLine, type VText, type VZone } from '@/lib/design/vector';
@@ -367,7 +367,7 @@ function TextFields({ el, set, topics, bible }: { el: VText; set: (p: Record<str
       </Field>
       )}
       <Field label="Font">
-        <Seg options={[{ value: 'sans', label: 'Sans' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Mono' }]} value={el.font ?? 'sans'} onChange={(font) => set({ font })} />
+        <Seg options={FONT_OPTIONS} value={el.font ?? 'sans'} onChange={(font) => set({ font })} />
       </Field>
       <SliderField label="Size" value={el.size ?? 24} min={8} max={160} notches={TEXT_SIZES} onChange={(v) => set({ size: v }, 'size')} />
       <SliderField label="Weight" value={el.weight ?? 400} min={400} max={700} step={100} notches={TEXT_WEIGHTS} onChange={(weight) => set({ weight }, 'weight')} />

@@ -175,7 +175,7 @@ let treeBottom = 0;
     lines.forEach(({ id, depth }, i) => {
       const ly = y + 32 + i * LINE, lx = x + 22 + Math.max(0, depth - 1) * 18 + (depth ? 4 : 0);
       const glyph = `${depth ? '└ ' : ''}${isThing(id) ? '◆' : ''}`.trim();
-      const gw = glyph ? glyph.length * 11 + 4 : 0, gx = lx + (glyph ? gw + 2 : 0);
+      const gw = glyph ? glyph.length * 11 + 4 + (glyph === '◆' ? 4 : 0) : 0, gx = lx + (glyph ? gw + 2 : 0);   // a lone ◆ is 1.05em: 18px at 17
       if (glyph) T(`t-${id}-g`, lx, ly, gw, LINE, glyph, 17, { color: MUTED });
       T(`t-${id}`, gx, ly, x + 420 - gx, LINE, '', 17, { bind: { kind: id, field: 'title' } });
     });

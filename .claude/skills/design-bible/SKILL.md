@@ -142,8 +142,9 @@ Goal: one topic (or one sub-target) becomes one page. Stay on it.
 - **Check after every write:** `npm run -s design:check -- <bible>`. It validates bible.json and every
   page (errors must be fixed; warnings are dangling links or assets) and prints each page's fit.
 - **A page must fit.** If the check says a page overflows: cut words first, then narrow or merge blocks,
-  then move detail into the knowledge layer or a sub-page. "No fit report" or "stale" means the canvas
-  hasn't rendered that version — ask the user to open that page on the Ideation canvas, then re-check.
+  then move detail into the knowledge layer or a sub-page. A vector page is measured by the check itself, with the
+  page fonts every machine draws in (no canvas needed); a note says when the canvas's last report disagrees. A block
+  page still needs the canvas: "No fit report" or "stale" there means ask the user to open it on Ideation, then re-check.
 - Page text is for readers: short and scannable. Full rationale goes in `knowledge[].why`.
 - Set `updated` to today's date on each write.
 

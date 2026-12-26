@@ -5,6 +5,7 @@ import {
   ARTBOARD, GRID_COLUMNS,
   type Bible, type Block, type DesignPage, type FitReport, type KnowledgeKind, type TopicStatus,
 } from '@/lib/design/types';
+import { PAGE_FONT } from '@/lib/design/pageFonts';
 
 // Renders a DesignPage at its true artboard size (1920×1080 CSS px) — the parent scales it.
 // Blocks carry no coordinates: they flow into a 12-column grid, `span` / `rows` size them.
@@ -12,8 +13,9 @@ import {
 // With `edit`, clicks select blocks (links don't navigate) and the selected block gets a column-snapping resize handle.
 
 export const INK = '#1f1b16', MUTED = '#6b6257', RULE = '#d8cfc0', PAPER = '#f4efe6', ACCENT = '#b4532a';
-export const SERIF = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
-export const SANS  = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+// The page fonts (lib/design/page-fonts.css): the same on every machine, so a page's fit is too
+export const SERIF = PAGE_FONT.serif;
+export const SANS  = PAGE_FONT.sans;
 
 export const STATUS_COLOR: Record<TopicStatus, string> = { decided: '#2f7d4f', hypothesis: '#c08a1e', blank: '#a59c8e' };
 const KIND_COLOR: Record<KnowledgeKind, string> = { decision: '#2f7d4f', hypothesis: '#c08a1e', question: '#3b6ea8', evidence: '#6d5a8a' };

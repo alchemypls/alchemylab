@@ -3,6 +3,7 @@
 // so editing the asset changes every page using it. Pure data + ops. Imports stay relative (CLI).
 
 import { pageSize, type DesignPage } from './types';
+import { drawOrder, layersOf } from './layers';
 import { newStructure, structureSize, structureTurner, type Structure } from './structure';
 import { capsuleAsPoly, coverPoints, polyFrom, type VPoly, dragDelta, fromGrid, gridOf, invert, mapPt, offPlane, onPlane, PLANES, rotatePt, standing, toGrid, zonePoint, type Mat, visualBounds, newId, onZone, snap, type Box, type Footing, type Footprint, type Pt, type VAsset, type VElement, type VZone } from './vector';
 
@@ -402,6 +403,20 @@ export function nestLoop(id: string, asset: { elements?: unknown }, assetOf: (id
     return null;
   };
   return walk(id, asset, [id]);
+}
+
+// A placed asset as it's drawn in its placement's box: the view the box shows, the pose as an SVG transform, and the
+// elements in draw order (projected onto the floor's view, tinted, the placement's own words, its hidden layers left out).
+// PosedAsset draws exactly this, and the page fit check (textFit.ts) measures it.
+export type PlacementPose = Box & Pose & { asset: string; tint?: string; layers?: string[]; projected?: boolean; texts?: Record<string, string> };
+export function posedAsset(asset: VaultAsset, el: PlacementPose) {
+  // A projected block is drawn in the other view: the floor's, which is the one its sheet isn't
+  const flat = el.projected ? !gridOf(asset).flat : undefined, view = assetView(asset, flat, el);
+  // A block is posed (turned, mirrored, projected); any other asset only flips sideways when mirrored
+  const pose = asset.kind === 'block' ? blockPose(asset, flat, el) : null, shown = pose?.shown ?? asset;
+  const transform = pose ? pose.transform : el.mirror ? `matrix(-1 0 0 1 ${2 * view.x + view.w} 0)` : undefined;
+  const els = withTexts(tintElements(projectedElements(shown, flat), el.tint), el.texts);
+  return { view, transform, els, drawn: drawOrder(els, layersOf(shown), el.layers) };
 }
 
 // A placement's own words over the asset's text elements

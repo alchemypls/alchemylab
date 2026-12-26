@@ -2,7 +2,8 @@
 //   npm run design:check            → every bible in design/
 //   npm run design:check -- <bible> → one bible
 // With no bible named, also checks vault/assets/ and vault/palettes/.
-// Prints errors/warnings per file plus the canvas's last fit report; exits 1 on any error or overflow.
+// Prints errors/warnings per file plus each page's fit: a vector page is measured here with the page fonts (textFit.ts),
+// the canvas's last report kept as a cross-check; a block page has only the canvas's report. Exits 1 on any error or overflow.
 // Runs via jiti (a dev dependency), so imports must stay relative.
 
 import { readdirSync, readFileSync, existsSync } from 'fs';
@@ -11,11 +12,17 @@ import { pageHash, validateAsset, validateBible, validatePage, type BibleContext
 import { validatePalette } from '../lib/design/palette';
 import { hiddenLayers } from '../lib/design/layers';
 import { unnamed, type VElement } from '../lib/design/vector';
-import { nestLoop, placedIn } from '../lib/design/vault';
+import { isStructure, nestLoop, placedIn, type VaultAsset } from '../lib/design/vault';
+import { builtStructure } from '../lib/design/structure';
+import { fitInputs, measurePage } from '../lib/design/textFit';
+import { pageFontMeasure } from '../lib/design/fontFaces';
+import type { KnowledgeIndex } from '../lib/design/bind';
+import type { Bible, DesignPage } from '../lib/design/types';
 
 const ROOT = path.join(process.cwd(), 'design');
 const only = process.argv[2];
 let failed = false;
+const measure = pageFontMeasure();
 
 const ls = (dir: string, ext?: string) =>
   existsSync(dir) ? readdirSync(dir).filter((f) => !ext || f.endsWith(ext)) : [];
@@ -58,6 +65,17 @@ if (!only) for (const id of vault) {
   });
   if (page) hidden(file, page);
 }
+// The vault as placements see it (structures built from their atoms), as the canvas and the PDF draw it
+const placedCache = new Map<string, VaultAsset | undefined>();
+const assetOf = (id: string): VaultAsset | undefined => {
+  if (!placedCache.has(id)) {
+    const a = vaultRead.get(id) as VaultAsset | undefined;
+    let out = a;
+    try { if (a && isStructure(a)) out = builtStructure(a, (x) => vaultRead.get(x) as VaultAsset | undefined); } catch { out = a; }
+    placedCache.set(id, out);
+  }
+  return placedCache.get(id);
+};
 const PALETTES = path.join(process.cwd(), 'vault', 'palettes');
 if (!only) for (const f of ls(PALETTES, '.json')) report(`vault/palettes/${f}`, () => validatePalette(JSON.parse(readFileSync(path.join(PALETTES, f), 'utf8'))));
 
@@ -86,12 +104,34 @@ for (const id of bibles) {
   }
 
   const fit = existsSync(path.join(dir, '.render.json')) ? read('.render.json') : {};
+  const parsed: Record<string, DesignPage> = {};
+  for (const p of ctx.pages) { try { parsed[p] = read(`pages/${p}.json`); } catch { /* invalid JSON — already reported above */ } }
+  let doc: Bible | null = null;
+  try { doc = read('bible.json'); } catch { /* reported above */ }
+  const knowledge: KnowledgeIndex = Object.fromEntries(Object.entries(parsed).map(([p, page]) => [p, page.knowledge ?? []]));
   for (const p of ctx.pages) {
-    const r = fit[p];
-    let hash: string | null = null;
-    try { hash = pageHash(read(`pages/${p}.json`)); } catch { /* invalid JSON — already reported above */ }
+    const page = parsed[p], r = fit[p];
+    if (!page) continue;
+    const fresh = r && r.hash === pageHash(page) ? r : null;
+    if (page.elements?.length) {
+      // The canvas's report counts only if it measured this page with the same bound words and placed assets
+      const current = fresh && fresh.inputs === fitInputs(page, doc, knowledge, assetOf) ? fresh : null;
+      let m;
+      try { m = measurePage(page, doc, knowledge, (f, w, cp) => measure(f, w)(cp), assetOf); } catch (e) {
+        failed = true; console.log(`  ✗ ${p}: couldn't measure (${(e as Error).message})`); continue;
+      }
+      // Either measure saying it clips fails the check: the estimate here, or the canvas's own report on this version
+      const canvasOver = current && !current.fits;
+      if (!m.fits || canvasOver) failed = true;
+      if (!m.fits) console.log(`  ✗ ${p}: overflows by ${m.overflowPx}px — ${m.overflowing.join(', ')}`);
+      else if (canvasOver) console.log(`  ✗ ${p}: the canvas measured it overflowing by ${Math.round(current!.overflowPx)}px — ${current!.overflowing.join(', ')} (the estimate here says it fits)`);
+      else console.log(`  ✓ ${p}: fits`);
+      if (m.unknown.length) console.log(`    note    no page font has ${m.unknown.join(' ')}: measured wide, the browser borrows a system font`);
+      if (current && current.fits && !m.fits) console.log(`    note    the canvas measured this version fitting`);
+      continue;
+    }
     if (!r) console.log(`  · ${p}: no fit report (open it on the Ideation canvas)`);
-    else if (r.hash !== hash) console.log(`  · ${p}: fit report is stale — page changed since measured (open it on the Ideation canvas)`);
+    else if (!fresh) console.log(`  · ${p}: fit report is stale — page changed since measured (open it on the Ideation canvas)`);
     else if (!r.fits) { failed = true; console.log(`  ✗ ${p}: overflows by ${Math.round(r.overflowPx)}px — ${r.overflowing.join(', ')}`); }
     else console.log(`  ✓ ${p}: fits`);
   }
