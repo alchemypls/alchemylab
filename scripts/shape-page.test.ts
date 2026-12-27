@@ -37,6 +37,7 @@ describe('shape:draw', () => {
     expect(overlaps).toEqual([]);
   });
   it('a re-run with no new boxes moves nothing', () => {
+    draw();   // the page as a first run leaves it, whether or not the test above ran
     const before = rects();
     draw();
     expect(rects()).toEqual(before);
