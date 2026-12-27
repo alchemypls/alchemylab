@@ -110,6 +110,21 @@ describe('shape:draw', () => {
     expect(el('g-store-one-row', gfile).y).toBeLessThan(el('gh-store-try', gfile).y);   // must hold, then to try
     expect(el('g-store-fast', gfile).bind).toEqual({ page: 'store', knowledge: 'fast', field: 'text' });
   });
+  it('when a topic before it gains its first box, kept boxes stay put and the moved columns are named', () => {
+    draw('--relayout');
+    const before = rects();
+    const b = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8'));
+    b.topics.unshift(topic('early', { page: 'read', icon: 'clock' }));   // before store, and sharing read's page
+    b.kinds.push(kind('first', 'early'));
+    writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
+    const out = draw();
+    for (const r of before) expect(rects().find((x) => x.id === r.id)).toEqual(r);   // boxes placed by hand stay where they are
+    expect(out).toContain('Columns moved since the last draw: store, read');
+    // guards go by page: read is shared by early and read, so its head is the page's title, with early's icon
+    expect(el('gh-read', gfile).bind).toBeUndefined();
+    expect(el('gh-read-icon', gfile)).toMatchObject({ asset: 'clock', link: 'read' });
+    expect(el('g-read-same', gfile)).toBeDefined();
+  });
   it('leaves a guards page it did not draw alone', () => {
     const mine = { title: 'My guards notes', kicker: 'Notes', blocks: [], elements: [{ id: 'title', type: 'text', x: 0, y: 0, w: 100, h: 30, text: 'mine' }] };
     writeFileSync(gfile, JSON.stringify(mine));

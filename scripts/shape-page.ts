@@ -63,7 +63,7 @@ const iconOf = (id: string): string | undefined => {
   return undefined;
 };
 const topicById = new Map<string, Topic>(doc.topics.map((t) => [t.id, t]));
-const pageTopic = new Map<string, Topic>(doc.topics.filter((t) => t.page).map((t) => [t.page!, t]));
+const topicsOn = (pid: string) => doc.topics.filter((t) => t.page === pid);   // a page two topics share is headed by its own title
 const icon = (id: string, name: string, asset: string, x: number, y: number, size: number, extra: Record<string, unknown> = {}) =>
   els.push({ id, type: 'asset', name, asset, x: Math.round(x), y: Math.round(y), w: size, h: size, ...extra });
 
@@ -244,10 +244,11 @@ for (const pid of Array.from(new Set(guards.map((g) => g.page)))) {
   const mine = guards.filter((g) => g.page === pid), must = mine.filter((g) => g.k.kind !== 'hypothesis'), tryIt = mine.filter((g) => g.k.kind === 'hypothesis');
   const ci = gcolY.indexOf(Math.min(...gcolY)), x = MARGIN + ci * (CW + GAP);
   let y = gcolY[ci];
-  const tp = pageTopic.get(pid), ic = tp?.icon;
+  // Grouped by page: one topic on it gives the head its title and icon; several, the page's own title and each one's icon
+  const on = topicsOn(pid), tp = on.length === 1 ? on[0] : undefined, ics = Array.from(new Set(on.map((t) => t.icon).filter((i): i is string => !!i)));
   const hTop = y;
-  if (ic) icon(`gh-${pid}-icon`, `icon: ${tp?.title ?? pid}`, ic, x, y, 48, { link: pid });
-  const tx = x + (ic ? 62 : 0);
+  ics.forEach((ic, j) => icon(j ? `gh-${pid}-icon${j}` : `gh-${pid}-icon`, `icon: ${on.find((t) => t.icon === ic)!.title}`, ic, x + j * 54, y, 48, { link: pid }));
+  const tx = x + ics.length * 54 + (ics.length ? 8 : 0);
   T(`gh-${pid}`, tx, y + 4, x + CW - tx, 40, tp ? '' : pageTitle.get(pid) ?? pid, 24, { weight: 700, valign: 'middle', link: pid, ...(tp && { bind: { topic: tp.id, field: 'title' } }) });
   y += HEAD;
   for (const [label, list, color] of [['Must hold', must, INK], ['To try', tryIt, '#b4532a']] as const) {
@@ -284,4 +285,10 @@ const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => reach(e, 'y', 'h') + 
 const keptGuards = ours ? write(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN) : 0;
 console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new) in ${lanes.length} topic columns, ${links.length} links${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
 console.log(ours ? `${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}` : `${gfile} is a page of yours (its kicker isn't "Guards"): left alone, no guards page drawn. Rename it to get one.`);
+// Columns whose heads moved since the last draw (a topic before them gained its first box): boxes kept where they were
+// moved stay put, so say which columns no longer sit over them
+const oldX = new Map((old?.elements ?? []).map((e) => [e.id, (e as unknown as { x?: number }).x]));
+const moved = relayout ? [] : laneEls.filter((e) => /^lane-.+$/.test(e.id) && e.type === 'text' && oldX.has(e.id) && oldX.get(e.id) !== e.x)
+  .map((e) => (e.id === 'lane-none' ? 'No topic' : topicById.get(e.id.slice(5))?.title ?? e.id));
+if (moved.length) console.log(`Columns moved since the last draw: ${moved.join(', ')}. Boxes you placed stay where they are; move them under their column's head, or run with --relayout (it moves every box).`);
 if (columnsBefore) console.log(`The boxes kept where they were are from before the topic columns: run again with --relayout to put them in their columns (it moves boxes you placed by hand too).`);
