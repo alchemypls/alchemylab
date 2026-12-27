@@ -61,7 +61,9 @@ same rule as topics: never promote one yourself. Give every link an `id` (`<from
 **The shape page** (`pages/shape.json`) draws it, and **the guards page** (`pages/guards.json`) its guards:
 `npm run -s shape:draw -- <bible>` writes both. On the shape page each box sits in the column of the topic that
 defines it (the topic's icon and title at the head, linked to its page), on its row in the flow, with its kind's icon;
-the guards page groups every guard under its topic, what must hold (decisions) apart from what's to try (leanings).
+the guards page groups every guard under the page it's on (headed by its topic's icon and title, or the page's title
+when topics share it), what must hold (decisions) apart from what's to try (leanings). A `pages/guards.json` the script
+didn't draw stops it before either page is written: ask the user to rename theirs.
 Every word on them is bound to the data, so text edits (yours or the user's on the canvas) show at once; run it again
 when the structure changes (a kind, thing or link added or removed, a guard set, an icon given). Boxes the user moved
 stay put (`--relayout` puts them all back in their columns: ask first), and their own additions are kept. The
