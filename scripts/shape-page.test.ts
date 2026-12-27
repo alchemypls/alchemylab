@@ -36,6 +36,18 @@ describe('shape:draw', () => {
     const overlaps = rs.flatMap((a, i) => rs.slice(i + 1).filter((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map((b) => `${a.id} on ${b.id}`));
     expect(overlaps).toEqual([]);
   });
+  it('a new box also stays clear of shapes the user drew, and a kept box on one is questioned, not moved', () => {
+    // The user's rect at 1400,740: the first row below fresh's taken slot. And a kept box (a7) moved onto the user's note.
+    const page = JSON.parse(readFileSync(file, 'utf8'));
+    page.elements = page.elements.filter((e: { id: string }) => e.id !== 'n-fresh' && !e.id.startsWith('n-fresh-') && !e.id.includes('-fresh'));
+    page.elements.push({ id: 'my-box', type: 'rect', name: 'my box', x: 1400, y: 740, w: 260, h: 84 }, { id: 'my-note', type: 'text', x: 2180, y: 340, w: 200, h: 40, text: 'note' });
+    writeFileSync(file, JSON.stringify(page));
+    const out = draw().toString();
+    const fresh = rects().find((r) => r.id === 'n-fresh')!;
+    expect(fresh).toMatchObject({ x: 1400, y: 940 });   // past kept (540) and the user's rect (740)
+    expect(rects().find((r) => r.id === 'n-a7')).toMatchObject({ x: 2180, y: 340 });   // the user's edit stays
+    expect(out).toContain('Check: a7 sits on your my-note');
+  });
   it('a re-run with no new boxes moves nothing', () => {
     draw();   // the page as a first run leaves it, whether or not the test above ran
     const before = rects();

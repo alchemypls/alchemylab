@@ -5,8 +5,9 @@
 // bound text on the canvas edits the data: box titles → kinds and things, arrow labels → links, guard lines → their
 // knowledge entries. Run it again when the shape's STRUCTURE changes (a kind, thing or link added or removed, a guard
 // set): boxes already on the page keep where they were moved, a new one takes its slot in a layered layout (below),
-// moved down a row at a time until it clears every box on the page, and anything the user added that this script
-// doesn't own stays. Relative imports only (runs via jiti).
+// moved down a row at a time until it clears every box on the page and every shape the user drew, and anything the
+// user added that this script doesn't own stays where it is (one sitting on a box is named, never moved). Relative
+// imports only (runs via jiti).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
@@ -28,6 +29,13 @@ const links = (doc.links ?? []).filter((l): l is Link & { id: string } => !!l.id
 const unnamedLinks = (doc.links ?? []).length - links.length;
 const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
 const oldEl = new Map((old?.elements ?? []).map((e) => [e.id, e as unknown as Record<string, number>]));
+// What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept
+const OWN = /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/;
+// The user's own shapes with a box on the page (not lines or pen strokes, not shapes laid in a plane): new boxes keep
+// clear of them too, and they're never moved
+const drawn = (old?.elements ?? []).map((e) => e as unknown as Record<string, unknown>)
+  .filter((e) => !OWN.test(e.id as string) && !e.plane && ['x', 'y', 'w', 'h'].every((k) => typeof e[k] === 'number'))
+  .map((e) => ({ id: e.id as string, name: (e.name as string) || (e.id as string), x: e.x as number, y: e.y as number, w: e.w as number, h: e.h as number }));
 
 type El = Record<string, unknown> & { id: string; type: string };
 const els: El[] = [];
@@ -100,8 +108,9 @@ if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) 
     }
   }
   const gap = cols > 1 ? Math.min(360, (GRAPH_W - NW) / (cols - 1)) : 0, rowH = 200;
-  // A new box never lands on one already there (kept or new): while it would, it moves down a row
-  const hits = (x: number, y: number) => Array.from(box.values()).some((b) => x < b.x + NW + 16 && b.x < x + NW + 16 && y < b.y + NH + 16 && b.y < y + NH + 16);
+  // A new box never lands on one already there (kept or new) or on a shape the user drew: while it would, it moves down a row
+  const hits = (x: number, y: number) => [...Array.from(box.values()).map((b) => ({ ...b, w: NW, h: NH })), ...drawn]
+    .some((b) => x < b.x + b.w + 16 && b.x < x + NW + 16 && y < b.y + b.h + 16 && b.y < y + NH + 16);
   layers.forEach((l, c) => l.forEach((n, r) => {
     if (box.has(n)) return;
     const x = Math.round(80 + c * gap);
@@ -214,8 +223,6 @@ guards.forEach(({ page, k }, i) => {
 });
 const H = Math.max(1080, GY + 70 + per * GH + 56);
 
-// What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept
-const OWN = /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/;
 const kept = (old?.elements ?? []).filter((e) => !OWN.test(e.id));
 const page = {
   ...(old ?? {}), title: old?.title ?? 'The Shape', kicker: 'Shape', updated: new Date().toISOString().slice(0, 10),
@@ -225,3 +232,7 @@ const { errors } = validatePage(page);
 if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exit(1); }
 writeFileSync(file, JSON.stringify(page, null, 2) + '\n');
 console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new), ${links.length} links, ${all.length} in the kinds tree, ${guards.length} guards${kept.length ? `, ${kept.length} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
+// The user's edits are kept as they are; where one now sits on a box, say so and leave it to them
+for (const [id, b] of Array.from(box)) for (const d of drawn) {
+  if (b.x < d.x + d.w && d.x < b.x + NW && b.y < d.y + d.h && d.y < b.y + NH) console.log(`Check: ${id} sits on your ${d.name}; both left where they are.`);
+}
