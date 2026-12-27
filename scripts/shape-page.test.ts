@@ -61,16 +61,22 @@ describe('shape:draw', () => {
     expect(elements().some((e) => /^(k|t)-/.test(e.id))).toBe(false);   // no kinds list: boxes and arrows only
   });
   it('a new box also stays clear of shapes the user drew, and a kept box on one is questioned, not moved', () => {
-    // The user's rect at 1400,740: the first row below fresh's taken slot. And a kept box (a7) moved onto the user's note.
+    // raw is new again; its row's slot (80,550) is the user's rect. And the user's label put on view's box.
+    draw();   // the page as a first run leaves it, whether or not the tests above ran
     const page = JSON.parse(readFileSync(file, 'utf8'));
-    page.elements = page.elements.filter((e: { id: string }) => e.id !== 'n-fresh' && !e.id.startsWith('n-fresh-') && !e.id.includes('-fresh'));
-    page.elements.push({ id: 'my-box', type: 'rect', name: 'my box', x: 1400, y: 740, w: 260, h: 84 }, { id: 'my-note', type: 'text', x: 2180, y: 340, w: 200, h: 40, text: 'note' });
+    page.elements = page.elements.filter((e: { id: string; group?: string }) => e.group !== 'node-raw' && e.id !== 'n-raw');
+    page.elements.push({ id: 'my-box', type: 'rect', name: 'my box', x: 80, y: 550, w: 260, h: 84 });
+    const view = page.elements.find((e: { id: string }) => e.id === 'n-view');
+    page.elements.push({ id: 'my-label', type: 'text', x: view.x + 10, y: view.y + 10, w: 200, h: 40, text: 'note' });
     writeFileSync(file, JSON.stringify(page));
-    const out = draw().toString();
-    const fresh = rects().find((r) => r.id === 'n-fresh')!;
-    expect(fresh).toMatchObject({ x: 1400, y: 940 });   // past kept (540) and the user's rect (740)
-    expect(rects().find((r) => r.id === 'n-a7')).toMatchObject({ x: 2180, y: 340 });   // the user's edit stays
-    expect(out).toContain('Check: a7 sits on your my-note');
+    const out = draw();
+    expect(rects().find((r) => r.id === 'n-raw')).toMatchObject({ x: 80, y: 890 });   // its row (550) is the user's rect, 720 is row's
+    expect(el('my-box')).toMatchObject({ x: 80, y: 550 });                              // the user's edits stay
+    expect(rects().find((r) => r.id === 'n-view')).toMatchObject({ x: view.x, y: view.y });
+    expect(out).toContain('Check: view sits on your my-label');
+    const after = JSON.parse(readFileSync(file, 'utf8'));   // the shapes go, so the tests after this one start as before
+    after.elements = after.elements.filter((e: { id: string }) => e.id !== 'my-box' && e.id !== 'my-label');
+    writeFileSync(file, JSON.stringify(after));
   });
   it('a shape turned or laid in a plane is kept clear of by what it covers, and kept boxes on each other are questioned', () => {
     // kept moves out of fresh's slot (1400,540), so only the user's shape is in the way. a6 is moved onto a5.
