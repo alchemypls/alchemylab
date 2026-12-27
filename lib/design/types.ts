@@ -146,6 +146,7 @@ export interface DesignPage {
   size?:      { width: number; height: number };  // vector page only; default ARTBOARD. Large for big maps
   grid?:      { cell?: number; flat?: boolean };  // vector page only; placement grid new floor zones land on. Default 32px, isometric
   layers?:    VLayer[];  // vector page only; named layers, bottom to top (lib/design/layers.ts). Default one layer
+  drawnBy?:   'ai';      // drawn by a script (shape:draw) that marks its elements `by: "ai"`: on this page only marked ones are its own
 }
 
 // A vector page can be larger than the standard artboard. Block pages are always the artboard.

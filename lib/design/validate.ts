@@ -46,6 +46,7 @@ export function validatePage(raw: unknown, ctx?: BibleContext): Issues {
   if (!isObj(raw)) return { errors: ['page is not an object'], warnings };
   if (!isStr(raw.title) || !raw.title.trim()) errors.push('title: required string');
   if (!Array.isArray(raw.blocks)) return { errors: [...errors, 'blocks: required array'], warnings };
+  if (raw.drawnBy !== undefined && raw.drawnBy !== 'ai') errors.push('drawnBy: "ai" (drawn by a script) or left out');
 
   const kIds = new Set<string>();
   if (raw.knowledge !== undefined) {

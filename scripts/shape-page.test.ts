@@ -181,6 +181,34 @@ describe('shape:draw', () => {
     gAfter.elements = gAfter.elements.filter((e: { id: string }) => e.id !== 'gh-notes' && e.id !== 'my-title');
     writeFileSync(file, JSON.stringify(after)); writeFileSync(gfile, JSON.stringify(gAfter));
   });
+  it('names count once: a marked page with every mark deleted keeps what is left; Shape\'s own guards get a card', () => {
+    draw();
+    const save = { shape: readFileSync(file, 'utf8'), guards: readFileSync(gfile, 'utf8') };
+    const shape = JSON.parse(save.shape), guards = JSON.parse(save.guards);
+    expect([shape.drawnBy, guards.drawnBy]).toEqual(['ai', 'ai']);
+    shape.elements = [{ id: 'lane-notes', type: 'rect', x: 2200, y: 380, w: 200, h: 100 }];   // the user deleted everything the script drew
+    shape.knowledge = [{ id: 'on-shape', kind: 'decision', text: 'A rule kept on Shape.', guard: true }];
+    guards.elements = [{ id: 'gh-notes', type: 'text', x: 56, y: 2000, w: 300, h: 40, text: 'my heading' }];
+    writeFileSync(file, JSON.stringify(shape)); writeFileSync(gfile, JSON.stringify(guards));
+    draw();
+    expect(el('lane-notes')).toMatchObject({ x: 2200, y: 380 });
+    expect(el('gh-notes', gfile)).toMatchObject({ text: 'my heading' });
+    expect(el('g-shape.1', gfile)).toMatchObject({ bind: { page: 'shape', knowledge: 'on-shape', field: 'text' } });
+    writeFileSync(file, save.shape); writeFileSync(gfile, save.guards);
+  });
+  it('on a page from before the mark, a label named like a box is not taken for one', () => {
+    const save = { shape: readFileSync(file, 'utf8'), guards: readFileSync(gfile, 'utf8'), bible: readFileSync(path.join(dir, 'bible.json'), 'utf8') };
+    const b = JSON.parse(save.bible);
+    b.kinds.push(kind('raw-t', 'store'));   // a new kind whose box id is an old page's title label for raw
+    writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
+    writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-raw', type: 'rect', x: 80, y: 550, w: 260, h: 84 }, { id: 'n-raw-t', type: 'text', x: 96, y: 562, w: 228, h: 30, text: '' }] }));
+    rmSync(gfile);
+    draw();
+    const rs = rects(), raw = rs.find((r) => r.id === 'n-raw')!, rawT = rs.find((r) => r.id === 'n-raw-t')!;
+    expect(raw).toMatchObject({ x: 80, y: 550 });
+    expect(rawT.x < raw.x + raw.w && raw.x < rawT.x + rawT.w && rawT.y < raw.y + raw.h && raw.y < rawT.y + rawT.h).toBe(false);
+    writeFileSync(file, save.shape); writeFileSync(gfile, save.guards); writeFileSync(path.join(dir, 'bible.json'), save.bible);
+  });
   it('links open the page they name, even when a topic has that name; a turned drawing counts in the page size', () => {
     const before = readFileSync(path.join(dir, 'bible.json'), 'utf8'), b = JSON.parse(before);
     b.topics.push(topic('guards', { page: 'read' }), topic('later', { page: 'store' }));   // "guards" opens read; store has two topics
