@@ -27,6 +27,14 @@ describe('duplicate', () => {
     const floor = duplicateElements(page([zone('z'), rect('lane', 10, 10, { on: 'z' })]), ['z', 'lane']);
     expect(el(floor.page, floor.ids[1]).on).toBe(floor.ids[0]);
   });
+
+  it('a copy of a piece a script drew is the user\'s: the mark stays on the original only (duplicate and paste)', () => {
+    const p = page([rect('n-raw', 0, 0, { by: 'ai' })]);
+    const dup = duplicateElements(p, ['n-raw']), pasted = pasteElements(p, copyElements(p, ['n-raw']));
+    expect(el(dup.page, 'n-raw').by).toBe('ai');
+    expect(el(dup.page, dup.ids[0]).by).toBeUndefined();
+    expect(el(pasted.page, pasted.ids[0]).by).toBeUndefined();
+  });
 });
 
 describe('copy and paste between pages', () => {

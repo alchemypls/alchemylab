@@ -38,14 +38,23 @@ const byId = new Map(all.map((k) => [k.id, k]));
 const links = (doc.links ?? []).filter((l): l is Link & { id: string } => !!l.id && byId.has(l.from) && byId.has(l.to));
 const unnamedLinks = (doc.links ?? []).length - links.length;
 const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
-const oldEl = new Map((old?.elements ?? []).map((e) => [e.id, e as unknown as Record<string, number>]));
-// What this script owns on the shape page; anything else (the user's own notes, arrows, pictures) is kept. g- and rule2
-// were the guards' when they were on this page: they're dropped, the guards page has them now.
-const OWN = /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)[-.]/;
+// Who made what: every element this script writes carries `by: "ai"`, and only those are its own, redrawn each run;
+// anything else (the user's own notes, arrows, pictures, and copies they made of its pieces: a copy drops the mark) is
+// kept and never moved. A page drawn before the mark has none: on that one redraw its elements are told apart by the
+// names this script gave them (`names`), and they're marked from then on.
+type Mine = (e: { id: string }) => boolean;
+const ownedBy = (prev: DesignPage | null, names: RegExp): Mine => {
+  const marked = (prev?.elements ?? []).some((e) => e.by === 'ai');
+  return marked ? (e) => (e as { by?: string }).by === 'ai' : (e) => names.test(e.id);
+};
+// The names it gave on the shape page, for a page without marks. g- and rule2 were the guards' when they were on this
+// page: they're dropped, the guards page has them now.
+const OWN = ownedBy(old, /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)[-.]/);
+const oldEl = new Map((old?.elements ?? []).filter(OWN).map((e) => [e.id, e as unknown as Record<string, number>]));   // the script's own, by id
 // The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
 // a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
 const oldAll = (old?.elements ?? []) as unknown as VElement[];
-const drawn = oldAll.filter((e) => !OWN.test(e.id) && e.type !== 'line' && e.type !== 'stroke')
+const drawn = oldAll.filter((e) => !OWN(e) && e.type !== 'line' && e.type !== 'stroke')
   .map((e) => ({ id: e.id, name: (e as { name?: string }).name || e.id, ...visualBounds(e, oldAll) }))
   .filter((d) => [d.x, d.y, d.w, d.h].every(Number.isFinite));
 
@@ -113,7 +122,7 @@ const W = Math.max(1920, MARGIN * 2 + lanes.length * LANE_W);   // the header's;
 const relayout = process.argv.includes('--relayout');
 const box = new Map<string, { x: number; y: number }>();
 if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) box.set(id, { x: o.x, y: o.y }); }   // kept where they were moved
-const columnsBefore = !relayout && old && box.size && !(old.elements ?? []).some((e) => /^lane[-.]/.test(e.id));
+const columnsBefore = !relayout && old && box.size && !(old.elements ?? []).filter(OWN).some((e) => /^lane[-.]/.test(e.id));
 // New boxes go down their topic's column, each on the row of its rank: its longest path from a box nothing points at (a
 // cycle's back edge ignored), so what feeds a box sits above it. Two of one column on one row: the later moves down.
 {
@@ -236,7 +245,7 @@ const extent = (all: Record<string, unknown>[]) => (e: Record<string, unknown>, 
   const b = visualBounds(e as unknown as VElement, all as unknown as VElement[]);
   return Number.isFinite(b[axis] + b[size]) ? b[axis] + b[size] : reach(e, axis, size);
 };
-const keptOn = (prev: DesignPage | null, own: RegExp) => (prev?.elements ?? []).filter((e) => !own.test(e.id)) as unknown as Record<string, unknown>[];
+const keptOn = (prev: DesignPage | null, own: Mine) => (prev?.elements ?? []).filter((e) => !own(e)) as unknown as Record<string, unknown>[];
 // Header last, so the page's width is known; the columns' bands go behind everything
 const graphEls = els;
 els = [];
@@ -248,11 +257,14 @@ const H = Math.max(1080, graphBottom + 40, ...keptShapeEls.map((e) => far(e, 'y'
 const WIDE = Math.max(W, ...keptShapeEls.map((e) => far(e, 'x', 'w') + MARGIN), ...Array.from(box.values()).map((b) => b.x + NW + MARGIN));
 
 // A page as it will be written, checked; nothing is written until both pages pass
-const build = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: RegExp) => {
-  const kept = (prev?.elements ?? []).filter((e) => !own.test(e.id));
+const build = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: Mine) => {
+  const kept = (prev?.elements ?? []).filter((e) => !own(e));
+  // an element of the user's with an id this script writes: say which, rather than fail on a duplicate id
+  const taken = kept.filter((e) => elements.some((x) => x.id === e.id)).map((e) => e.id);
+  if (taken.length) { console.error(`${f}: not written, nor the other page: your ${taken.length > 1 ? 'elements' : 'element'} ${taken.join(', ')} ${taken.length > 1 ? 'have ids' : 'has an id'} this script draws. Give ${taken.length > 1 ? 'them' : 'it'} another id, then run again.`); process.exit(1); }
   const page = {
     ...(prev ?? {}), title: prev?.title ?? title, kicker, updated: new Date().toISOString().slice(0, 10),
-    background: prev?.background ?? PAPER, size, blocks: [], elements: [...elements, ...kept],
+    background: prev?.background ?? PAPER, size, blocks: [], elements: [...elements.map((e) => ({ ...e, by: 'ai' })), ...kept],
   } as unknown as DesignPage;
   const { errors } = validatePage(page);
   if (errors.length) { console.error(`${f}: not written, nor the other page:\n${errors.slice(0, 5).join('\n')}`); process.exit(1); }
@@ -272,10 +284,13 @@ for (const pid of Array.from(new Set([...topicPages, ...otherPages]))) {
   (pg.knowledge ?? []).filter((k) => k.guard).forEach((k, n) => guards.push({ page: pid, k, n: n + 1 }));
 }
 const gOld: DesignPage | null = existsSync(gfile) ? JSON.parse(readFileSync(gfile, 'utf8')) : null;
-// A guards page is this script's when it drew it: kicker Guards, no blocks or knowledge of its own (this script writes
-// none), and its heads or its "no guards yet" line on it. Anyone else's page by that name stops the drawing before either
-// page is written: the Shape page links to guards.json, so the guards have nowhere else to go.
-if (gOld && !(gOld.kicker === 'Guards' && !gOld.blocks?.length && !gOld.knowledge?.length && (gOld.elements ?? []).some((e) => /^gh-|^guards-none$/.test(e.id)))) {
+// A guards page is this script's when it drew it: elements marked as its own on it (before the mark: kicker Guards and
+// its heads or its "no guards yet" line), and no blocks or knowledge (this script writes none). Anyone else's page by
+// that name stops the drawing before either page is written: the Shape page links to guards.json, so the guards have
+// nowhere else to go.
+const gEls = gOld?.elements ?? [];
+const gDrawn = gEls.some((e) => e.by === 'ai') || (gOld?.kicker === 'Guards' && gEls.some((e) => /^gh-|^guards-none$/.test(e.id)));
+if (gOld && !(gDrawn && !gOld.blocks?.length && !gOld.knowledge?.length)) {
   console.error(`${gfile} is a page this script didn't draw: nothing written. Rename or move it, then run again; the guards page is drawn there.`);
   process.exit(1);
 }
@@ -320,7 +335,7 @@ if (!guards.length) T('guards-none', MARGIN, 270, 1200, 40, 'No guards yet: a kn
 const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
 const shapePage = build(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
-const GOWN = /^(title|back|summary|rule|guards-none)$|^(g|gh)-/;
+const GOWN = ownedBy(gOld, /^(title|back|summary|rule|guards-none)$|^(g|gh)-/);
 const gfar = extent((gOld?.elements ?? []) as unknown as Record<string, unknown>[]);
 const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'x', 'w') + MARGIN));
 const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);
@@ -330,7 +345,7 @@ console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n
 console.log(`${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}`);
 // Columns whose heads moved since the last draw (a topic before them gained its first box): boxes kept where they were
 // moved stay put, so say which columns no longer sit over them
-const oldX = new Map((old?.elements ?? []).map((e) => [e.id, (e as unknown as { x?: number }).x]));
+const oldX = new Map((old?.elements ?? []).filter(OWN).map((e) => [e.id, (e as unknown as { x?: number }).x]));
 const moved = relayout ? [] : laneEls.filter((e) => e.type === 'text' && oldX.has(e.id) && oldX.get(e.id) !== e.x)
   .map((e) => (e.id === 'lane.none' ? 'No topic' : topicById.get(e.id.slice(5))?.title ?? e.id));
 if (moved.length) console.log(`Columns moved since the last draw: ${moved.join(', ')}. Boxes you placed stay where they are; move them under their column's head, or run with --relayout (it moves every box).`);
