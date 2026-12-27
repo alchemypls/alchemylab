@@ -7,8 +7,10 @@
 // guard lines → their knowledge entries. A kind's or topic's `icon` (a vault asset) is placed in its box and at the
 // head of its column; a thing without one takes its kind's, a kind its parent's. Run it again when the shape's
 // STRUCTURE changes (a kind, thing or link added or removed, a guard set): boxes already on the page keep where they
-// were moved, a new one goes to its topic's column, on its row in the flow or the first below it that clears every box, and
-// anything the user added that this script doesn't own stays. `--relayout` puts every box back in its column.
+// were moved, a new one goes to its topic's column, on its row in the flow or the first below it that clears every box
+// and every shape the user drew, and
+// anything the user added that this script doesn't own stays where it is (one sitting on a box is named, never moved).
+// `--relayout` puts every box back in its column.
 // Relative imports only (runs via jiti).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
@@ -31,6 +33,14 @@ const links = (doc.links ?? []).filter((l): l is Link & { id: string } => !!l.id
 const unnamedLinks = (doc.links ?? []).length - links.length;
 const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
 const oldEl = new Map((old?.elements ?? []).map((e) => [e.id, e as unknown as Record<string, number>]));
+// What this script owns on the shape page; anything else (the user's own notes, arrows, pictures) is kept. g- and rule2
+// were the guards' when they were on this page: they're dropped, the guards page has them now.
+const OWN = /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)-/;
+// The user's own shapes with a box on the page (not lines or pen strokes, not shapes laid in a plane): new boxes keep
+// clear of them too, and they're never moved
+const drawn = (old?.elements ?? []).map((e) => e as unknown as Record<string, unknown>)
+  .filter((e) => !OWN.test(e.id as string) && !e.plane && ['x', 'y', 'w', 'h'].every((k) => typeof e[k] === 'number'))
+  .map((e) => ({ id: e.id as string, name: (e.name as string) || (e.id as string), x: e.x as number, y: e.y as number, w: e.w as number, h: e.h as number }));
 
 type El = Record<string, unknown> & { id: string; type: string };
 let els: El[] = [];
@@ -108,8 +118,9 @@ const columnsBefore = !relayout && old && box.size && !(old.elements ?? []).some
     return rank.get(n)!;
   };
   nodes.forEach(rankOf);
-  // A new box never lands on one already there (kept or new): while it would, it moves down a row
-  const hits = (x: number, y: number) => Array.from(box.values()).some((b) => x < b.x + NW + 16 && b.x < x + NW + 16 && y < b.y + NH + 16 && b.y < y + NH + 16);
+  // A new box never lands on one already there (kept or new) or on a shape the user drew: while it would, it moves down a row
+  const hits = (x: number, y: number) => [...Array.from(box.values()).map((b) => ({ ...b, w: NW, h: NH })), ...drawn]
+    .some((b) => x < b.x + b.w + 16 && b.x < x + NW + 16 && y < b.y + b.h + 16 && b.y < y + NH + 16);
   for (const t of lanes) {
     const col = nodes.filter((n) => topicOf(n) === t).sort((a, b) => rankOf(a) - rankOf(b) || roots.indexOf(root(a)) - roots.indexOf(root(b)) || nodes.indexOf(a) - nodes.indexOf(b));
     for (const n of col) {
@@ -205,13 +216,10 @@ const graphEls = els;
 els = [];
 header('The Shape', 'What the project is made of, for agents. Each box is a kind (a sort of thing; its “is a” under the name) or a thing (◆, only ever one), in the column of the topic that defines it; the arrows are links, how they act on each other. The rules the build must hold are on the Guards page. The words here are the data: edit them and bible.json and the topic pages change.', [['← Overview', 'index'], ['Guards →', 'guards']], W);
 const shapeEls = [...laneEls, ...els, ...graphEls];
-const keptShapeEls = keptOn(old, /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)-/);
+const keptShapeEls = keptOn(old, OWN);
 const H = Math.max(1080, graphBottom + 40, ...keptShapeEls.map((e) => reach(e, 'y', 'h') + 40));
 const WIDE = Math.max(W, ...keptShapeEls.map((e) => reach(e, 'x', 'w') + MARGIN), ...Array.from(box.values()).map((b) => b.x + NW + MARGIN));
 
-// What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept. g- and rule2 were
-// the guards' when they were on this page: they're dropped, the guards page has them now.
-const OWN = /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)-/;
 const write = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: RegExp) => {
   const kept = (prev?.elements ?? []).filter((e) => !own.test(e.id));
   const page = {
@@ -292,3 +300,7 @@ const moved = relayout ? [] : laneEls.filter((e) => /^lane-.+$/.test(e.id) && e.
   .map((e) => (e.id === 'lane-none' ? 'No topic' : topicById.get(e.id.slice(5))?.title ?? e.id));
 if (moved.length) console.log(`Columns moved since the last draw: ${moved.join(', ')}. Boxes you placed stay where they are; move them under their column's head, or run with --relayout (it moves every box).`);
 if (columnsBefore) console.log(`The boxes kept where they were are from before the topic columns: run again with --relayout to put them in their columns (it moves boxes you placed by hand too).`);
+// The user's edits are kept as they are; where one now sits on a box, say so and leave it to them
+for (const [id, b] of Array.from(box)) for (const d of drawn) {
+  if (b.x < d.x + d.w && d.x < b.x + NW && b.y < d.y + d.h && d.y < b.y + NH) console.log(`Check: ${id} sits on your ${d.name}; both left where they are.`);
+}
