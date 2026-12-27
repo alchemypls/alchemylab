@@ -1,24 +1,24 @@
-// Draws a bible's shape page (pages/shape.json) from its data: the links as a graph, the kinds tree, the guards.
-//   npm run shape:draw -- <bible>
+// Draws a bible's shape page (pages/shape.json) from its data: the links as a graph, one column per topic, and the
+// kinds tree; and its guards page (pages/guards.json): every guard, grouped by the page it's on.
+//   npm run shape:draw -- <bible> [--relayout]
 //
-// Everything that comes from the data is bound to it (lib/design/bind.ts), so the page follows the data and editing a
-// bound text on the canvas edits the data: box titles → kinds and things, arrow labels → links, guard lines → their
-// knowledge entries. Run it again when the shape's STRUCTURE changes (a kind, thing or link added or removed, a guard
-// set): boxes already on the page keep where they were moved, a new one takes its slot in a layered layout (below),
-// moved down a row at a time until it clears every box on the page and every shape the user drew (lines and pen strokes
-// aside; turned or in a plane, by what it covers), and anything the user added that this script doesn't own stays where
-// it is (one sitting on a box, or two boxes on each other, are named, never moved). Relative
-// imports only (runs via jiti).
+// Everything that comes from the data is bound to it (lib/design/bind.ts), so the pages follow the data and editing a
+// bound text on the canvas edits the data: column heads → topics, box titles → kinds and things, arrow labels → links,
+// guard lines → their knowledge entries. A kind's or topic's `icon` (a vault asset) is placed in its box and at the
+// head of its column; a thing without one takes its kind's, a kind its parent's. Run it again when the shape's
+// STRUCTURE changes (a kind, thing or link added or removed, a guard set): boxes already on the page keep where they
+// were moved, a new one goes to its topic's column, on its row in the flow or the first below it that clears every box, and
+// anything the user added that this script doesn't own stays. `--relayout` puts every box back in its column.
+// Relative imports only (runs via jiti).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
-import type { Bible, DesignPage, Kind, Knowledge, Link, Thing } from '../lib/design/types';
+import type { Bible, DesignPage, Kind, Knowledge, Link, Thing, Topic } from '../lib/design/types';
 import { validateBible, validatePage } from '../lib/design/validate';
-import { visualBounds, type VElement } from '../lib/design/vector';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: shape:draw -- <bible>'); process.exit(1); }
-const dir = path.join('design', bible), file = path.join(dir, 'pages', 'shape.json');
+const dir = path.join('design', bible), file = path.join(dir, 'pages', 'shape.json'), gfile = path.join(dir, 'pages', 'guards.json');
 const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible;
 { // a broken shape (an `is` loop, a link to nothing) can't be drawn: say what's wrong, as design:check would
   const bad = validateBible(doc).errors;
@@ -31,17 +31,9 @@ const links = (doc.links ?? []).filter((l): l is Link & { id: string } => !!l.id
 const unnamedLinks = (doc.links ?? []).length - links.length;
 const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
 const oldEl = new Map((old?.elements ?? []).map((e) => [e.id, e as unknown as Record<string, number>]));
-// What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept
-const OWN = /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/;
-// The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
-// a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
-const oldAll = (old?.elements ?? []) as unknown as VElement[];
-const drawn = oldAll.filter((e) => !OWN.test(e.id) && e.type !== 'line' && e.type !== 'stroke')
-  .map((e) => ({ id: e.id, name: (e as { name?: string }).name || e.id, ...visualBounds(e, oldAll) }))
-  .filter((d) => [d.x, d.y, d.w, d.h].every(Number.isFinite));
 
 type El = Record<string, unknown> & { id: string; type: string };
-const els: El[] = [];
+let els: El[] = [];
 const isThing = (id: string) => 'of' in byId.get(id)!;
 const parent = (id: string) => { const k = byId.get(id)!; return 'of' in k ? k.of : k.is; };
 const root = (id: string): string => { let r = id; for (let p = parent(r); p && byId.has(p); p = parent(r)) r = p; return r; };
@@ -60,24 +52,44 @@ const T = (id: string, x: number, y: number, w: number, h: number, text: string,
   els.push({ id, type: 'text', x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), text, size, ...extra });
 const titleOf = (id: string) => byId.get(id)!.title.toLowerCase();
 
-// ── header ──
-const W = 2880;
-T('title', 56, 36, 1500, 82, 'The Shape', 60, { weight: 600, font: 'serif' });
-T('back', 2480, 52, 344, 40, '← Overview', 20, { weight: 600, align: 'right', valign: 'middle', link: 'index' });
-T('summary', 56, 120, 2200, 90, 'What the project is made of, for agents. Kinds are the taxonomy (what sorts exist, nested by “is a”), things the one-offs (◆, only ever one), links the ontology (how they act on each other), guards the rules the build must hold and test. The words here are the data: edit them and bible.json and the topic pages change.', 20, { color: MUTED });
-els.push({ id: 'rule', type: 'line', name: 'header rule', from: { x: 56, y: 236 }, to: { x: 2824, y: 236 }, stroke: INK, strokeWidth: 3, arrow: 'none' });
+// A box's topic: its own, else its kind's (a thing) or its parent's; '' when none says
+const topicOf = (id: string): string => {
+  for (let k: Kind | Thing | undefined = byId.get(id), n = 0; k && n < 50; k = byId.get(parent(k.id) ?? ''), n++) if (k.topic) return k.topic;
+  return '';
+};
+// A box's icon: its own, else its kind's or parent's, as the topic
+const iconOf = (id: string): string | undefined => {
+  for (let k: Kind | Thing | undefined = byId.get(id), n = 0; k && n < 50; k = byId.get(parent(k.id) ?? ''), n++) if (k.icon) return k.icon;
+  return undefined;
+};
+const topicById = new Map<string, Topic>(doc.topics.map((t) => [t.id, t]));
+const pageTopic = new Map<string, Topic>(doc.topics.filter((t) => t.page).map((t) => [t.page!, t]));
+const icon = (id: string, name: string, asset: string, x: number, y: number, size: number, extra: Record<string, unknown> = {}) =>
+  els.push({ id, type: 'asset', name, asset, x: Math.round(x), y: Math.round(y), w: size, h: size, ...extra });
 
-// ── the links, as a graph ──
-T('links-label', 56, 256, 800, 30, 'Links: how kinds and things act on each other', 19, { weight: 700, color: MUTED, caps: true });
-const ROW0 = 340, NW = 260, NH = 84, GRAPH_W = 1800;
+// ── header ──
+const MARGIN = 56;
+const header = (title: string, summary: string, links: [string, string][], W: number) => {
+  T('title', MARGIN, 36, 1500, 82, title, 60, { weight: 600, font: 'serif' });
+  links.forEach(([text, to], i) => T(i ? 'guards-link' : 'back', W - MARGIN - 344 - i * 364, 52, 344, 40, text, 20, { weight: 600, align: 'right', valign: 'middle', link: to }));
+  T('summary', MARGIN, 120, Math.min(2200, W - 2 * MARGIN), 90, summary, 20, { color: MUTED });
+  els.push({ id: 'rule', type: 'line', name: 'header rule', from: { x: MARGIN, y: 236 }, to: { x: W - MARGIN, y: 236 }, stroke: INK, strokeWidth: 3, arrow: 'none' });
+};
+
+// ── the links, as a graph: one column per topic ──
+const NW = 260, NH = 84, LANE_W = NW + 120, LANE_Y = 300, ROW0 = 380, ROW_H = 170;
 const nodes = Array.from(new Set(links.flatMap((l) => [l.from, l.to])));
+const lanes = [...doc.topics.map((t) => t.id).filter((t) => nodes.some((n) => topicOf(n) === t)), ...(nodes.some((n) => !topicOf(n)) ? [''] : [])];
+const laneX = (t: string) => MARGIN + lanes.indexOf(t) * LANE_W;
+const W = Math.max(1920, MARGIN * 2 + lanes.length * LANE_W);
 const relayout = process.argv.includes('--relayout');
 const box = new Map<string, { x: number; y: number }>();
 if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) box.set(id, { x: o.x, y: o.y }); }   // kept where they were moved
-// New boxes: a layered layout. Each box's column is its longest path from a box nothing points at (arrows run left to
-// right; a cycle's back edge is ignored), and each column is ordered by where its neighbours sit, so arrows stay short.
+const columnsBefore = !relayout && old && box.size && !(old.elements ?? []).some((e) => e.id.startsWith('lane-'));
+// New boxes go down their topic's column, each on the row of its rank: its longest path from a box nothing points at (a
+// cycle's back edge ignored), so what feeds a box sits above it. Two of one column on one row: the later moves down.
 {
-  const out = new Map<string, string[]>(nodes.map((n) => [n, []])), inn = new Map<string, string[]>(nodes.map((n) => [n, []]));
+  const inn = new Map<string, string[]>(nodes.map((n) => [n, []]));
   const back = new Set<string>(), state = new Map<string, 1 | 2>();
   const dfs = (n: string) => {
     state.set(n, 1);
@@ -89,46 +101,51 @@ if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) 
   };
   for (const n of nodes) if (!links.some((l) => l.to === n)) dfs(n);
   for (const n of nodes) if (!state.has(n)) dfs(n);
-  for (const l of links) if (!back.has(l.id)) { out.get(l.from)!.push(l.to); inn.get(l.to)!.push(l.from); }
+  for (const l of links) if (!back.has(l.id)) inn.get(l.to)!.push(l.from);
   const rank = new Map<string, number>();
   const rankOf = (n: string): number => {
     if (!rank.has(n)) rank.set(n, Math.max(0, ...inn.get(n)!.map((p) => rankOf(p) + 1)));
     return rank.get(n)!;
   };
   nodes.forEach(rankOf);
-  const cols = Math.max(...Array.from(rank.values())) + 1;
-  const layers: string[][] = Array.from({ length: cols }, () => []);
-  for (const n of nodes) layers[rank.get(n)!].push(n);
-  layers.forEach((l) => l.sort((a, b) => roots.indexOf(root(a)) - roots.indexOf(root(b))));
-  const pos = (n: string) => layers[rank.get(n)!].indexOf(n);
-  for (let sweep = 0; sweep < 6; sweep++) {
-    const idx = layers.map((_, i) => i), order = sweep % 2 ? idx.reverse() : idx;
-    for (const c of order) {
-      const near = (n: string) => [...inn.get(n)!, ...out.get(n)!].map(pos);
-      const bary = (n: string) => { const ps = near(n); return ps.length ? ps.reduce((x, y) => x + y, 0) / ps.length : pos(n); };
-      const keyed = layers[c].map((n) => [n, bary(n)] as const);
-      layers[c] = keyed.sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+  // A new box never lands on one already there (kept or new): while it would, it moves down a row
+  const hits = (x: number, y: number) => Array.from(box.values()).some((b) => x < b.x + NW + 16 && b.x < x + NW + 16 && y < b.y + NH + 16 && b.y < y + NH + 16);
+  for (const t of lanes) {
+    const col = nodes.filter((n) => topicOf(n) === t).sort((a, b) => rankOf(a) - rankOf(b) || roots.indexOf(root(a)) - roots.indexOf(root(b)) || nodes.indexOf(a) - nodes.indexOf(b));
+    for (const n of col) {
+      if (box.has(n)) continue;
+      const x = laneX(t) + 24;
+      let y = ROW0 + rankOf(n) * ROW_H;   // its row is its place in the flow, so arrows run down, not through a row of boxes
+      while (hits(x, y)) y += ROW_H;
+      box.set(n, { x, y });
     }
   }
-  const gap = cols > 1 ? Math.min(360, (GRAPH_W - NW) / (cols - 1)) : 0, rowH = 200;
-  // A new box never lands on one already there (kept or new) or on a shape the user drew: while it would, it moves down a row
-  const hits = (x: number, y: number) => [...Array.from(box.values()).map((b) => ({ ...b, w: NW, h: NH })), ...drawn]
-    .some((b) => x < b.x + b.w + 16 && b.x < x + NW + 16 && y < b.y + b.h + 16 && b.y < y + NH + 16);
-  layers.forEach((l, c) => l.forEach((n, r) => {
-    if (box.has(n)) return;
-    const x = Math.round(80 + c * gap);
-    let y = ROW0 + r * rowH;
-    while (hits(x, y)) y += rowH;
-    box.set(n, { x, y });
-  }));
+}
+const graphBottom = Math.max(ROW0 + NH, ...Array.from(box.values()).map((b) => b.y + NH)) + 40;
+// The columns: a faint band each (every other one), its topic's icon and title at the head, linked to the topic's page
+const laneEls: El[] = [];
+{
+  const mark = els.length;
+  lanes.forEach((t, i) => {
+    const x = laneX(t), tp = topicById.get(t), ic = tp?.icon;
+    if (i % 2 === 0) els.push({ id: `lane-${t || 'none'}-bg`, type: 'rect', name: `column: ${tp?.title ?? 'no topic'}`, x, y: LANE_Y - 8, w: LANE_W, h: graphBottom - LANE_Y + 8, fill: '#ece5d8', radius: 12 });
+    if (ic) icon(`lane-${t}-icon`, `icon: ${tp?.title ?? t}`, ic, x + 16, LANE_Y, 44, tp?.page ? { link: tp.page } : {});
+    const tx = x + (ic ? 70 : 16);
+    if (tp) T(`lane-${t}`, tx, LANE_Y, x + LANE_W - 12 - tx, 44, '', 17, { weight: 700, valign: 'middle', bind: { topic: t, field: 'title' }, ...(tp.page && { link: tp.page }) });
+    else T('lane-none', tx, LANE_Y, x + LANE_W - 12 - tx, 44, 'No topic', 17, { weight: 700, valign: 'middle', color: MUTED });
+  });
+  laneEls.push(...els.splice(mark));
 }
 for (const id of nodes) {
-  const { x, y } = box.get(id)!, [stroke, tag] = colorOf(root(id)), k = byId.get(id)!, g = `node-${id}`;
+  const { x, y } = box.get(id)!, [stroke, tag] = colorOf(root(id)), k = byId.get(id)!, g = `node-${id}`, ic = iconOf(id);
   els.push({ id: `n-${id}`, type: 'rect', name: `${isThing(id) ? 'thing' : 'kind'}: ${titleOf(id)}`, x, y, w: NW, h: NH, fill: CARD, stroke, strokeWidth: 3, radius: 10, group: g });
-  if (isThing(id)) T(`n-${id}-g`, x + 16, y + 12, 22, 30, '◆', 21, { weight: 700, group: g });
-  T(`n-${id}-t`, x + (isThing(id) ? 40 : 16), y + 12, NW - (isThing(id) ? 56 : 32), 30, '', 21, { weight: 700, group: g, bind: { kind: id, field: 'title' } });
+  if (ic) icon(`n-${id}-i`, `icon: ${titleOf(id)}`, ic, x + 10, y + 14, 56, { group: g });
+  const tx = x + (ic ? 74 : 16);
+  if (isThing(id)) T(`n-${id}-g`, tx, y + 12, 22, 30, '◆', 21, { weight: 700, group: g });
+  const ttx = tx + (isThing(id) ? 24 : 0);
+  T(`n-${id}-t`, ttx, y + 12, x + NW - 12 - ttx, 30, '', ic ? 19 : 21, { weight: 700, group: g, bind: { kind: id, field: 'title' } });
   const p = parent(id), label = 'of' in k ? `one ${titleOf(k.of)}` : !p || p === root(id) ? root(id) : `${root(id)} · is a ${titleOf(p)}`;
-  T(`n-${id}-k`, x + 16, y + 46, NW - 32, 24, label, 13, { weight: 700, color: tag, caps: true, group: g });
+  T(`n-${id}-k`, tx, y + 46, x + NW - 12 - tx, 28, label, ic ? 11 : 13, { weight: 700, color: tag, caps: true, group: g });
 }
 // An arrow that would cross another box bends around it; its label sits on the curve's middle
 type P = { x: number; y: number };
@@ -149,7 +166,7 @@ const blocked = (a: string, b: string, bend: number) => {
   const at = curve(a, b, bend);
   for (let i = 1; i < 40; i++) {
     const p = at(i / 40);
-    if (p.y < 250) return true;   // over the header
+    if (p.y < LANE_Y + 52) return true;   // over the column heads
     for (const [id, q] of Array.from(box)) if (id !== a && id !== b && p.x > q.x - 6 && p.x < q.x + NW + 6 && p.y > q.y - 6 && p.y < q.y + NH + 6) return true;
   }
   return false;
@@ -163,11 +180,12 @@ links.forEach((l) => {
   const A = center(l.from), B = center(l.to);
   const at = (t: number): [number, number] => {
     const m = curve(l.from, l.to, bend)(t);
-    return bend ? [m.x - w / 2, m.y - LH / 2] : A.x === B.x ? [m.x + 8, m.y - LH / 2] : A.y === B.y ? [m.x - w / 2, m.y - LH - 8] : [m.x - w / 2, m.y - LH / 2];
+    return bend ? [m.x - w / 2, m.y - LH / 2] : A.x === B.x ? [m.x + 8, m.y - LH / 2] : A.y === B.y && Math.abs(A.x - B.x) - NW >= w + 16 ? [m.x - w / 2, m.y - LH - 8] : [m.x - w / 2, m.y - LH / 2];
   };
-  // The middle of its line, else the nearest spot along it clear of every box and every label placed so far
-  const level = !bend && A.y === B.y && A.x !== B.x;   // above a level line, between two boxes: no pill, so it never covers their corners
-  const covered = ([x, y]: [number, number]) => [...Array.from(box).filter(([id]) => !level || (id !== l.from && id !== l.to)).map(([, b]) => [b.x, b.y, NW, NH]), ...placed]
+  // The middle of its line, else the nearest spot along it clear of every box, the column heads and every label placed so far
+  const level = !bend && A.y === B.y && A.x !== B.x && Math.abs(A.x - B.x) - NW >= w + 16;   // above a level line with room between its boxes: no pill
+  const heads = lanes.map((t) => [laneX(t), LANE_Y - 8, LANE_W, 60]);
+  const covered = ([x, y]: [number, number]) => [...Array.from(box).filter(([id]) => !level || (id !== l.from && id !== l.to)).map(([, b]) => [b.x, b.y, NW, NH]), ...heads, ...placed]
     .reduce((sum, [bx, by, bw, bh]) => sum + Math.max(0, Math.min(x + w, bx + bw + 4) - Math.max(x, bx - 4)) * Math.max(0, Math.min(y + LH, by + bh + 4) - Math.max(y, by - 4)), 0);
   const along = [0.5, ...Array.from({ length: 10 }, (_, i) => [0.5 - (i + 1) * 0.04, 0.5 + (i + 1) * 0.04]).flat()].map(at);
   const spots = [...along, ...[-(LH + 6), LH + 6, -2 * (LH + 6), 2 * (LH + 6)].flatMap((dy) => along.map(([x, y]): [number, number] => [x, y + dy]))];   // on the line first, then just off it
@@ -175,72 +193,104 @@ links.forEach((l) => {
   placed.push([x, y, w, LH]);
   T(`l-${l.id}-t`, x, y, w, LH, '', 14, { weight: 600, color: INK, align: 'center', valign: level ? 'bottom' : 'middle', ...(!level && { bg: PAPER, bgShape: 'pill' }), bind: { link: l.id, field: 'rel' } });
 });
-const graphBottom = Math.max(ROW0 + 4 * 200 + NH, ...Array.from(box.values()).map((b) => b.y + NH));
+T('links-label', MARGIN, 256, 1200, 30, 'Links: how kinds and things act on each other, in a column per topic', 19, { weight: 700, color: MUTED, caps: true });
 
-// ── the kinds tree ──
-const KX = 1960;
-T('kinds-label', KX, 256, 420, 30, 'Kinds: what exists', 19, { weight: 700, color: MUTED, caps: true });
-T('kinds-key', KX + 440, 256, 424, 30, '◆ a thing: only ever one', 16, { color: MUTED, valign: 'middle' });
+// ── the kinds tree, under the graph: each root in the shortest column ──
+const KY = graphBottom + 56, KW = 440;
+els.push({ id: 'rule-kinds', type: 'line', name: 'kinds rule', from: { x: MARGIN, y: KY - 24 }, to: { x: W - MARGIN, y: KY - 24 }, stroke: INK, strokeWidth: 2, arrow: 'none' });
+T('kinds-label', MARGIN, KY, 420, 30, 'Kinds: what exists', 19, { weight: 700, color: MUTED, caps: true });
+T('kinds-key', MARGIN + 440, KY, 424, 30, '◆ a thing: only ever one', 16, { color: MUTED, valign: 'middle' });
 const kids = (id: string) => all.filter((k) => parent(k.id) === id);
-const half = Math.ceil(roots.length / 2), LINE = 23;
-let treeBottom = 0;
-[roots.slice(0, half), roots.slice(half)].forEach((col, ci) => {
-  let y = 300;
-  for (const r of col) {
-    const lines: { id: string; depth: number }[] = [];
-    const walk = (id: string, depth: number) => { for (const c of kids(id)) { lines.push({ id: c.id, depth }); walk(c.id, depth + 1); } };
-    walk(r, 0);
-    const [bar, tag] = colorOf(r), x = KX + ci * 440;
-    els.push({ id: `k-${r}-bar`, type: 'rect', name: `${r} color`, x, y: y + 4, w: 8, h: 26 + lines.length * LINE, fill: bar, radius: 4 });
-    T(`k-${r}`, x + 22, y, 400, 30, '', 20, { weight: 700, color: tag, caps: true, bind: { kind: r, field: 'title' } });
-    lines.forEach(({ id, depth }, i) => {
-      const ly = y + 32 + i * LINE, lx = x + 22 + Math.max(0, depth - 1) * 18 + (depth ? 4 : 0);
-      const glyph = `${depth ? '└ ' : ''}${isThing(id) ? '◆' : ''}`.trim();
-      const gw = glyph ? glyph.length * 11 + 4 + (glyph === '◆' ? 4 : 0) : 0, gx = lx + (glyph ? gw + 2 : 0);   // a lone ◆ is 1.05em: 18px at 17
-      if (glyph) T(`t-${id}-g`, lx, ly, gw, LINE, glyph, 17, { color: MUTED });
-      T(`t-${id}`, gx, ly, x + 420 - gx, LINE, '', 17, { bind: { kind: id, field: 'title' } });
-    });
-    y += 32 + lines.length * LINE + 30;
-  }
-  treeBottom = Math.max(treeBottom, y);
-});
+const LINE = 23, kcols = Math.max(1, Math.min(roots.length, Math.floor((W - 2 * MARGIN) / KW)));
+const colY = Array.from({ length: kcols }, () => KY + 44);
+for (const r of roots) {
+  const lines: { id: string; depth: number }[] = [];
+  const walk = (id: string, depth: number) => { for (const c of kids(id)) { lines.push({ id: c.id, depth }); walk(c.id, depth + 1); } };
+  walk(r, 0);
+  const ci = colY.indexOf(Math.min(...colY)), y = colY[ci];
+  const [bar, tag] = colorOf(r), x = MARGIN + ci * KW;
+  els.push({ id: `k-${r}-bar`, type: 'rect', name: `${r} color`, x, y: y + 4, w: 8, h: 26 + lines.length * LINE, fill: bar, radius: 4 });
+  T(`k-${r}`, x + 22, y, 400, 30, '', 20, { weight: 700, color: tag, caps: true, bind: { kind: r, field: 'title' } });
+  lines.forEach(({ id, depth }, i) => {
+    const ly = y + 32 + i * LINE, lx = x + 22 + Math.max(0, depth - 1) * 18 + (depth ? 4 : 0);
+    const glyph = `${depth ? '└ ' : ''}${isThing(id) ? '◆' : ''}`.trim();
+    const gw = glyph ? glyph.length * 11 + 4 + (glyph === '◆' ? 4 : 0) : 0, gx = lx + (glyph ? gw + 2 : 0);   // a lone ◆ is 1.05em: 18px at 17
+    if (glyph) T(`t-${id}-g`, lx, ly, gw, LINE, glyph, 17, { color: MUTED });
+    T(`t-${id}`, gx, ly, x + 420 - gx, LINE, '', 17, { bind: { kind: id, field: 'title' } });
+  });
+  colY[ci] = y + 32 + lines.length * LINE + 30;
+}
+const H = Math.max(1080, Math.max(...colY) + 40);
 
-// ── the guards ──
-const GY = Math.max(graphBottom, treeBottom) + 56;
-els.push({ id: 'rule2', type: 'line', name: 'guards rule', from: { x: 56, y: GY }, to: { x: 2824, y: GY }, stroke: INK, strokeWidth: 2, arrow: 'none' });
-T('guards-label', 56, GY + 20, 1800, 30, 'Guards: rules the build must hold and test', 19, { weight: 700, color: MUTED, caps: true });
+// Header last, so the page's width is known; the columns' bands go behind everything
+const graphEls = els;
+els = [];
+header('The Shape', 'What the project is made of, for agents. Kinds are the taxonomy (what sorts exist, nested by “is a”), things the one-offs (◆, only ever one), links the ontology (how they act on each other), each box in the column of the topic that defines it. The rules the build must hold are on the Guards page. The words here are the data: edit them and bible.json and the topic pages change.', [['← Overview', 'index'], ['Guards →', 'guards']], W);
+const shapeEls = [...laneEls, ...els, ...graphEls];
+
+// What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept. g- and rule2 were
+// the guards' when they were on this page: they're dropped, the guards page has them now.
+const OWN = /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)-/;
+const write = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: RegExp) => {
+  const kept = (prev?.elements ?? []).filter((e) => !own.test(e.id));
+  const page = {
+    ...(prev ?? {}), title: prev?.title ?? title, kicker, updated: new Date().toISOString().slice(0, 10),
+    background: prev?.background ?? PAPER, size, blocks: [], elements: [...elements, ...kept],
+  } as unknown as DesignPage;
+  const { errors } = validatePage(page);
+  if (errors.length) { console.error(`${f}:\n${errors.slice(0, 5).join('\n')}`); process.exit(1); }
+  writeFileSync(f, JSON.stringify(page, null, 2) + '\n');
+  return kept.length;
+};
+
+// ── the guards page: every page's guards, the topics' in the bible's order, then the rest (the overview, pages no topic
+// names), as the hand-off reads them; each page a card with its topic's icon, what must hold apart from what's to try ──
 const guards: { page: string; k: Knowledge }[] = [];
-// Every page's: the topics' in the bible's order, then the rest (the overview, pages no topic names), as the hand-off reads them
 const topicPages = doc.topics.map((t) => t.page).filter((x): x is string => !!x);
-const otherPages = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json') && f !== 'shape.json').map((f) => f.slice(0, -5)).sort();
+const otherPages = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json') && f !== 'shape.json' && f !== 'guards.json').map((f) => f.slice(0, -5)).sort();
+const pageTitle = new Map<string, string>();
 for (const pid of Array.from(new Set([...topicPages, ...otherPages]))) {
   if (!existsSync(path.join(dir, 'pages', `${pid}.json`))) continue;
-  for (const k of (JSON.parse(readFileSync(path.join(dir, 'pages', `${pid}.json`), 'utf8')) as DesignPage).knowledge ?? []) if (k.guard) guards.push({ page: pid, k });
+  const pg = JSON.parse(readFileSync(path.join(dir, 'pages', `${pid}.json`), 'utf8')) as DesignPage;
+  pageTitle.set(pid, pg.title);
+  for (const k of pg.knowledge ?? []) if (k.guard) guards.push({ page: pid, k });
 }
-const per = Math.max(1, Math.ceil(guards.length / 3)), GW = 880, GH = 76;
-guards.forEach(({ page, k }, i) => {
-  const c = Math.floor(i / per), r = i % per, x = 56 + c * (GW + 44), y = GY + 70 + r * GH, tryIt = k.kind === 'hypothesis';
-  const about = (k.about ?? []).filter((a) => byId.has(a)).map(titleOf).join(' · ');
-  T(`g-${page}-${k.id}-a`, x, y, GW, 20, `${page} ${k.id}${about ? `  ·  ${about}` : ''}${tryIt ? '  ·  to try' : ''}`, 12, { weight: 700, color: tryIt ? '#b4532a' : MUTED, font: 'mono', link: page });
-  T(`g-${page}-${k.id}`, x, y + 22, GW, 46, '', 16, { bind: { page, knowledge: k.id, field: 'text' } });
-});
-const H = Math.max(1080, GY + 70 + per * GH + 56);
+const gOld: DesignPage | null = existsSync(gfile) ? JSON.parse(readFileSync(gfile, 'utf8')) : null;
+const GW_ = 2880, GCOLS = 3, CW = 880, GAP = 44, GH = 76, HEAD = 60, SUB = 30;
+els = [];
+const gcolY = Array.from({ length: GCOLS }, () => 270);
+for (const pid of Array.from(new Set(guards.map((g) => g.page)))) {
+  const mine = guards.filter((g) => g.page === pid), must = mine.filter((g) => g.k.kind !== 'hypothesis'), tryIt = mine.filter((g) => g.k.kind === 'hypothesis');
+  const ci = gcolY.indexOf(Math.min(...gcolY)), x = MARGIN + ci * (CW + GAP);
+  let y = gcolY[ci];
+  const tp = pageTopic.get(pid), ic = tp?.icon;
+  const hTop = y;
+  if (ic) icon(`gh-${pid}-icon`, `icon: ${tp?.title ?? pid}`, ic, x, y, 48, { link: pid });
+  const tx = x + (ic ? 62 : 0);
+  T(`gh-${pid}`, tx, y + 4, x + CW - tx, 40, tp ? '' : pageTitle.get(pid) ?? pid, 24, { weight: 700, valign: 'middle', link: pid, ...(tp && { bind: { topic: tp.id, field: 'title' } }) });
+  y += HEAD;
+  for (const [label, list, color] of [['Must hold', must, INK], ['To try', tryIt, '#b4532a']] as const) {
+    if (!list.length) continue;
+    T(`gh-${pid}-${label === 'To try' ? 'try' : 'must'}`, x, y, CW, 24, `${label} · ${list.length}`, 14, { weight: 700, color, caps: true });
+    y += SUB;
+    for (const { k } of list) {
+      const about = (k.about ?? []).filter((a) => byId.has(a)).map(titleOf).join(' · ');
+      T(`g-${pid}-${k.id}-a`, x, y, CW, 20, `${k.id}${about ? `  ·  ${about}` : ''}`, 12, { weight: 700, color: list === tryIt ? '#b4532a' : MUTED, font: 'mono' });
+      T(`g-${pid}-${k.id}`, x, y + 22, CW, 46, '', 16, { bind: { page: pid, knowledge: k.id, field: 'text' } });
+      y += GH;
+    }
+  }
+  els.push({ id: `gh-${pid}-rule`, type: 'line', name: `guards of ${pid}`, from: { x: x - 20, y: hTop }, to: { x: x - 20, y: y - 12 }, stroke: tryIt.length && !must.length ? '#b4532a' : INK, strokeWidth: 3, arrow: 'none' });
+  gcolY[ci] = y + 40;
+}
+const guardEls = els;
+els = [];
+header('The Guards', 'The rules the build must hold and test, from every page’s knowledge, under the topic they’re about. “Must hold” are decisions: a hard rule. “To try” are leanings: a rule to try, until the owner decides it. Each line is the entry itself: edit it here and its page changes.', [['← The Shape', 'shape']], GW_);
+if (!guards.length) T('guards-none', MARGIN, 270, 1200, 40, 'No guards yet: a knowledge entry with guard: true shows up here.', 20, { color: MUTED });
+const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
-const kept = (old?.elements ?? []).filter((e) => !OWN.test(e.id));
-const page = {
-  ...(old ?? {}), title: old?.title ?? 'The Shape', kicker: 'Shape', updated: new Date().toISOString().slice(0, 10),
-  background: old?.background ?? PAPER, size: { width: W, height: H }, blocks: [], elements: [...els, ...kept],
-} as unknown as DesignPage;
-const { errors } = validatePage(page);
-if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exit(1); }
-writeFileSync(file, JSON.stringify(page, null, 2) + '\n');
-console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new), ${links.length} links, ${all.length} in the kinds tree, ${guards.length} guards${kept.length ? `, ${kept.length} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
-// The user's edits are kept as they are; where one now sits on a box (a shape of theirs, or two boxes they moved onto
-// each other), say so and leave it to them
-const onPage = Array.from(box);
-for (const [id, b] of onPage) for (const d of drawn) {
-  if (b.x < d.x + d.w && d.x < b.x + NW && b.y < d.y + d.h && d.y < b.y + NH) console.log(`Check: ${id} sits on your ${d.name}; both left where they are.`);
-}
-onPage.forEach(([a, p], i) => onPage.slice(i + 1).forEach(([b, q]) => {
-  if (p.x < q.x + NW && q.x < p.x + NW && p.y < q.y + NH && q.y < p.y + NH) console.log(`Check: boxes ${a} and ${b} overlap; both left where they are.`);
-}));
+const keptShape = write(file, old, 'The Shape', 'Shape', { width: W, height: H }, shapeEls, OWN);
+const keptGuards = write(gfile, gOld, 'The Guards', 'Guards', { width: GW_, height: GH_ }, [...els, ...guardEls], /^(title|back|summary|rule|guards-none)$|^(g|gh)-/);
+console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new) in ${lanes.length} topic columns, ${links.length} links, ${all.length} in the kinds tree${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
+console.log(`${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}`);
+if (columnsBefore) console.log(`The boxes kept where they were are from before the topic columns: run again with --relayout to put them in their columns (it moves boxes you placed by hand too).`);

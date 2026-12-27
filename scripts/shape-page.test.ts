@@ -1,4 +1,5 @@
-// shape:draw on a scratch bible: a new box never lands on a box already on the page, and a re-run moves nothing.
+// shape:draw on a scratch bible: boxes go to their topic's column with their icons, a new box never lands on a box
+// already on the page, a re-run moves nothing, and the guards go to their own page, grouped by topic.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,33 +9,49 @@ import { afterAll, describe, expect, it } from 'vitest';
 const repo = path.resolve(__dirname, '..');
 const work = mkdtempSync(path.join(tmpdir(), 'shape-page-'));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
-const dir = path.join(work, 'design', 'mt'), file = path.join(dir, 'pages', 'shape.json');
-const draw = () => execFileSync(path.join(repo, 'node_modules', '.bin', 'jiti'), [path.join(repo, 'scripts', 'shape-page.ts'), 'mt'], { cwd: work, stdio: 'pipe' });
-const rects = () => (JSON.parse(readFileSync(file, 'utf8')).elements as { id: string; type: string; x: number; y: number; w: number; h: number }[])
-  .filter((e) => e.type === 'rect' && e.id.startsWith('n-'));
+const dir = path.join(work, 'design', 'mt'), file = path.join(dir, 'pages', 'shape.json'), gfile = path.join(dir, 'pages', 'guards.json');
+const draw = (...args: string[]) => execFileSync(path.join(repo, 'node_modules', '.bin', 'jiti'), [path.join(repo, 'scripts', 'shape-page.ts'), 'mt', ...args], { cwd: work, stdio: 'pipe' }).toString();
+type E = { id: string; type: string; x: number; y: number; w: number; h: number; asset?: string; link?: string; bind?: Record<string, string> };
+const elements = (f = file) => JSON.parse(readFileSync(f, 'utf8')).elements as E[];
+const rects = () => elements().filter((e) => e.type === 'rect' && e.id.startsWith('n-'));
+const el = (id: string, f = file) => elements(f).find((e) => e.id === id)!;
 
 describe('shape:draw', () => {
-  // A chain a0 → … → a7 makes 8 columns 220 apart; `fresh` (a5 → fresh) is new, in column 6, second row: 1400,540.
-  // The chain is kept 300 apart on the first row, and `kept` at 1340,540: as n-match-change sat on musical-taste
-  // when `session` was added there.
-  const chain = Array.from({ length: 8 }, (_, i) => `a${i}`);
-  const ids = [...chain.slice(0, 7), 'fresh', 'a7', 'kept'];
-  const kind = (id: string) => ({ id, title: id, status: 'hypothesis', summary: id });
-  const links = [...chain.slice(1).map((to, i) => ({ id: `l${i}`, from: chain[i], rel: 'feeds', to, status: 'decided' })),
-    { id: 'lf', from: 'a5', rel: 'makes', to: 'fresh', status: 'decided' }, { id: 'lk', from: 'a0', rel: 'reads', to: 'kept', status: 'decided' }];
-  const at: Record<string, [number, number]> = { kept: [1340, 540], ...Object.fromEntries(chain.map((id, i) => [id, [80 + i * 300, 340]])) };
+  // Topics store (icon db) and read. store: raw → row; read: view (its own icon), and `kept`, on the page already where
+  // raw's slot is (the first row of store's column: 80,380), as n-match-change sat on musical-taste when `session` came.
+  const kind = (id: string, topic: string, extra: object = {}) => ({ id, title: id, status: 'hypothesis', summary: id, topic, ...extra });
+  const topic = (id: string, extra: object = {}) => ({ id, group: 'G', title: id, status: 'decided', summary: '', page: id, ...extra });
+  const page = (id: string, knowledge: object[]) => ({ title: id, blocks: [], knowledge });
   mkdirSync(path.join(dir, 'pages'), { recursive: true });
-  writeFileSync(path.join(dir, 'bible.json'), JSON.stringify({ title: 'T', template: 'game', pitch: '', created: '2026-12-26', topics: [], kinds: ids.map(kind), links }));
-  writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: Object.entries(at).map(([id, [x, y]]) => ({ id: `n-${id}`, type: 'rect', x, y, w: 260, h: 84 })) }));
+  writeFileSync(path.join(dir, 'bible.json'), JSON.stringify({
+    title: 'T', template: 'backend', pitch: '', created: '2026-12-27', topics: [topic('store', { icon: 'db' }), topic('read')],
+    kinds: [kind('raw', 'store'), kind('row', 'store'), kind('view', 'read', { icon: 'eye' }), kind('kept', 'store')],
+    links: [{ id: 'l1', from: 'raw', rel: 'loads', to: 'row', status: 'decided' }, { id: 'l2', from: 'row', rel: 'feeds', to: 'view', status: 'decided' }, { id: 'l3', from: 'view', rel: 'reads', to: 'kept', status: 'decided' }],
+  }));
+  writeFileSync(path.join(dir, 'pages', 'store.json'), JSON.stringify(page('store', [
+    { id: 'one-row', kind: 'decision', text: 'A raw row loads once.', guard: true, about: ['raw'] },
+    { id: 'fast', kind: 'hypothesis', text: 'A load takes under a minute.', guard: true },
+    { id: 'note', kind: 'evidence', text: 'not a guard' },
+  ])));
+  writeFileSync(path.join(dir, 'pages', 'read.json'), JSON.stringify(page('read', [{ id: 'same', kind: 'hypothesis', text: 'Two reads agree.', guard: true }])));
+  // An old Shape page: `kept` where it was moved, and a guard line from when guards were drawn here
+  writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-kept', type: 'rect', x: 80, y: 380, w: 260, h: 84 }, { id: 'g-store-one-row', type: 'text', x: 0, y: 0, w: 10, h: 10, text: '' }, { id: 'my-note', type: 'text', x: 0, y: 2000, w: 10, h: 10, text: 'mine' }] }));
 
-  it('moves a new box down until it clears every box on the page', () => {
-    draw();
+  it('puts each new box in its topic column, clear of every box on the page, with its icon', () => {
+    const out = draw();
+    expect(out).toContain('--relayout');   // a kept box from before the columns: says how to put it in one
     const rs = rects();
-    for (const [id, [x, y]] of Object.entries(at)) expect(rs.find((r) => r.id === `n-${id}`)).toMatchObject({ x, y });   // kept where they were
-    const fresh = rs.find((r) => r.id === 'n-fresh')!;
-    expect(fresh.x).toBe(1400);
+    expect(rs.find((r) => r.id === 'n-kept')).toMatchObject({ x: 80, y: 380 });   // kept where it was
+    expect(rs.find((r) => r.id === 'n-raw')).toMatchObject({ x: 80, y: 550 });    // its slot was taken: one row down
+    expect(rs.find((r) => r.id === "n-view")!.x).toBe(80 + 380);                  // read's column
     const overlaps = rs.flatMap((a, i) => rs.slice(i + 1).filter((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map((b) => `${a.id} on ${b.id}`));
     expect(overlaps).toEqual([]);
+    expect(el('n-view-i')).toMatchObject({ type: 'asset', asset: 'eye' });   // a kind's own icon
+    expect(el('n-row-i')).toBeUndefined();                                    // no icon of its own, none up its `is`
+    expect(el('lane-store-icon')).toMatchObject({ type: 'asset', asset: 'db', link: 'store' });
+    expect(el('lane-store')).toMatchObject({ bind: { topic: 'store', field: 'title' }, link: 'store' });
+    expect(el('g-store-one-row')).toBeUndefined();   // the guards left this page
+    expect(el('my-note')).toBeDefined();             // the user's own element stays
   });
   it('a new box also stays clear of shapes the user drew, and a kept box on one is questioned, not moved', () => {
     // The user's rect at 1400,740: the first row below fresh's taken slot. And a kept box (a7) moved onto the user's note.
@@ -70,5 +87,20 @@ describe('shape:draw', () => {
     const before = rects();
     draw();
     expect(rects()).toEqual(before);
+  });
+  it('--relayout puts every box back in its column, on its row in the flow', () => {
+    draw('--relayout');
+    const at = (id: string) => rects().find((r) => r.id === `n-${id}`)!;
+    expect([at('raw').y, at('row').y, at('kept').y]).toEqual([380, 550, 890]);   // rows 0, 1, 3: raw loads row, row feeds view, view reads kept
+    expect(at('kept').x).toBe(80);
+  });
+  it('draws the guards on their own page, by topic, what must hold apart from what is to try', () => {
+    draw();
+    const g = elements(gfile), ids = g.map((e) => e.id);
+    expect(ids).toEqual(expect.arrayContaining(['gh-store', 'gh-store-icon', 'gh-store-must', 'gh-store-try', 'g-store-one-row', 'g-store-fast', 'gh-read', 'g-read-same']));
+    expect(ids).not.toContain('gh-read-must');    // read has only leanings
+    expect(ids).not.toContain('g-store-note');    // not a guard
+    expect(el('g-store-one-row', gfile).y).toBeLessThan(el('gh-store-try', gfile).y);   // must hold, then to try
+    expect(el('g-store-fast', gfile).bind).toEqual({ page: 'store', knowledge: 'fast', field: 'text' });
   });
 });

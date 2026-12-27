@@ -37,10 +37,10 @@ const read = (d: string) => readdirSync(d).filter((f) => f.endsWith('.json'))
 primeVault(read(path.join('vault', 'assets')), existsSync(path.join('vault', 'palettes')) ? read(path.join('vault', 'palettes')) : []);
 const byId = new Map(placedNow().entries.map((e) => [e.id, e.asset as VaultAsset]));   // structures built
 
-// Order: the index, the shape (kinds, links, guards) when there is one, then pages in topic order, then any page no topic names
+// Order: the index, the shape (kinds, links) and its guards when there are some, then pages in topic order, then any page no topic names
 const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible;
 const files = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-const topicPages = ['index', 'shape', ...doc.topics.map((t) => t.page).filter((p): p is string => !!p)];
+const topicPages = ['index', 'shape', 'guards', ...doc.topics.map((t) => t.page).filter((p): p is string => !!p)];
 const order = Array.from(new Set([...topicPages, ...(handoff ? [] : files)])).filter((p) => files.includes(p));
 const leftOut = new Set(files.filter((f) => !order.includes(f)));
 // Handing off: a link to a page that isn't in it goes, and so does the rest of its group (a list of as-is links, its heading)
