@@ -8,15 +8,21 @@
 // head of its column; a thing without one takes its kind's, a kind its parent's. Run it again when the shape's
 // STRUCTURE changes (a kind, thing or link added or removed, a guard set): boxes already on the page keep where they
 // were moved, a new one goes to its topic's column, on its row in the flow or the first below it that clears every box
-// and every shape the user drew, and
-// anything the user added that this script doesn't own stays where it is (one sitting on a box is named, never moved).
-// `--relayout` puts every box back in its column.
-// Relative imports only (runs via jiti).
+// and every shape the user drew (lines and pen strokes aside; turned or in a plane, by what it covers), and anything the
+// user added that this script doesn't own stays where it is (one sitting on a box, or two boxes on each other, are named,
+// never moved). `--relayout` puts every box back in its column. A pages/guards.json this script didn't draw stops it
+// before either page is written. Both pages are checked before either is written, so a page that wouldn't validate
+// leaves both as they were.
+// The ids it gives: `<prefix>-<slug>` and, for a part of one, `.<part>` after it; slugs have no dot, so a topic, kind or
+// page named like another's part ("store-icon") can't take its id. Guards are numbered on their page, as knowledge ids
+// can be any text. Relative imports only (runs via jiti).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 import type { Bible, DesignPage, Kind, Knowledge, Link, Thing, Topic } from '../lib/design/types';
 import { validateBible, validatePage } from '../lib/design/validate';
+import { visualBounds, type VElement } from '../lib/design/vector';
+import { SLUG } from '../lib/design/types';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: shape:draw -- <bible>'); process.exit(1); }
@@ -35,12 +41,13 @@ const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 
 const oldEl = new Map((old?.elements ?? []).map((e) => [e.id, e as unknown as Record<string, number>]));
 // What this script owns on the shape page; anything else (the user's own notes, arrows, pictures) is kept. g- and rule2
 // were the guards' when they were on this page: they're dropped, the guards page has them now.
-const OWN = /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)-/;
-// The user's own shapes with a box on the page (not lines or pen strokes, not shapes laid in a plane): new boxes keep
-// clear of them too, and they're never moved
-const drawn = (old?.elements ?? []).map((e) => e as unknown as Record<string, unknown>)
-  .filter((e) => !OWN.test(e.id as string) && !e.plane && ['x', 'y', 'w', 'h'].every((k) => typeof e[k] === 'number'))
-  .map((e) => ({ id: e.id as string, name: (e.name as string) || (e.id as string), x: e.x as number, y: e.y as number, w: e.w as number, h: e.h as number }));
+const OWN = /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)[-.]/;
+// The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
+// a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
+const oldAll = (old?.elements ?? []) as unknown as VElement[];
+const drawn = oldAll.filter((e) => !OWN.test(e.id) && e.type !== 'line' && e.type !== 'stroke')
+  .map((e) => ({ id: e.id, name: (e as { name?: string }).name || e.id, ...visualBounds(e, oldAll) }))
+  .filter((d) => [d.x, d.y, d.w, d.h].every(Number.isFinite));
 
 type El = Record<string, unknown> & { id: string; type: string };
 let els: El[] = [];
@@ -95,7 +102,7 @@ const W = Math.max(1920, MARGIN * 2 + lanes.length * LANE_W);   // the header's;
 const relayout = process.argv.includes('--relayout');
 const box = new Map<string, { x: number; y: number }>();
 if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) box.set(id, { x: o.x, y: o.y }); }   // kept where they were moved
-const columnsBefore = !relayout && old && box.size && !(old.elements ?? []).some((e) => e.id.startsWith('lane-'));
+const columnsBefore = !relayout && old && box.size && !(old.elements ?? []).some((e) => /^lane[-.]/.test(e.id));
 // New boxes go down their topic's column, each on the row of its rank: its longest path from a box nothing points at (a
 // cycle's back edge ignored), so what feeds a box sits above it. Two of one column on one row: the later moves down.
 {
@@ -139,24 +146,25 @@ const laneEls: El[] = [];
   const mark = els.length;
   lanes.forEach((t, i) => {
     const x = laneX(t), tp = topicById.get(t), ic = tp?.icon;
-    if (i % 2 === 0) els.push({ id: `lane-${t || 'none'}-bg`, type: 'rect', name: `column: ${tp?.title ?? 'no topic'}`, x, y: LANE_Y - 8, w: LANE_W, h: graphBottom - LANE_Y + 8, fill: '#ece5d8', radius: 12 });
-    if (ic) icon(`lane-${t}-icon`, `icon: ${tp?.title ?? t}`, ic, x + 16, LANE_Y, 44, tp?.page ? { link: tp.page } : {});
+    const lid = t ? `lane-${t}` : 'lane.none';
+    if (i % 2 === 0) els.push({ id: `${lid}.bg`, type: 'rect', name: `column: ${tp?.title ?? 'no topic'}`, x, y: LANE_Y - 8, w: LANE_W, h: graphBottom - LANE_Y + 8, fill: '#ece5d8', radius: 12 });
+    if (ic) icon(`${lid}.icon`, `icon: ${tp?.title ?? t}`, ic, x + 16, LANE_Y, 44, tp?.page ? { link: tp.page } : {});
     const tx = x + (ic ? 70 : 16);
     if (tp) T(`lane-${t}`, tx, LANE_Y, x + LANE_W - 12 - tx, 44, '', 17, { weight: 700, valign: 'middle', bind: { topic: t, field: 'title' }, ...(tp.page && { link: tp.page }) });
-    else T('lane-none', tx, LANE_Y, x + LANE_W - 12 - tx, 44, 'No topic', 17, { weight: 700, valign: 'middle', color: MUTED });
+    else T(lid, tx, LANE_Y, x + LANE_W - 12 - tx, 44, 'No topic', 17, { weight: 700, valign: 'middle', color: MUTED });
   });
   laneEls.push(...els.splice(mark));
 }
 for (const id of nodes) {
   const { x, y } = box.get(id)!, [stroke, tag] = colorOf(root(id)), k = byId.get(id)!, g = `node-${id}`, ic = iconOf(id);
   els.push({ id: `n-${id}`, type: 'rect', name: `${isThing(id) ? 'thing' : 'kind'}: ${titleOf(id)}`, x, y, w: NW, h: NH, fill: CARD, stroke, strokeWidth: 3, radius: 10, group: g });
-  if (ic) icon(`n-${id}-i`, `icon: ${titleOf(id)}`, ic, x + 10, y + 14, 56, { group: g });
+  if (ic) icon(`n-${id}.i`, `icon: ${titleOf(id)}`, ic, x + 10, y + 14, 56, { group: g });
   const tx = x + (ic ? 74 : 16);
-  if (isThing(id)) T(`n-${id}-g`, tx, y + 12, 22, 30, '◆', 21, { weight: 700, group: g });
+  if (isThing(id)) T(`n-${id}.g`, tx, y + 12, 22, 30, '◆', 21, { weight: 700, group: g });
   const ttx = tx + (isThing(id) ? 24 : 0);
-  T(`n-${id}-t`, ttx, y + 12, x + NW - 12 - ttx, 30, '', ic ? 19 : 21, { weight: 700, group: g, bind: { kind: id, field: 'title' } });
+  T(`n-${id}.t`, ttx, y + 12, x + NW - 12 - ttx, 30, '', ic ? 19 : 21, { weight: 700, group: g, bind: { kind: id, field: 'title' } });
   const p = parent(id), label = 'of' in k ? `one ${titleOf(k.of)}` : !p || p === root(id) ? root(id) : `${root(id)} · is a ${titleOf(p)}`;
-  T(`n-${id}-k`, tx, y + 46, x + NW - 12 - tx, 28, label, ic ? 11 : 13, { weight: 700, color: tag, caps: true, group: g });
+  T(`n-${id}.k`, tx, y + 46, x + NW - 12 - tx, 28, label, ic ? 11 : 13, { weight: 700, color: tag, caps: true, group: g });
 }
 // An arrow that would cross another box bends around it; its label sits on the curve's middle
 type P = { x: number; y: number };
@@ -202,14 +210,15 @@ links.forEach((l) => {
   const spots = [...along, ...[-(LH + 6), LH + 6, -2 * (LH + 6), 2 * (LH + 6)].flatMap((dy) => along.map(([x, y]): [number, number] => [x, y + dy]))];   // on the line first, then just off it
   const [x, y] = spots.find((q) => covered(q) === 0) ?? spots.reduce((a, b) => (covered(b) < covered(a) ? b : a));
   placed.push([x, y, w, LH]);
-  T(`l-${l.id}-t`, x, y, w, LH, '', 14, { weight: 600, color: INK, align: 'center', valign: level ? 'bottom' : 'middle', ...(!level && { bg: PAPER, bgShape: 'pill' }), bind: { link: l.id, field: 'rel' } });
+  T(`l-${l.id}.t`, x, y, w, LH, '', 14, { weight: 600, color: INK, align: 'center', valign: level ? 'bottom' : 'middle', ...(!level && { bg: PAPER, bgShape: 'pill' }), bind: { link: l.id, field: 'rel' } });
 });
 T('links-label', MARGIN, 256, 1500, 30, 'Kinds and things, in a column per topic; links: how they act on each other', 19, { weight: 700, color: MUTED, caps: true });
 
 // The page holds what's kept on it too: the user's own elements and boxes moved out past the columns
 const reach = (e: Record<string, unknown>, axis: 'x' | 'y', size: 'w' | 'h') => Math.max(...[e as Record<string, unknown>, e.from, e.to]
   .map((q) => (q && typeof q === 'object' ? q as Record<string, unknown> : {}))
-  .map((q) => (typeof q[axis] === 'number' ? (q[axis] as number) + (typeof q[size] === 'number' ? (q[size] as number) : 0) : 0)));
+  .map((q) => (typeof q[axis] === 'number' ? (q[axis] as number) + (typeof q[size] === 'number' ? (q[size] as number) : 0) : 0)),
+  ...(Array.isArray(e.points) ? (e.points as number[][]).map((p) => p[axis === 'x' ? 0 : 1]) : []));   // a pen stroke's points
 const keptOn = (prev: DesignPage | null, own: RegExp) => (prev?.elements ?? []).filter((e) => !own.test(e.id)) as unknown as Record<string, unknown>[];
 // Header last, so the page's width is known; the columns' bands go behind everything
 const graphEls = els;
@@ -220,31 +229,38 @@ const keptShapeEls = keptOn(old, OWN);
 const H = Math.max(1080, graphBottom + 40, ...keptShapeEls.map((e) => reach(e, 'y', 'h') + 40));
 const WIDE = Math.max(W, ...keptShapeEls.map((e) => reach(e, 'x', 'w') + MARGIN), ...Array.from(box.values()).map((b) => b.x + NW + MARGIN));
 
-const write = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: RegExp) => {
+// A page as it will be written, checked; nothing is written until both pages pass
+const build = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: RegExp) => {
   const kept = (prev?.elements ?? []).filter((e) => !own.test(e.id));
   const page = {
     ...(prev ?? {}), title: prev?.title ?? title, kicker, updated: new Date().toISOString().slice(0, 10),
     background: prev?.background ?? PAPER, size, blocks: [], elements: [...elements, ...kept],
   } as unknown as DesignPage;
   const { errors } = validatePage(page);
-  if (errors.length) { console.error(`${f}:\n${errors.slice(0, 5).join('\n')}`); process.exit(1); }
-  writeFileSync(f, JSON.stringify(page, null, 2) + '\n');
-  return kept.length;
+  if (errors.length) { console.error(`${f}: not written, nor the other page:\n${errors.slice(0, 5).join('\n')}`); process.exit(1); }
+  return { f, page, kept: kept.length };
 };
 
 // ── the guards page: every page's guards, the topics' in the bible's order, then the rest (the overview, pages no topic
 // names), as the hand-off reads them; each page a card with its topic's icon, what must hold apart from what's to try ──
-const guards: { page: string; k: Knowledge }[] = [];
+const guards: { page: string; k: Knowledge; n: number }[] = [];   // n: its number among its page's guards
 const topicPages = doc.topics.map((t) => t.page).filter((x): x is string => !!x);
-const otherPages = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json') && f !== 'shape.json' && f !== 'guards.json').map((f) => f.slice(0, -5)).sort();
+const otherPages = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json') && f !== 'shape.json' && f !== 'guards.json').map((f) => f.slice(0, -5)).filter((f) => SLUG.test(f)).sort();   // a page id, as the app reads it
 const pageTitle = new Map<string, string>();
 for (const pid of Array.from(new Set([...topicPages, ...otherPages]))) {
   if (!existsSync(path.join(dir, 'pages', `${pid}.json`))) continue;
   const pg = JSON.parse(readFileSync(path.join(dir, 'pages', `${pid}.json`), 'utf8')) as DesignPage;
   pageTitle.set(pid, pg.title);
-  for (const k of pg.knowledge ?? []) if (k.guard) guards.push({ page: pid, k });
+  (pg.knowledge ?? []).filter((k) => k.guard).forEach((k, n) => guards.push({ page: pid, k, n: n + 1 }));
 }
 const gOld: DesignPage | null = existsSync(gfile) ? JSON.parse(readFileSync(gfile, 'utf8')) : null;
+// A guards page is this script's when it drew it: kicker Guards, no blocks or knowledge of its own (this script writes
+// none), and its heads or its "no guards yet" line on it. Anyone else's page by that name stops the drawing before either
+// page is written: the Shape page links to guards.json, so the guards have nowhere else to go.
+if (gOld && !(gOld.kicker === 'Guards' && !gOld.blocks?.length && !gOld.knowledge?.length && (gOld.elements ?? []).some((e) => /^gh-|^guards-none$/.test(e.id)))) {
+  console.error(`${gfile} is a page this script didn't draw: nothing written. Rename or move it, then run again; the guards page is drawn there.`);
+  process.exit(1);
+}
 const GW_ = 2880, GCOLS = 3, CW = 880, GAP = 44, GH = 76, HEAD = 60, SUB = 30;
 els = [];
 const gcolY = Array.from({ length: GCOLS }, () => 270);
@@ -255,52 +271,57 @@ for (const pid of Array.from(new Set(guards.map((g) => g.page)))) {
   // Grouped by page: one topic on it gives the head its title and icon; several, the page's own title and each one's icon
   const on = topicsOn(pid), tp = on.length === 1 ? on[0] : undefined, ics = Array.from(new Set(on.map((t) => t.icon).filter((i): i is string => !!i)));
   const hTop = y;
-  ics.forEach((ic, j) => icon(j ? `gh-${pid}-icon${j}` : `gh-${pid}-icon`, `icon: ${on.find((t) => t.icon === ic)!.title}`, ic, x + j * 54, y, 48, { link: pid }));
+  ics.forEach((ic, j) => icon(`gh-${pid}.icon${j || ''}`, `icon: ${on.find((t) => t.icon === ic)!.title}`, ic, x + j * 54, y, 48, { link: pid }));
   const tx = x + ics.length * 54 + (ics.length ? 8 : 0);
   T(`gh-${pid}`, tx, y + 4, x + CW - tx, 40, tp ? '' : pageTitle.get(pid) ?? pid, 24, { weight: 700, valign: 'middle', link: pid, ...(tp && { bind: { topic: tp.id, field: 'title' } }) });
   y += HEAD;
   for (const [label, list, color] of [['Must hold', must, INK], ['To try', tryIt, '#b4532a']] as const) {
     if (!list.length) continue;
-    T(`gh-${pid}-${label === 'To try' ? 'try' : 'must'}`, x, y, CW, 24, `${label} · ${list.length}`, 14, { weight: 700, color, caps: true });
+    T(`gh-${pid}.${label === 'To try' ? 'try' : 'must'}`, x, y, CW, 24, `${label} · ${list.length}`, 14, { weight: 700, color, caps: true });
     y += SUB;
-    for (const { k } of list) {
+    for (const { k, n } of list) {
       const kinds = (k.about ?? []).filter((a) => byId.has(a)), about = kinds.map(titleOf).join(' · ');
       // the icons of the kinds it's about, then its id and their names
       const ics = Array.from(new Set(kinds.map(iconOf).filter((i): i is string => !!i)));
-      ics.forEach((ic, j) => icon(`g-${pid}-${k.id}-i${j}`, `icon: ${ic}`, ic, x + j * 24, y - 1, 22));
+      ics.forEach((ic, j) => icon(`g-${pid}.${n}.i${j}`, `icon: ${ic}`, ic, x + j * 24, y - 1, 22));
       const ax = x + ics.length * 24 + (ics.length ? 4 : 0);
       const label = `${k.id}${about ? `  ·  ${about}` : ''}`, lines = Math.ceil((label.length * 7.3) / (x + CW - ax - 4));   // mono: 0.6em a character
-      T(`g-${pid}-${k.id}-a`, ax, y, x + CW - ax, 18 * lines + 2, label, 12, { weight: 700, color: list === tryIt ? '#b4532a' : MUTED, font: 'mono' });
+      T(`g-${pid}.${n}.a`, ax, y, x + CW - ax, 18 * lines + 2, label, 12, { weight: 700, color: list === tryIt ? '#b4532a' : MUTED, font: 'mono' });
       y += 18 * (lines - 1);
-      T(`g-${pid}-${k.id}`, x, y + 22, CW, 46, '', 16, { bind: { page: pid, knowledge: k.id, field: 'text' } });
+      T(`g-${pid}.${n}`, x, y + 22, CW, 46, '', 16, { bind: { page: pid, knowledge: k.id, field: 'text' } });
       y += GH;
     }
   }
-  els.push({ id: `gh-${pid}-rule`, type: 'line', name: `guards of ${pid}`, from: { x: x - 20, y: hTop }, to: { x: x - 20, y: y - 12 }, stroke: tryIt.length && !must.length ? '#b4532a' : INK, strokeWidth: 3, arrow: 'none' });
+  els.push({ id: `gh-${pid}.rule`, type: 'line', name: `guards of ${pid}`, from: { x: x - 20, y: hTop }, to: { x: x - 20, y: y - 12 }, stroke: tryIt.length && !must.length ? '#b4532a' : INK, strokeWidth: 3, arrow: 'none' });
   gcolY[ci] = y + 40;
 }
 const guardEls = els;
 els = [];
-header('The Guards', 'The rules the build must hold and test, from every page’s knowledge, under the topic they’re about. “Must hold” are decisions: a hard rule. “To try” are leanings: a rule to try, until the owner decides it. Each line is the entry itself: edit it here and its page changes.', [['← The Shape', 'shape']], GW_);
+header('The Guards', 'The rules the build must hold and test, from every page’s knowledge, under the page they’re on. “Must hold” are decisions: a hard rule. “To try” are leanings: a rule to try, until the owner decides it. Each line is the entry itself: edit it here and its page changes.', [['← The Shape', 'shape']], GW_);
 if (!guards.length) T('guards-none', MARGIN, 270, 1200, 40, 'No guards yet: a knowledge entry with guard: true shows up here.', 20, { color: MUTED });
 const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
-const keptShape = write(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
-// A guards page this script didn't draw (its kicker isn't Guards) is the user's: left alone
-const ours = !gOld || gOld.kicker === 'Guards';
+const shapePage = build(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
 const GOWN = /^(title|back|summary|rule|guards-none)$|^(g|gh)-/;
 const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => reach(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => reach(e, 'x', 'w') + MARGIN));
-const keptGuards = ours ? write(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN) : 0;
+const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);
+for (const { f, page } of [shapePage, guardsPage]) writeFileSync(f, JSON.stringify(page, null, 2) + '\n');
+const keptShape = shapePage.kept, keptGuards = guardsPage.kept;
 console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new) in ${lanes.length} topic columns, ${links.length} links${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
-console.log(ours ? `${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}` : `${gfile} is a page of yours (its kicker isn't "Guards"): left alone, no guards page drawn. Rename it to get one.`);
+console.log(`${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}`);
 // Columns whose heads moved since the last draw (a topic before them gained its first box): boxes kept where they were
 // moved stay put, so say which columns no longer sit over them
 const oldX = new Map((old?.elements ?? []).map((e) => [e.id, (e as unknown as { x?: number }).x]));
-const moved = relayout ? [] : laneEls.filter((e) => /^lane-.+$/.test(e.id) && e.type === 'text' && oldX.has(e.id) && oldX.get(e.id) !== e.x)
-  .map((e) => (e.id === 'lane-none' ? 'No topic' : topicById.get(e.id.slice(5))?.title ?? e.id));
+const moved = relayout ? [] : laneEls.filter((e) => e.type === 'text' && oldX.has(e.id) && oldX.get(e.id) !== e.x)
+  .map((e) => (e.id === 'lane.none' ? 'No topic' : topicById.get(e.id.slice(5))?.title ?? e.id));
 if (moved.length) console.log(`Columns moved since the last draw: ${moved.join(', ')}. Boxes you placed stay where they are; move them under their column's head, or run with --relayout (it moves every box).`);
 if (columnsBefore) console.log(`The boxes kept where they were are from before the topic columns: run again with --relayout to put them in their columns (it moves boxes you placed by hand too).`);
-// The user's edits are kept as they are; where one now sits on a box, say so and leave it to them
-for (const [id, b] of Array.from(box)) for (const d of drawn) {
+// The user's edits are kept as they are; where one now sits on a box (a shape of theirs, or two boxes they moved onto
+// each other), say so and leave it to them
+const onPage = Array.from(box);
+for (const [id, b] of onPage) for (const d of drawn) {
   if (b.x < d.x + d.w && d.x < b.x + NW && b.y < d.y + d.h && d.y < b.y + NH) console.log(`Check: ${id} sits on your ${d.name}; both left where they are.`);
 }
+onPage.forEach(([a, p], i) => onPage.slice(i + 1).forEach(([b, q]) => {
+  if (p.x < q.x + NW && q.x < p.x + NW && p.y < q.y + NH && q.y < p.y + NH) console.log(`Check: boxes ${a} and ${b} overlap; both left where they are.`);
+}));
