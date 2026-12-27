@@ -5,14 +5,16 @@
 // bound text on the canvas edits the data: box titles → kinds and things, arrow labels → links, guard lines → their
 // knowledge entries. Run it again when the shape's STRUCTURE changes (a kind, thing or link added or removed, a guard
 // set): boxes already on the page keep where they were moved, a new one takes its slot in a layered layout (below),
-// moved down a row at a time until it clears every box on the page and every shape the user drew, and anything the
-// user added that this script doesn't own stays where it is (one sitting on a box is named, never moved). Relative
+// moved down a row at a time until it clears every box on the page and every shape the user drew (lines and pen strokes
+// aside; turned or in a plane, by what it covers), and anything the user added that this script doesn't own stays where
+// it is (one sitting on a box, or two boxes on each other, are named, never moved). Relative
 // imports only (runs via jiti).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 import type { Bible, DesignPage, Kind, Knowledge, Link, Thing } from '../lib/design/types';
 import { validateBible, validatePage } from '../lib/design/validate';
+import { visualBounds, type VElement } from '../lib/design/vector';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: shape:draw -- <bible>'); process.exit(1); }
@@ -31,11 +33,12 @@ const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 
 const oldEl = new Map((old?.elements ?? []).map((e) => [e.id, e as unknown as Record<string, number>]));
 // What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept
 const OWN = /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/;
-// The user's own shapes with a box on the page (not lines or pen strokes, not shapes laid in a plane): new boxes keep
-// clear of them too, and they're never moved
-const drawn = (old?.elements ?? []).map((e) => e as unknown as Record<string, unknown>)
-  .filter((e) => !OWN.test(e.id as string) && !e.plane && ['x', 'y', 'w', 'h'].every((k) => typeof e[k] === 'number'))
-  .map((e) => ({ id: e.id as string, name: (e.name as string) || (e.id as string), x: e.x as number, y: e.y as number, w: e.w as number, h: e.h as number }));
+// The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
+// a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
+const oldAll = (old?.elements ?? []) as unknown as VElement[];
+const drawn = oldAll.filter((e) => !OWN.test(e.id) && e.type !== 'line' && e.type !== 'stroke')
+  .map((e) => ({ id: e.id, name: (e as { name?: string }).name || e.id, ...visualBounds(e, oldAll) }))
+  .filter((d) => [d.x, d.y, d.w, d.h].every(Number.isFinite));
 
 type El = Record<string, unknown> & { id: string; type: string };
 const els: El[] = [];
@@ -232,7 +235,12 @@ const { errors } = validatePage(page);
 if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exit(1); }
 writeFileSync(file, JSON.stringify(page, null, 2) + '\n');
 console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new), ${links.length} links, ${all.length} in the kinds tree, ${guards.length} guards${kept.length ? `, ${kept.length} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
-// The user's edits are kept as they are; where one now sits on a box, say so and leave it to them
-for (const [id, b] of Array.from(box)) for (const d of drawn) {
+// The user's edits are kept as they are; where one now sits on a box (a shape of theirs, or two boxes they moved onto
+// each other), say so and leave it to them
+const onPage = Array.from(box);
+for (const [id, b] of onPage) for (const d of drawn) {
   if (b.x < d.x + d.w && d.x < b.x + NW && b.y < d.y + d.h && d.y < b.y + NH) console.log(`Check: ${id} sits on your ${d.name}; both left where they are.`);
 }
+onPage.forEach(([a, p], i) => onPage.slice(i + 1).forEach(([b, q]) => {
+  if (p.x < q.x + NW && q.x < p.x + NW && p.y < q.y + NH && q.y < p.y + NH) console.log(`Check: boxes ${a} and ${b} overlap; both left where they are.`);
+}));

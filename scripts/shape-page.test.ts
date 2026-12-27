@@ -48,6 +48,23 @@ describe('shape:draw', () => {
     expect(rects().find((r) => r.id === 'n-a7')).toMatchObject({ x: 2180, y: 340 });   // the user's edit stays
     expect(out).toContain('Check: a7 sits on your my-note');
   });
+  it('a shape turned or laid in a plane is kept clear of by what it covers, and kept boxes on each other are questioned', () => {
+    // kept moves out of fresh's slot (1400,540), so only the user's shape is in the way. a6 is moved onto a5.
+    const redraw = (mine: Record<string, unknown>) => {
+      const page = JSON.parse(readFileSync(file, 'utf8'));
+      page.elements = page.elements.filter((e: { id: string }) => !e.id.startsWith('my-') && e.id !== 'n-fresh' && !e.id.startsWith('n-fresh-') && !e.id.includes('-fresh'));
+      for (const e of page.elements) if (e.id === 'n-kept') Object.assign(e, { x: 80, y: 1400 }); else if (e.id === 'n-a6') Object.assign(e, { x: 1600, y: 360 });
+      page.elements.push({ id: 'my-shape', type: 'rect', x: 0, y: 0, w: 0, h: 0, ...mine });
+      writeFileSync(file, JSON.stringify(page));
+      return { out: draw().toString(), fresh: rects().find((r) => r.id === 'n-fresh')! };
+    };
+    // 300×20 at 1380,620 turned 90°: it covers 1520–1540 across, 480–780 down. Unturned it would let fresh in at 740.
+    const turned = redraw({ x: 1380, y: 620, w: 300, h: 20, rotate: 90 });
+    expect(turned.fresh).toMatchObject({ x: 1400, y: 940 });
+    expect(turned.out).toContain('Check: boxes a5 and a6 overlap; both left where they are.');
+    // 200×200 at 1700,400 on the floor: a diamond 1500–1900 across, 400–600 down. Flat it would leave fresh's slot free.
+    expect(redraw({ x: 1700, y: 400, w: 200, h: 200, plane: 'floor' }).fresh).toMatchObject({ x: 1400, y: 740 });
+  });
   it('a re-run with no new boxes moves nothing', () => {
     draw();   // the page as a first run leaves it, whether or not the test above ran
     const before = rects();
