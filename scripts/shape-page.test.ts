@@ -25,8 +25,8 @@ describe('shape:draw', () => {
   mkdirSync(path.join(dir, 'pages'), { recursive: true });
   writeFileSync(path.join(dir, 'bible.json'), JSON.stringify({
     title: 'T', template: 'backend', pitch: '', created: '2026-12-27', topics: [topic('store', { icon: 'db' }), topic('read')],
-    kinds: [kind('raw', 'store'), kind('row', 'store'), kind('view', 'read', { icon: 'eye' }), kind('kept', 'store')],
-    links: [{ id: 'l1', from: 'raw', rel: 'loads', to: 'row', status: 'decided' }, { id: 'l2', from: 'row', rel: 'feeds', to: 'view', status: 'decided' }, { id: 'l3', from: 'view', rel: 'reads', to: 'kept', status: 'decided' }],
+    kinds: [kind('raw', 'store'), kind('row', 'store'), kind('view', 'read', { icon: 'eye' }), kind('kept', 'store'), kind('lone', 'read'), kind('stray', 'gone')],
+    links: [{ id: 'l1', from: 'raw', rel: 'loads', to: 'row', status: 'decided' }, { id: 'l2', from: 'row', rel: 'feeds', to: 'view', status: 'decided' }, { id: 'l3', from: 'view', rel: 'reads', to: 'kept', status: 'decided' }, { id: 'l4', from: 'stray', rel: 'feeds', to: 'raw', status: 'decided' }],
   }));
   writeFileSync(path.join(dir, 'pages', 'store.json'), JSON.stringify(page('store', [
     { id: 'one-row', kind: 'decision', text: 'A raw row loads once.', guard: true, about: ['raw'] },
@@ -35,7 +35,7 @@ describe('shape:draw', () => {
   ])));
   writeFileSync(path.join(dir, 'pages', 'read.json'), JSON.stringify(page('read', [{ id: 'same', kind: 'hypothesis', text: 'Two reads agree.', guard: true }])));
   // An old Shape page: `kept` where it was moved, and a guard line from when guards were drawn here
-  writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-kept', type: 'rect', x: 80, y: 380, w: 260, h: 84 }, { id: 'g-store-one-row', type: 'text', x: 0, y: 0, w: 10, h: 10, text: '' }, { id: 'my-note', type: 'text', x: 0, y: 2000, w: 10, h: 10, text: 'mine' }] }));
+  writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-kept', type: 'rect', x: 80, y: 380, w: 260, h: 84 }, { id: 'g-store-one-row', type: 'text', x: 0, y: 0, w: 10, h: 10, text: '' }, { id: 'my-note', type: 'text', x: 2600, y: 2000, w: 100, h: 30, text: 'mine' }] }));
 
   it('puts each new box in its topic column, clear of every box on the page, with its icon', () => {
     const out = draw();
@@ -51,7 +51,14 @@ describe('shape:draw', () => {
     expect(el('lane-store-icon')).toMatchObject({ type: 'asset', asset: 'db', link: 'store' });
     expect(el('lane-store')).toMatchObject({ bind: { topic: 'store', field: 'title' }, link: 'store' });
     expect(el('g-store-one-row')).toBeUndefined();   // the guards left this page
-    expect(el('my-note')).toBeDefined();             // the user's own element stays
+    expect(el('my-note')).toBeDefined();             // the user's own element stays, and the page still holds it
+    const size = JSON.parse(readFileSync(file, 'utf8')).size;
+    expect(size.width).toBeGreaterThanOrEqual(2700);
+    expect(size.height).toBeGreaterThanOrEqual(2030);
+    expect(el('n-lone').x).toBe(80 + 380);           // a kind with no links is a box too, in its column
+    expect(el('n-stray')).toBeDefined();             // its topic isn't in the bible: in the "No topic" column
+    expect(el('lane-none')).toBeDefined();
+    expect(elements().some((e) => /^(k|t)-/.test(e.id))).toBe(false);   // no kinds list: boxes and arrows only
   });
   it('a new box also stays clear of shapes the user drew, and a kept box on one is questioned, not moved', () => {
     // The user's rect at 1400,740: the first row below fresh's taken slot. And a kept box (a7) moved onto the user's note.
@@ -91,7 +98,7 @@ describe('shape:draw', () => {
   it('--relayout puts every box back in its column, on its row in the flow', () => {
     draw('--relayout');
     const at = (id: string) => rects().find((r) => r.id === `n-${id}`)!;
-    expect([at('raw').y, at('row').y, at('kept').y]).toEqual([380, 550, 890]);   // rows 0, 1, 3: raw loads row, row feeds view, view reads kept
+    expect([at('raw').y, at('row').y, at('kept').y]).toEqual([550, 720, 1060]);   // rows 1, 2, 4: stray feeds raw, raw loads row, row feeds view, view reads kept
     expect(at('kept').x).toBe(80);
   });
   it('draws the guards on their own page, by topic, what must hold apart from what is to try', () => {
@@ -102,5 +109,11 @@ describe('shape:draw', () => {
     expect(ids).not.toContain('g-store-note');    // not a guard
     expect(el('g-store-one-row', gfile).y).toBeLessThan(el('gh-store-try', gfile).y);   // must hold, then to try
     expect(el('g-store-fast', gfile).bind).toEqual({ page: 'store', knowledge: 'fast', field: 'text' });
+  });
+  it('leaves a guards page it did not draw alone', () => {
+    const mine = { title: 'My guards notes', kicker: 'Notes', blocks: [], elements: [{ id: 'title', type: 'text', x: 0, y: 0, w: 100, h: 30, text: 'mine' }] };
+    writeFileSync(gfile, JSON.stringify(mine));
+    expect(draw()).toContain('left alone');
+    expect(JSON.parse(readFileSync(gfile, 'utf8'))).toEqual(mine);
   });
 });
