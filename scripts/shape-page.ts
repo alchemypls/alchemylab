@@ -41,10 +41,11 @@ const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 
 // Who made what: every element this script writes carries `by: "ai"`, and only those are its own, redrawn each run;
 // anything else (the user's own notes, arrows, pictures, and copies they made of its pieces: a copy drops the mark) is
 // kept and never moved. A page drawn before the mark has none: on that one redraw its elements are told apart by the
-// names this script gave them (`names`), and they're marked from then on.
+// names this script gave them (`names`), and they're marked from then on. The page itself records that it was
+// (`drawnBy: "ai"`), so names never count again on it, even with every marked element deleted.
 type Mine = (e: { id: string }) => boolean;
 const ownedBy = (prev: DesignPage | null, names: RegExp): Mine => {
-  const marked = (prev?.elements ?? []).some((e) => e.by === 'ai');
+  const marked = prev?.drawnBy === 'ai' || (prev?.elements ?? []).some((e) => e.by === 'ai');
   return marked ? (e) => (e as { by?: string }).by === 'ai' : (e) => names.test(e.id);
 };
 // The names it gave on the shape page, for a page without marks. g- and rule2 were the guards' when they were on this
@@ -121,7 +122,8 @@ const laneX = (t: string) => MARGIN + lanes.indexOf(t) * LANE_W;
 const W = Math.max(1920, MARGIN * 2 + lanes.length * LANE_W);   // the header's; the page grows to what's kept on it (WIDE)
 const relayout = process.argv.includes('--relayout');
 const box = new Map<string, { x: number; y: number }>();
-if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) box.set(id, { x: o.x, y: o.y }); }   // kept where they were moved
+const oldBox = (id: string) => { const o = oldEl.get(`n-${id}`); return o && (o as unknown as { type: string }).type === 'rect' ? o : undefined; };   // a box, not a label of an old page named like one
+if (!relayout) for (const id of nodes) { const o = oldBox(id); if (o) box.set(id, { x: o.x, y: o.y }); }   // kept where they were moved
 const columnsBefore = !relayout && old && box.size && !(old.elements ?? []).filter(OWN).some((e) => /^lane[-.]/.test(e.id));
 // New boxes go down their topic's column, each on the row of its rank: its longest path from a box nothing points at (a
 // cycle's back edge ignored), so what feeds a box sits above it. Two of one column on one row: the later moves down.
@@ -264,7 +266,7 @@ const build = (f: string, prev: DesignPage | null, title: string, kicker: string
   if (taken.length) { console.error(`${f}: not written, nor the other page: your ${taken.length > 1 ? 'elements' : 'element'} ${taken.join(', ')} ${taken.length > 1 ? 'have ids' : 'has an id'} this script draws. Give ${taken.length > 1 ? 'them' : 'it'} another id, then run again.`); process.exit(1); }
   const page = {
     ...(prev ?? {}), title: prev?.title ?? title, kicker, updated: new Date().toISOString().slice(0, 10),
-    background: prev?.background ?? PAPER, size, blocks: [], elements: [...elements.map((e) => ({ ...e, by: 'ai' })), ...kept],
+    background: prev?.background ?? PAPER, size, drawnBy: 'ai', blocks: [], elements: [...elements.map((e) => ({ ...e, by: 'ai' })), ...kept],
   } as unknown as DesignPage;
   const { errors } = validatePage(page);
   if (errors.length) { console.error(`${f}: not written, nor the other page:\n${errors.slice(0, 5).join('\n')}`); process.exit(1); }
@@ -275,7 +277,7 @@ const build = (f: string, prev: DesignPage | null, title: string, kicker: string
 // names), as the hand-off reads them; each page a card with its topic's icon, what must hold apart from what's to try ──
 const guards: { page: string; k: Knowledge; n: number }[] = [];   // n: its number among its page's guards
 const topicPages = doc.topics.map((t) => t.page).filter((x): x is string => !!x);
-const otherPages = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json') && f !== 'shape.json' && f !== 'guards.json').map((f) => f.slice(0, -5)).filter((f) => SLUG.test(f)).sort();   // a page id, as the app reads it
+const otherPages = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json') && f !== 'guards.json').map((f) => f.slice(0, -5)).filter((f) => SLUG.test(f)).sort();   // a page id, as the app reads it
 const pageTitle = new Map<string, string>();
 for (const pid of Array.from(new Set([...topicPages, ...otherPages]))) {
   if (!existsSync(path.join(dir, 'pages', `${pid}.json`))) continue;
@@ -284,12 +286,12 @@ for (const pid of Array.from(new Set([...topicPages, ...otherPages]))) {
   (pg.knowledge ?? []).filter((k) => k.guard).forEach((k, n) => guards.push({ page: pid, k, n: n + 1 }));
 }
 const gOld: DesignPage | null = existsSync(gfile) ? JSON.parse(readFileSync(gfile, 'utf8')) : null;
-// A guards page is this script's when it drew it: elements marked as its own on it (before the mark: kicker Guards and
+// A guards page is this script's when it drew it: marked as drawn by it, or elements marked (before the mark: kicker Guards and
 // its heads or its "no guards yet" line), and no blocks or knowledge (this script writes none). Anyone else's page by
 // that name stops the drawing before either page is written: the Shape page links to guards.json, so the guards have
 // nowhere else to go.
 const gEls = gOld?.elements ?? [];
-const gDrawn = gEls.some((e) => e.by === 'ai') || (gOld?.kicker === 'Guards' && gEls.some((e) => /^gh-|^guards-none$/.test(e.id)));
+const gDrawn = gOld?.drawnBy === 'ai' || gEls.some((e) => e.by === 'ai') || (gOld?.kicker === 'Guards' && gEls.some((e) => /^gh-|^guards-none$/.test(e.id)));
 if (gOld && !(gDrawn && !gOld.blocks?.length && !gOld.knowledge?.length)) {
   console.error(`${gfile} is a page this script didn't draw: nothing written. Rename or move it, then run again; the guards page is drawn there.`);
   process.exit(1);
@@ -341,7 +343,7 @@ const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'y', 'h') + 4
 const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);
 for (const { f, page } of [shapePage, guardsPage]) writeFileSync(f, JSON.stringify(page, null, 2) + '\n');
 const keptShape = shapePage.kept, keptGuards = guardsPage.kept;
-console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new) in ${lanes.length} topic columns, ${links.length} links${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
+console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldBox(n)).length} new) in ${lanes.length} topic columns, ${links.length} links${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
 console.log(`${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}`);
 // Columns whose heads moved since the last draw (a topic before them gained its first box): boxes kept where they were
 // moved stay put, so say which columns no longer sit over them
