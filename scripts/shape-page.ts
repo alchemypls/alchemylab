@@ -1,5 +1,5 @@
-// Draws a bible's shape page (pages/shape.json) from its data: the links as a graph, one column per topic, and the
-// kinds tree; and its guards page (pages/guards.json): every guard, grouped by the page it's on.
+// Draws a bible's shape page (pages/shape.json) from its data: every kind and thing a box in its topic's column, the
+// links as arrows between them; and its guards page (pages/guards.json): every guard, grouped by the page it's on.
 //   npm run shape:draw -- <bible> [--relayout]
 //
 // Everything that comes from the data is bound to it (lib/design/bind.ts), so the pages follow the data and editing a
@@ -52,9 +52,9 @@ const T = (id: string, x: number, y: number, w: number, h: number, text: string,
   els.push({ id, type: 'text', x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), text, size, ...extra });
 const titleOf = (id: string) => byId.get(id)!.title.toLowerCase();
 
-// A box's topic: its own, else its kind's (a thing) or its parent's; '' when none says
+// A box's topic: its own, else its kind's (a thing) or its parent's; '' when none names a topic the bible has
 const topicOf = (id: string): string => {
-  for (let k: Kind | Thing | undefined = byId.get(id), n = 0; k && n < 50; k = byId.get(parent(k.id) ?? ''), n++) if (k.topic) return k.topic;
+  for (let k: Kind | Thing | undefined = byId.get(id), n = 0; k && n < 50; k = byId.get(parent(k.id) ?? ''), n++) if (k.topic && doc.topics.some((t) => t.id === k.topic)) return k.topic;
   return '';
 };
 // A box's icon: its own, else its kind's or parent's, as the topic
@@ -78,10 +78,10 @@ const header = (title: string, summary: string, links: [string, string][], W: nu
 
 // ── the links, as a graph: one column per topic ──
 const NW = 260, NH = 84, LANE_W = NW + 120, LANE_Y = 300, ROW0 = 380, ROW_H = 170;
-const nodes = Array.from(new Set(links.flatMap((l) => [l.from, l.to])));
+const nodes = all.map((k) => k.id);   // every kind and thing is a box, linked or not
 const lanes = [...doc.topics.map((t) => t.id).filter((t) => nodes.some((n) => topicOf(n) === t)), ...(nodes.some((n) => !topicOf(n)) ? [''] : [])];
 const laneX = (t: string) => MARGIN + lanes.indexOf(t) * LANE_W;
-const W = Math.max(1920, MARGIN * 2 + lanes.length * LANE_W);
+const W = Math.max(1920, MARGIN * 2 + lanes.length * LANE_W);   // the header's; the page grows to what's kept on it (WIDE)
 const relayout = process.argv.includes('--relayout');
 const box = new Map<string, { x: number; y: number }>();
 if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) box.set(id, { x: o.x, y: o.y }); }   // kept where they were moved
@@ -193,40 +193,21 @@ links.forEach((l) => {
   placed.push([x, y, w, LH]);
   T(`l-${l.id}-t`, x, y, w, LH, '', 14, { weight: 600, color: INK, align: 'center', valign: level ? 'bottom' : 'middle', ...(!level && { bg: PAPER, bgShape: 'pill' }), bind: { link: l.id, field: 'rel' } });
 });
-T('links-label', MARGIN, 256, 1200, 30, 'Links: how kinds and things act on each other, in a column per topic', 19, { weight: 700, color: MUTED, caps: true });
+T('links-label', MARGIN, 256, 1500, 30, 'Kinds and things, in a column per topic; links: how they act on each other', 19, { weight: 700, color: MUTED, caps: true });
 
-// ── the kinds tree, under the graph: each root in the shortest column ──
-const KY = graphBottom + 56, KW = 440;
-els.push({ id: 'rule-kinds', type: 'line', name: 'kinds rule', from: { x: MARGIN, y: KY - 24 }, to: { x: W - MARGIN, y: KY - 24 }, stroke: INK, strokeWidth: 2, arrow: 'none' });
-T('kinds-label', MARGIN, KY, 420, 30, 'Kinds: what exists', 19, { weight: 700, color: MUTED, caps: true });
-T('kinds-key', MARGIN + 440, KY, 424, 30, '◆ a thing: only ever one', 16, { color: MUTED, valign: 'middle' });
-const kids = (id: string) => all.filter((k) => parent(k.id) === id);
-const LINE = 23, kcols = Math.max(1, Math.min(roots.length, Math.floor((W - 2 * MARGIN) / KW)));
-const colY = Array.from({ length: kcols }, () => KY + 44);
-for (const r of roots) {
-  const lines: { id: string; depth: number }[] = [];
-  const walk = (id: string, depth: number) => { for (const c of kids(id)) { lines.push({ id: c.id, depth }); walk(c.id, depth + 1); } };
-  walk(r, 0);
-  const ci = colY.indexOf(Math.min(...colY)), y = colY[ci];
-  const [bar, tag] = colorOf(r), x = MARGIN + ci * KW;
-  els.push({ id: `k-${r}-bar`, type: 'rect', name: `${r} color`, x, y: y + 4, w: 8, h: 26 + lines.length * LINE, fill: bar, radius: 4 });
-  T(`k-${r}`, x + 22, y, 400, 30, '', 20, { weight: 700, color: tag, caps: true, bind: { kind: r, field: 'title' } });
-  lines.forEach(({ id, depth }, i) => {
-    const ly = y + 32 + i * LINE, lx = x + 22 + Math.max(0, depth - 1) * 18 + (depth ? 4 : 0);
-    const glyph = `${depth ? '└ ' : ''}${isThing(id) ? '◆' : ''}`.trim();
-    const gw = glyph ? glyph.length * 11 + 4 + (glyph === '◆' ? 4 : 0) : 0, gx = lx + (glyph ? gw + 2 : 0);   // a lone ◆ is 1.05em: 18px at 17
-    if (glyph) T(`t-${id}-g`, lx, ly, gw, LINE, glyph, 17, { color: MUTED });
-    T(`t-${id}`, gx, ly, x + 420 - gx, LINE, '', 17, { bind: { kind: id, field: 'title' } });
-  });
-  colY[ci] = y + 32 + lines.length * LINE + 30;
-}
-const H = Math.max(1080, Math.max(...colY) + 40);
-
+// The page holds what's kept on it too: the user's own elements and boxes moved out past the columns
+const reach = (e: Record<string, unknown>, axis: 'x' | 'y', size: 'w' | 'h') => Math.max(...[e as Record<string, unknown>, e.from, e.to]
+  .map((q) => (q && typeof q === 'object' ? q as Record<string, unknown> : {}))
+  .map((q) => (typeof q[axis] === 'number' ? (q[axis] as number) + (typeof q[size] === 'number' ? (q[size] as number) : 0) : 0)));
+const keptOn = (prev: DesignPage | null, own: RegExp) => (prev?.elements ?? []).filter((e) => !own.test(e.id)) as unknown as Record<string, unknown>[];
 // Header last, so the page's width is known; the columns' bands go behind everything
 const graphEls = els;
 els = [];
-header('The Shape', 'What the project is made of, for agents. Kinds are the taxonomy (what sorts exist, nested by “is a”), things the one-offs (◆, only ever one), links the ontology (how they act on each other), each box in the column of the topic that defines it. The rules the build must hold are on the Guards page. The words here are the data: edit them and bible.json and the topic pages change.', [['← Overview', 'index'], ['Guards →', 'guards']], W);
+header('The Shape', 'What the project is made of, for agents. Each box is a kind (a sort of thing; its “is a” under the name) or a thing (◆, only ever one), in the column of the topic that defines it; the arrows are links, how they act on each other. The rules the build must hold are on the Guards page. The words here are the data: edit them and bible.json and the topic pages change.', [['← Overview', 'index'], ['Guards →', 'guards']], W);
 const shapeEls = [...laneEls, ...els, ...graphEls];
+const keptShapeEls = keptOn(old, /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)-/);
+const H = Math.max(1080, graphBottom + 40, ...keptShapeEls.map((e) => reach(e, 'y', 'h') + 40));
+const WIDE = Math.max(W, ...keptShapeEls.map((e) => reach(e, 'x', 'w') + MARGIN), ...Array.from(box.values()).map((b) => b.x + NW + MARGIN));
 
 // What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept. g- and rule2 were
 // the guards' when they were on this page: they're dropped, the guards page has them now.
@@ -274,8 +255,14 @@ for (const pid of Array.from(new Set(guards.map((g) => g.page)))) {
     T(`gh-${pid}-${label === 'To try' ? 'try' : 'must'}`, x, y, CW, 24, `${label} · ${list.length}`, 14, { weight: 700, color, caps: true });
     y += SUB;
     for (const { k } of list) {
-      const about = (k.about ?? []).filter((a) => byId.has(a)).map(titleOf).join(' · ');
-      T(`g-${pid}-${k.id}-a`, x, y, CW, 20, `${k.id}${about ? `  ·  ${about}` : ''}`, 12, { weight: 700, color: list === tryIt ? '#b4532a' : MUTED, font: 'mono' });
+      const kinds = (k.about ?? []).filter((a) => byId.has(a)), about = kinds.map(titleOf).join(' · ');
+      // the icons of the kinds it's about, then its id and their names
+      const ics = Array.from(new Set(kinds.map(iconOf).filter((i): i is string => !!i)));
+      ics.forEach((ic, j) => icon(`g-${pid}-${k.id}-i${j}`, `icon: ${ic}`, ic, x + j * 24, y - 1, 22));
+      const ax = x + ics.length * 24 + (ics.length ? 4 : 0);
+      const label = `${k.id}${about ? `  ·  ${about}` : ''}`, lines = Math.ceil((label.length * 7.3) / (x + CW - ax - 4));   // mono: 0.6em a character
+      T(`g-${pid}-${k.id}-a`, ax, y, x + CW - ax, 18 * lines + 2, label, 12, { weight: 700, color: list === tryIt ? '#b4532a' : MUTED, font: 'mono' });
+      y += 18 * (lines - 1);
       T(`g-${pid}-${k.id}`, x, y + 22, CW, 46, '', 16, { bind: { page: pid, knowledge: k.id, field: 'text' } });
       y += GH;
     }
@@ -289,8 +276,12 @@ header('The Guards', 'The rules the build must hold and test, from every page’
 if (!guards.length) T('guards-none', MARGIN, 270, 1200, 40, 'No guards yet: a knowledge entry with guard: true shows up here.', 20, { color: MUTED });
 const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
-const keptShape = write(file, old, 'The Shape', 'Shape', { width: W, height: H }, shapeEls, OWN);
-const keptGuards = write(gfile, gOld, 'The Guards', 'Guards', { width: GW_, height: GH_ }, [...els, ...guardEls], /^(title|back|summary|rule|guards-none)$|^(g|gh)-/);
-console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new) in ${lanes.length} topic columns, ${links.length} links, ${all.length} in the kinds tree${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
-console.log(`${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}`);
+const keptShape = write(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
+// A guards page this script didn't draw (its kicker isn't Guards) is the user's: left alone
+const ours = !gOld || gOld.kicker === 'Guards';
+const GOWN = /^(title|back|summary|rule|guards-none)$|^(g|gh)-/;
+const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => reach(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => reach(e, 'x', 'w') + MARGIN));
+const keptGuards = ours ? write(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN) : 0;
+console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new) in ${lanes.length} topic columns, ${links.length} links${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
+console.log(ours ? `${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}` : `${gfile} is a page of yours (its kicker isn't "Guards"): left alone, no guards page drawn. Rename it to get one.`);
 if (columnsBefore) console.log(`The boxes kept where they were are from before the topic columns: run again with --relayout to put them in their columns (it moves boxes you placed by hand too).`);
