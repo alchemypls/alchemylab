@@ -81,6 +81,17 @@ const iconOf = (id: string): string | undefined => {
 };
 const topicById = new Map<string, Topic>(doc.topics.map((t) => [t.id, t]));
 const topicsOn = (pid: string) => doc.topics.filter((t) => t.page === pid);   // a page two topics share is headed by its own title
+// A link to a page, written so the canvas opens that page: it reads a link that names a topic as that topic's page
+// (linkTarget), so a page is named by a topic whose page it is, or by its own id when no topic has that id. A page that
+// can't be reached either way (a topic has its id and another page) gets no link, and is named at the end.
+const unlinked = new Set<string>();
+const pageLink = (pid: string): { link?: string } => {
+  const via = doc.topics.find((t) => t.id === pid && t.page === pid) ?? doc.topics.find((t) => t.page === pid);
+  if (via) return { link: via.id };
+  if (!doc.topics.some((t) => t.id === pid)) return { link: pid };
+  unlinked.add(pid);
+  return {};
+};
 const icon = (id: string, name: string, asset: string, x: number, y: number, size: number, extra: Record<string, unknown> = {}) =>
   els.push({ id, type: 'asset', name, asset, x: Math.round(x), y: Math.round(y), w: size, h: size, ...extra });
 
@@ -88,7 +99,7 @@ const icon = (id: string, name: string, asset: string, x: number, y: number, siz
 const MARGIN = 56;
 const header = (title: string, summary: string, links: [string, string][], W: number) => {
   T('title', MARGIN, 36, 1500, 82, title, 60, { weight: 600, font: 'serif' });
-  links.forEach(([text, to], i) => T(i ? 'guards-link' : 'back', W - MARGIN - 344 - i * 364, 52, 344, 40, text, 20, { weight: 600, align: 'right', valign: 'middle', link: to }));
+  links.forEach(([text, to], i) => T(i ? 'guards-link' : 'back', W - MARGIN - 344 - i * 364, 52, 344, 40, text, 20, { weight: 600, align: 'right', valign: 'middle', ...pageLink(to) }));
   T('summary', MARGIN, 120, Math.min(2200, W - 2 * MARGIN), 90, summary, 20, { color: MUTED });
   els.push({ id: 'rule', type: 'line', name: 'header rule', from: { x: MARGIN, y: 236 }, to: { x: W - MARGIN, y: 236 }, stroke: INK, strokeWidth: 3, arrow: 'none' });
 };
@@ -148,9 +159,9 @@ const laneEls: El[] = [];
     const x = laneX(t), tp = topicById.get(t), ic = tp?.icon;
     const lid = t ? `lane-${t}` : 'lane.none';
     if (i % 2 === 0) els.push({ id: `${lid}.bg`, type: 'rect', name: `column: ${tp?.title ?? 'no topic'}`, x, y: LANE_Y - 8, w: LANE_W, h: graphBottom - LANE_Y + 8, fill: '#ece5d8', radius: 12 });
-    if (ic) icon(`${lid}.icon`, `icon: ${tp?.title ?? t}`, ic, x + 16, LANE_Y, 44, tp?.page ? { link: tp.page } : {});
+    if (ic) icon(`${lid}.icon`, `icon: ${tp?.title ?? t}`, ic, x + 16, LANE_Y, 44, tp?.page ? pageLink(tp.page) : {});
     const tx = x + (ic ? 70 : 16);
-    if (tp) T(`lane-${t}`, tx, LANE_Y, x + LANE_W - 12 - tx, 44, '', 17, { weight: 700, valign: 'middle', bind: { topic: t, field: 'title' }, ...(tp.page && { link: tp.page }) });
+    if (tp) T(`lane-${t}`, tx, LANE_Y, x + LANE_W - 12 - tx, 44, '', 17, { weight: 700, valign: 'middle', bind: { topic: t, field: 'title' }, ...(tp.page && pageLink(tp.page)) });
     else T(lid, tx, LANE_Y, x + LANE_W - 12 - tx, 44, 'No topic', 17, { weight: 700, valign: 'middle', color: MUTED });
   });
   laneEls.push(...els.splice(mark));
@@ -219,6 +230,12 @@ const reach = (e: Record<string, unknown>, axis: 'x' | 'y', size: 'w' | 'h') => 
   .map((q) => (q && typeof q === 'object' ? q as Record<string, unknown> : {}))
   .map((q) => (typeof q[axis] === 'number' ? (q[axis] as number) + (typeof q[size] === 'number' ? (q[size] as number) : 0) : 0)),
   ...(Array.isArray(e.points) ? (e.points as number[][]).map((p) => p[axis === 'x' ? 0 : 1]) : []));   // a pen stroke's points
+// A kept element's far edge: a line's or pen stroke's points, else the box it covers once turned or in a plane
+const extent = (all: Record<string, unknown>[]) => (e: Record<string, unknown>, axis: 'x' | 'y', size: 'w' | 'h') => {
+  if (e.type === 'line' || e.type === 'stroke' || typeof e.w !== 'number') return reach(e, axis, size);
+  const b = visualBounds(e as unknown as VElement, all as unknown as VElement[]);
+  return Number.isFinite(b[axis] + b[size]) ? b[axis] + b[size] : reach(e, axis, size);
+};
 const keptOn = (prev: DesignPage | null, own: RegExp) => (prev?.elements ?? []).filter((e) => !own.test(e.id)) as unknown as Record<string, unknown>[];
 // Header last, so the page's width is known; the columns' bands go behind everything
 const graphEls = els;
@@ -226,8 +243,9 @@ els = [];
 header('The Shape', 'What the project is made of, for agents. Each box is a kind (a sort of thing; its “is a” under the name) or a thing (◆, only ever one), in the column of the topic that defines it; the arrows are links, how they act on each other. The rules the build must hold are on the Guards page. The words here are the data: edit them and bible.json and the topic pages change.', [['← Overview', 'index'], ['Guards →', 'guards']], W);
 const shapeEls = [...laneEls, ...els, ...graphEls];
 const keptShapeEls = keptOn(old, OWN);
-const H = Math.max(1080, graphBottom + 40, ...keptShapeEls.map((e) => reach(e, 'y', 'h') + 40));
-const WIDE = Math.max(W, ...keptShapeEls.map((e) => reach(e, 'x', 'w') + MARGIN), ...Array.from(box.values()).map((b) => b.x + NW + MARGIN));
+const far = extent((old?.elements ?? []) as unknown as Record<string, unknown>[]);
+const H = Math.max(1080, graphBottom + 40, ...keptShapeEls.map((e) => far(e, 'y', 'h') + 40));
+const WIDE = Math.max(W, ...keptShapeEls.map((e) => far(e, 'x', 'w') + MARGIN), ...Array.from(box.values()).map((b) => b.x + NW + MARGIN));
 
 // A page as it will be written, checked; nothing is written until both pages pass
 const build = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: RegExp) => {
@@ -271,9 +289,9 @@ for (const pid of Array.from(new Set(guards.map((g) => g.page)))) {
   // Grouped by page: one topic on it gives the head its title and icon; several, the page's own title and each one's icon
   const on = topicsOn(pid), tp = on.length === 1 ? on[0] : undefined, ics = Array.from(new Set(on.map((t) => t.icon).filter((i): i is string => !!i)));
   const hTop = y;
-  ics.forEach((ic, j) => icon(`gh-${pid}.icon${j || ''}`, `icon: ${on.find((t) => t.icon === ic)!.title}`, ic, x + j * 54, y, 48, { link: pid }));
+  ics.forEach((ic, j) => icon(`gh-${pid}.icon${j || ''}`, `icon: ${on.find((t) => t.icon === ic)!.title}`, ic, x + j * 54, y, 48, pageLink(pid)));
   const tx = x + ics.length * 54 + (ics.length ? 8 : 0);
-  T(`gh-${pid}`, tx, y + 4, x + CW - tx, 40, tp ? '' : pageTitle.get(pid) ?? pid, 24, { weight: 700, valign: 'middle', link: pid, ...(tp && { bind: { topic: tp.id, field: 'title' } }) });
+  T(`gh-${pid}`, tx, y + 4, x + CW - tx, 40, tp ? '' : pageTitle.get(pid) ?? pid, 24, { weight: 700, valign: 'middle', ...pageLink(pid), ...(tp && { bind: { topic: tp.id, field: 'title' } }) });
   y += HEAD;
   for (const [label, list, color] of [['Must hold', must, INK], ['To try', tryIt, '#b4532a']] as const) {
     if (!list.length) continue;
@@ -303,7 +321,8 @@ const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
 const shapePage = build(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
 const GOWN = /^(title|back|summary|rule|guards-none)$|^(g|gh)-/;
-const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => reach(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => reach(e, 'x', 'w') + MARGIN));
+const gfar = extent((gOld?.elements ?? []) as unknown as Record<string, unknown>[]);
+const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'x', 'w') + MARGIN));
 const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);
 for (const { f, page } of [shapePage, guardsPage]) writeFileSync(f, JSON.stringify(page, null, 2) + '\n');
 const keptShape = shapePage.kept, keptGuards = guardsPage.kept;
@@ -315,6 +334,7 @@ const oldX = new Map((old?.elements ?? []).map((e) => [e.id, (e as unknown as { 
 const moved = relayout ? [] : laneEls.filter((e) => e.type === 'text' && oldX.has(e.id) && oldX.get(e.id) !== e.x)
   .map((e) => (e.id === 'lane.none' ? 'No topic' : topicById.get(e.id.slice(5))?.title ?? e.id));
 if (moved.length) console.log(`Columns moved since the last draw: ${moved.join(', ')}. Boxes you placed stay where they are; move them under their column's head, or run with --relayout (it moves every box).`);
+if (unlinked.size) console.log(`Check: no link to ${Array.from(unlinked).join(', ')}: a topic has that id and another page, so a link by that name opens the topic's page. Rename the topic or the page.`);
 if (columnsBefore) console.log(`The boxes kept where they were are from before the topic columns: run again with --relayout to put them in their columns (it moves boxes you placed by hand too).`);
 // The user's edits are kept as they are; where one now sits on a box (a shape of theirs, or two boxes they moved onto
 // each other), say so and leave it to them
