@@ -23,6 +23,15 @@ describe('shape', () => {
     expect(r.warnings.some((w) => w.includes('ghost'))).toBe(true);
   });
 
+  it('an icon names a vault asset: a bad id is refused, one the vault lacks is warned', () => {
+    const topic = (icon: unknown) => ({ id: 'store', group: 'G', title: 'Store', status: 'blank', summary: '', icon });
+    const ctx = { pages: ['index'], assets: [], vault: ['db'] };
+    expect(validateBible(bible({ topics: [topic('db')], kinds: [{ ...kind('row'), icon: 'db' }] }), ctx)).toEqual({ errors: [], warnings: [] });
+    const r = validateBible(bible({ topics: [topic('Not An Id')], kinds: [{ ...kind('row'), icon: 'ghost' }] }), ctx);
+    expect(r.errors).toEqual(['topics[0] "store".icon: a vault asset id']);
+    expect(r.warnings).toEqual(['kinds[0] "row".icon: "ghost" not in vault/assets/']);
+  });
+
   it('things: `of` names a kind, ids are shared with kinds, a kind is never a kind of a thing', () => {
     const thing = (id: string, of: string) => ({ id, title: id, of, status: 'decided', summary: id });
     const ok = validateBible(bible({ kinds: [kind('boss')], things: [thing('dragon', 'boss')], links: [{ from: 'dragon', rel: 'guards', to: 'boss', status: 'decided' }] }));
