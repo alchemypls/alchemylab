@@ -156,6 +156,25 @@ describe('shape:draw', () => {
     rmSync(gfile);
     writeFileSync(path.join(dir, 'bible.json'), before.bible);
   });
+  it('links open the page they name, even when a topic has that name; a turned drawing counts in the page size', () => {
+    const before = readFileSync(path.join(dir, 'bible.json'), 'utf8'), b = JSON.parse(before);
+    b.topics.push(topic('guards', { page: 'read' }), topic('later', { page: 'store' }));   // "guards" opens read; store has two topics
+    writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
+    const page = JSON.parse(readFileSync(file, 'utf8'));
+    page.elements.push({ id: 'my-tall', type: 'rect', x: 1000, y: 2400, w: 400, h: 40, rotate: 90 });   // turned, it reaches 2600
+    writeFileSync(file, JSON.stringify(page));
+    const out = draw();
+    expect(el('guards-link').link).toBeUndefined();   // "guards" would open read: no link, and said so
+    expect(out).toContain('Check: no link to guards');
+    expect(el('lane-store').link).toBe('store');      // the topic that is the page's own
+    expect(el('gh-read', gfile).link).toBe('read');
+    expect(JSON.parse(readFileSync(file, 'utf8')).size.height).toBeGreaterThanOrEqual(2600 + 40);
+    writeFileSync(path.join(dir, 'bible.json'), before);
+    const after = JSON.parse(readFileSync(file, 'utf8'));
+    after.elements = after.elements.filter((e: { id: string }) => e.id !== 'my-tall');
+    writeFileSync(file, JSON.stringify(after));
+    draw();
+  });
   it('names that look like another’s part draw: a topic "none", a topic "store-icon", a page "store-must"', () => {
     const b = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8'));
     b.topics.push(topic('none'), topic('store-icon', { icon: 'db' }), topic('store-must'));
