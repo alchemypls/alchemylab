@@ -156,6 +156,31 @@ describe('shape:draw', () => {
     rmSync(gfile);
     writeFileSync(path.join(dir, 'bible.json'), before.bible);
   });
+  it('only what it marked is its own: the user\'s elements stay, whatever their ids, and a clash is named', () => {
+    draw();
+    expect(elements().filter((e) => e.id.startsWith('n-')).every((e) => (e as { by?: string }).by === 'ai')).toBe(true);
+    expect((el('my-note') as { by?: string }).by).toBeUndefined();   // marked on the first redraw: the user's stays unmarked
+    const page = JSON.parse(readFileSync(file, 'utf8')), guardsPage = JSON.parse(readFileSync(gfile, 'utf8'));
+    page.elements.push({ id: 'lane-notes', type: 'rect', x: 2200, y: 380, w: 200, h: 100 }, { id: 'n-copy', type: 'rect', x: 2200, y: 600, w: 260, h: 84 });
+    guardsPage.elements.push({ id: 'gh-notes', type: 'text', x: 56, y: 2000, w: 300, h: 40, text: 'my heading' }, { id: 'my-title', type: 'text', x: 56, y: 2100, w: 300, h: 40, text: 'title' });
+    writeFileSync(file, JSON.stringify(page)); writeFileSync(gfile, JSON.stringify(guardsPage));
+    draw();
+    expect(el('lane-notes')).toMatchObject({ x: 2200, y: 380 });   // named like the script's, but the user's
+    expect(el('n-copy')).toMatchObject({ x: 2200, y: 600 });
+    expect(el('gh-notes', gfile)).toMatchObject({ text: 'my heading' });
+    expect(el('my-title', gfile)).toBeDefined();
+    const clash = JSON.parse(readFileSync(file, 'utf8')), shapeBefore = readFileSync(file, 'utf8');
+    clash.elements.push({ id: 'n-raw.t', type: 'text', x: 0, y: 0, w: 10, h: 10, text: 'mine' });   // unmarked, with an id the script draws
+    writeFileSync(file, JSON.stringify(clash));
+    const clashed = JSON.stringify(clash);
+    expect(() => draw()).toThrow(/your element n-raw\.t has an id this script draws/);
+    expect(readFileSync(file, 'utf8')).toBe(clashed);   // nothing written
+    writeFileSync(file, shapeBefore);
+    const after = JSON.parse(shapeBefore), gAfter = JSON.parse(readFileSync(gfile, 'utf8'));
+    after.elements = after.elements.filter((e: { id: string }) => e.id !== 'lane-notes' && e.id !== 'n-copy');
+    gAfter.elements = gAfter.elements.filter((e: { id: string }) => e.id !== 'gh-notes' && e.id !== 'my-title');
+    writeFileSync(file, JSON.stringify(after)); writeFileSync(gfile, JSON.stringify(gAfter));
+  });
   it('links open the page they name, even when a topic has that name; a turned drawing counts in the page size', () => {
     const before = readFileSync(path.join(dir, 'bible.json'), 'utf8'), b = JSON.parse(before);
     b.topics.push(topic('guards', { page: 'read' }), topic('later', { page: 'store' }));   // "guards" opens read; store has two topics
