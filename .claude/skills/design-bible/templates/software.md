@@ -50,3 +50,12 @@ Root kinds (`status: "blank"` until drafted). Drop one the codebase doesn't have
 Good guards here are architecture rules a test or a reviewer can check: "the API answers only localhost", "a stale
 write is refused with 409", "a recipe never holds a framework class". A rule that spans files is the most valuable
 kind: name the links it crosses ("the artboard reports fit to the editor, which sets state in the canvas").
+
+## The hub
+
+Pictures for the overview (SKILL.md, The hub):
+1. **The machine** (isometric): its parts as blocks, the data moving between them on belts or pipes; rules as guards on
+   the parts they hold.
+2. **The app's screens on a desk:** each screen opens its topic, the code behind it shown as a layer below.
+3. **A city of modules:** each module a building, its size its weight, roads the calls between them.
+4. **A transit map** of the main flows, when the structure matters less than the order.

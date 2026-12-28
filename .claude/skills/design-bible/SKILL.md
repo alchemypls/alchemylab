@@ -113,8 +113,8 @@ Goal: every topic in the template gets a status. Breadth, not depth. Target 10�
 4. After they confirm (or correct), update `bible.json` — summaries in the user's words, tightened,
    never embellished.
 5. As Pillars and Core Loop are settled, add them to the index (cards + flow blocks).
-6. End: move that block page to `pages/skeleton.json`, draw the overview as a vector `pages/index.json`
-   (pitch, pillars, core loop, the project's structure, and every topic as a linked title + `status` dot),
+6. End: move that block page to `pages/skeleton.json`, draw the overview as a vector `pages/index.json`: a **hub**
+   (see The hub below) with the pitch, pillars, core loop, and every topic as a linked object or title + `status` dot,
    check fit, ask for a screenshot, write the log entry, and recommend the first topic for a deep dive
    (usually whatever the most other topics depend on).
 
@@ -202,6 +202,24 @@ right corner, and anywhere a page draws it.
 - **Pages place the icon, never a copy**: `{type: 'asset', asset: <icon>, …}`, with `link` to the word's page when there
   is one. A topic page shows its topic's icon in the top right corner (id `stage-icon`); when the topic's icon
   changes, change that placement too, then run `shape:draw`.
+
+## The hub
+
+The overview is the hub: the page everyone starts from, and it leads with a picture of the project made of objects, not a
+list. Each topic is a thing in the picture (a placed vault piece, its status dot beside its label) that opens its page;
+the detail lives on those sub-pages. The pinball bible's table is the model: its bumpers and ramps open their pages.
+
+- **Offer 1–5 pictures** from the template's own "The hub" list (or ones the project suggests), each in a line: what it
+  shows, how the topics map onto it, what it's weak at. Recommend one; the user picks, or mixes two ("factory into
+  record shop").
+- **Sketch it first:** a rough page of plain blocks (`pages/hub-sketch.json`), each block and label linked, so the user
+  judges the order and places before any piece is drawn. Then draw the pieces in the vault and place them on the hub,
+  and on each topic page's header, so a thing looks the same everywhere.
+- **Use the tools:** planes and solids (`plane`, `roof` with `walls`) for things that stand, kit pieces with states,
+  links on pieces. When the picture needs something the tools can't draw, say so and ask before building a new one;
+  don't draw around it.
+- **A label's dot sits just before its first letter:** measure the words in the page font, don't place it by the
+  label's box.
 
 ## Hand-off and the way back
 

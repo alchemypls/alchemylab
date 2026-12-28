@@ -75,3 +75,12 @@ Which topics fill which kinds (ask the shape questions there):
 
 Game rules are the best guards: "a drain wipes both items", "doubles don't stack", "never change ball physics". Each
 one is a test the build can write.
+
+## The hub
+
+Pictures for the overview (SKILL.md, The hub):
+1. **The playfield or world map** itself (isometric), its pieces opening their topics: a pinball table's bumpers and
+   ramps, a dungeon's rooms. The best when the game has one place the player knows.
+2. **The core loop as a board:** each step a station the player passes, the systems around it.
+3. **The game's box or cabinet:** the front sells the vision and pillars, the sides and inside hold the systems.
+4. **A cast lineup:** characters and kinds of things standing on a stage, each opening its page. For character-led games.
