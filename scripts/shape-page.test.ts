@@ -201,10 +201,12 @@ describe('shape:draw', () => {
     const b = JSON.parse(save.bible);
     b.kinds.push(kind('raw-t', 'store'));   // a new kind whose box id is an old page's title label for raw
     writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
-    writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-raw', type: 'rect', x: 80, y: 550, w: 260, h: 84 }, { id: 'n-raw-t', type: 'text', x: 96, y: 562, w: 228, h: 30, text: '' }, { id: 'n.notes', type: 'text', x: 2600, y: 2400, w: 200, h: 30, text: 'mine' }] }));
-    rmSync(gfile);
+    writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-raw', type: 'rect', x: 80, y: 550, w: 260, h: 84 }, { id: 'n-raw-t', type: 'text', x: 96, y: 562, w: 228, h: 30, text: '' }, { id: 'n.notes', type: 'text', x: 2600, y: 2400, w: 200, h: 30, text: 'mine' }, { id: 'n-my.notes', type: 'text', x: 2600, y: 2500, w: 200, h: 30, text: 'mine too' }] }));
+    writeFileSync(gfile, JSON.stringify({ title: 'The Guards', kicker: 'Guards', blocks: [], elements: [{ id: 'gh-store', type: 'text', x: 56, y: 300, w: 300, h: 40, text: '' }, { id: 'gh-my.notes', type: 'text', x: 56, y: 3000, w: 300, h: 40, text: 'my heading' }] }));
     draw();
-    expect(el('n.notes')).toMatchObject({ text: 'mine' });   // a name the old script never gave is the user's
+    expect(el('n.notes')).toMatchObject({ text: 'mine' });   // names the old script could never give are the user's
+    expect(el('n-my.notes')).toMatchObject({ text: 'mine too' });
+    expect(el('gh-my.notes', gfile)).toMatchObject({ text: 'my heading' });
     const rs = rects(), raw = rs.find((r) => r.id === 'n-raw')!, rawT = rs.find((r) => r.id === 'n-raw-t')!;
     expect(raw).toMatchObject({ x: 80, y: 550 });
     expect(rawT.x < raw.x + raw.w && raw.x < rawT.x + rawT.w && rawT.y < raw.y + raw.h && raw.y < rawT.y + rawT.h).toBe(false);

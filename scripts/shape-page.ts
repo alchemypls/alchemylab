@@ -48,10 +48,10 @@ const ownedBy = (prev: DesignPage | null, names: RegExp): Mine => {
   const marked = prev?.drawnBy === 'ai' || (prev?.elements ?? []).some((e) => e.by === 'ai');
   return marked ? (e) => (e as { by?: string }).by === 'ai' : (e) => names.test(e.id);
 };
-// The names the script gave on the shape page before the mark, for a page without marks: exactly those, so no other
-// drawing is taken for its own. g- and rule2 were the guards' when they were on this page: they're dropped, the guards
-// page has them now.
-const OWN = ownedBy(old, /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/);
+// The names the script gave on the shape page before the mark, for a page without marks: only names it could have given
+// (a prefix and a slug: ids have no dots), so a drawing named otherwise is never taken for its own. g- and rule2 were the
+// guards' when they were on this page: they're dropped, the guards page has them now.
+const OWN = ownedBy(old, /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-[a-z0-9-]+$/);
 const oldEl = new Map((old?.elements ?? []).filter(OWN).map((e) => [e.id, e as unknown as Record<string, number>]));   // the script's own, by id
 // The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
 // a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
@@ -338,7 +338,8 @@ if (!guards.length) T('guards-none', MARGIN, 270, 1200, 40, 'No guards yet: a kn
 const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
 const shapePage = build(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
-const GOWN = ownedBy(gOld, /^(title|back|summary|rule|guards-none)$|^(g|gh)-/);
+// The same on an unmarked guards page: only the names this script writes there (a page slug, then its own parts)
+const GOWN = ownedBy(gOld, /^(title|back|summary|rule|guards-none)$|^gh-[a-z0-9-]+(\.(icon\d*|must|try|rule))?$|^g-[a-z0-9-]+\.\d+(\.(a|i\d+))?$/);
 const gfar = extent((gOld?.elements ?? []) as unknown as Record<string, unknown>[]);
 const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'x', 'w') + MARGIN));
 const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);
