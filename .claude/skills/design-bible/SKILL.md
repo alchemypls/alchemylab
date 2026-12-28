@@ -25,8 +25,8 @@ conversation fills as it goes, never a separate modeling step.
 
 1. **Taxonomy** (`bible.json` `kinds`): what kinds of things exist. Each kind: `id`, `title`, `is` (its parent kind),
    `topic` (the topic that defines it), `status` (same discipline as topics), `summary`, `has` (properties in words),
-   `states`. The template gives the root kinds; children come from the user's own words.
-   **Things** (`bible.json` `things`): the named one-offs: `{id, title, of, status, summary, has?, states?}`, `of`
+   `states`, `icon` (its picture: Icons, below). The template gives the root kinds; children come from the user's own words.
+   **Things** (`bible.json` `things`): the named one-offs: `{id, title, of, status, summary, has?, states?, icon?}`, `of`
    its kind. **The test: could there be two of it?** Yes → a kind (mob, cave, shop). Only ever one → a thing of a
    kind (the dragon is a thing of boss, the iron sword of damage item, the goblin warren of dungeon). Rules about every
    one go on the kind ("a dungeon's exit is sealed until the encounter is beaten"); facts about one go on the thing
@@ -47,6 +47,8 @@ left open on purpose:
 - **Links:** what does each one connect to, and how (opens, carries, pays, drops into)?
 - **Truths:** what's decided about them: what each has, its states, its numbers?
 - **Limits:** what must never happen, and what must always hold? (These become guards.)
+- **Its picture:** once a new kind or topic is settled as a kind (or a topic gets its page), draw its icon or offer
+  one that already means the same (Icons, below), and show it in the session.
 
 `design:check` warns on likely mistakes: a kind with a single subkind and no things, a bare kind among its parent's
 things, a kind titled "The …". Each warning is a question for the user, not a fix to make alone: bring it up in the
@@ -56,10 +58,19 @@ Don't read out the hierarchy: ask in the game's or site's own words ("what can a
 drain?") and file the answers. Keep kind ids stable once used (knowledge points at them). Shape statuses follow the
 same rule as topics: never promote one yourself. Give every link an `id` (`<from>-<rel>-<to>`).
 
-**The shape page** (`pages/shape.json`) draws it: `npm run -s shape:draw -- <bible>`. Every word on it is bound to the
-data, so text edits (yours or the user's on the canvas) show at once; run it again when the structure changes (a kind,
-thing or link added or removed, a guard set). Boxes the user moved stay put, and their own additions are kept. The
-hand-off puts it in the PDF after the overview and writes the data as `shape.json`, with the guards in `AGENT.md`.
+**The shape page** (`pages/shape.json`) draws it, and **the guards page** (`pages/guards.json`) its guards:
+`npm run -s shape:draw -- <bible>` writes both. On the shape page each box sits in the column of the topic that
+defines it (the topic's icon and title at the head, linked to its page), on its row in the flow, with its kind's icon;
+the guards page groups every guard under the page it's on (headed by its topic's icon and title, or the page's title
+when topics share it), what must hold (decisions) apart from what's to try (leanings). A `pages/guards.json` the script
+didn't draw stops it before either page is written: ask the user to rename theirs.
+Every word on them is bound to the data, so text edits (yours or the user's on the canvas) show at once; run it again
+when the structure changes (a kind, thing or link added or removed, a guard set, an icon given). Boxes the user moved
+stay put (`--relayout` puts them all back in their columns: ask first), and their own additions are kept: the script
+marks what it draws (`by: "ai"`) and redraws only that; a copy the user makes on the canvas is theirs. On a
+page from before the mark it stops and lists what it would take: show the user that list, and run it with `--take-old`
+only after they say yes. The
+hand-off puts both in the PDF after the overview and writes the data as `shape.json`, with the guards in `AGENT.md`.
 
 ## Files (repo root `design/`)
 
@@ -173,6 +184,24 @@ older pages keep the old look.
   regenerating it. Swapping hand-drawn copies on an existing page: back the page up, replace only the drawn copy
   (same box, same draw order), keep everything else.
 - `npm run -s asset:render -- <id>…` draws kit pieces and set pieces (nested ones included) to check them.
+
+## Icons: one word, one picture
+
+The same words come back on page after page (a play, a run, the warehouse). Each kind and topic gets an icon, so the
+reader follows the word by its picture: in its Shape box, at the head of its column, by its guards, in its page's top
+right corner, and anywhere a page draws it.
+
+- **An icon is a kit piece** (`vault/assets/<prefix>-icon-<name>.json`, `kind: shape`, 120 × 120, bounds rect first),
+  named on the word: the kind's or topic's `icon` in `bible.json`. A thing without one shows its kind's, a kind its
+  parent's. `design:check` warns when an `icon` isn't in the vault.
+- **Make it when the word is made.** A new kind or topic settled in the session: draw its icon then, or offer one that
+  already means the same thing (a topic and its main kind can share one; two different words shouldn't). Show it,
+  and change it if the user says it isn't that.
+- **One style per bible**, drawn from one script in the scratchpad: the same size, line weight and light, one color
+  per part of the system (where it lives: the source, the warehouse, the readers), so related words look related.
+- **Pages place the icon, never a copy**: `{type: 'asset', asset: <icon>, …}`, with `link` to the word's page when there
+  is one. A topic page shows its topic's icon in the top right corner (id `stage-icon`); when the topic's icon
+  changes, change that placement too, then run `shape:draw`.
 
 ## Hand-off and the way back
 

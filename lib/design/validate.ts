@@ -46,6 +46,7 @@ export function validatePage(raw: unknown, ctx?: BibleContext): Issues {
   if (!isObj(raw)) return { errors: ['page is not an object'], warnings };
   if (!isStr(raw.title) || !raw.title.trim()) errors.push('title: required string');
   if (!Array.isArray(raw.blocks)) return { errors: [...errors, 'blocks: required array'], warnings };
+  if (raw.drawnBy !== undefined && raw.drawnBy !== 'ai') errors.push('drawnBy: "ai" (drawn by a script) or left out');
 
   const kIds = new Set<string>();
   if (raw.knowledge !== undefined) {
@@ -128,6 +129,7 @@ function validateElements(raw: unknown, ctx: BibleContext | undefined, errors: s
     if (!fields) { shapesOk = false; return errors.push(`${name}.type: unknown "${String(e.type)}" (${Object.keys(NUMERIC).join(', ')})`); }
     for (const f of fields) if (!num(e[f])) errors.push(`${name}.${f}: required number`);
     if (e.name !== undefined && !isStr(e.name)) errors.push(`${name}.name: string`);
+    if (e.by !== undefined && e.by !== 'ai') errors.push(`${name}.by: "ai" (made by a script) or left out`);
     if (e.rotate !== undefined && !num(e.rotate)) errors.push(`${name}.rotate: number of degrees`);
     else if (e.rotate && !ROTATABLE.includes(e.type as VType)) warnings.push(`${name}.rotate: ${String(e.type)} can't rotate (ignored)`);
 
@@ -272,20 +274,28 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
     else ids.add(t.id);
     for (const f of ['group', 'title', 'summary'] as const) if (!isStr(t[f])) errors.push(`${name}.${f}: required string`);
     if (!STATUSES.includes(t.status as TopicStatus)) errors.push(`${name}.status: one of ${STATUSES.join(' | ')}`);
+    iconOf(t, name, ctx, errors, warnings);
     if (t.page !== undefined && t.page !== null) {
       if (!isStr(t.page) || !SLUG.test(t.page)) errors.push(`${name}.page: slug`);
       else if (ctx && !ctx.pages.includes(t.page)) warnings.push(`${name}: page "${t.page}" not built`);
     }
   });
   if (ctx && !ctx.pages.includes('index')) warnings.push('no pages/index.json yet');
-  checkShape(raw, ids, errors, warnings);
+  checkShape(raw, ids, errors, warnings, ctx);
   return { errors, warnings };
+}
+
+// A topic's, kind's or thing's icon: a vault asset id (warned, as a page's placed asset is, when the vault doesn't have it)
+function iconOf(o: Obj, name: string, ctx: BibleContext | undefined, errors: string[], warnings: string[]) {
+  if (o.icon === undefined) return;
+  if (!isStr(o.icon) || !SLUG.test(o.icon)) errors.push(`${name}.icon: a vault asset id`);
+  else if (ctx?.vault && !ctx.vault.includes(o.icon)) warnings.push(`${name}.icon: "${o.icon}" not in vault/assets/`);
 }
 
 // kinds (taxonomy) + things (instances) + links (ontology). Kinds and things share one id space (`about` and links
 // name either). Errors: broken references. Warnings: likely mis-modeling, caught while the conversation is still going:
 // a thing filed as a kind (alone under its parent, beside things, or named like one), a kind with a single subkind.
-function checkShape(raw: Obj, topics: Set<string>, errors: string[], warnings: string[]) {
+function checkShape(raw: Obj, topics: Set<string>, errors: string[], warnings: string[], ctx?: BibleContext) {
   const kinds = new Map<string, Obj>(), things = new Map<string, Obj>();
   const entries = (field: 'kinds' | 'things', into: Map<string, Obj>) => {
     const list = raw[field];
@@ -302,6 +312,7 @@ function checkShape(raw: Obj, topics: Set<string>, errors: string[], warnings: s
       if (!STATUSES.includes(k.status as TopicStatus)) errors.push(`${name}.status: one of ${STATUSES.join(' | ')}`);
       for (const f of ['has', 'states'] as const) if (k[f] !== undefined && !strArr(k[f])) errors.push(`${name}.${f}: string[]`);
       if (k.topic !== undefined && (!isStr(k.topic) || !topics.has(k.topic))) warnings.push(`${name}.topic: no topic "${String(k.topic)}"`);
+      iconOf(k, name, ctx, errors, warnings);
     });
   };
   entries('kinds', kinds);

@@ -20,6 +20,7 @@ export type Anchor = Pt | { el: string };   // a fixed point, or attached to ano
 interface VBase {
   id: string; link?: string; opacity?: number;
   name?: string;     // what it is, in lists and to the agent ("left orbit shot", "dungeon floor"). Text and status dots say it themselves
+  by?: 'ai';         // made by a script (shape:draw), which redraws only what carries it; unmarked = the user's. A copy drops it
   layer?: string;    // lib/design/layers.ts
   rotate?: number;   // degrees clockwise around the box's center. Boxes only: rect, ellipse, text, image, asset
   erased?: Rub[];    // eraser marks, drawn as holes (rubElements). Not on pen strokes: those are cut for real
@@ -852,6 +853,7 @@ function cloneElements(els: VElement[], samePage: boolean): VElement[] {
   const remap = (a: Anchor): Anchor => (isAttached(a) && map.has(a.el) ? { el: map.get(a.el)! } : a);
   return els.map((e) => {
     const c = structuredClone(e); c.id = map.get(e.id)!;
+    delete c.by;   // a copy is the user's, even of a piece a script drew
     if (c.type === 'line') { c.from = remap(c.from); c.to = remap(c.to); }
     if (c.on) { if (map.has(c.on)) c.on = map.get(c.on); else if (!samePage) delete c.on; }
     if (c.group) { if (!groups.has(c.group)) groups.set(c.group, `group-${rid()}`); c.group = groups.get(c.group); }
