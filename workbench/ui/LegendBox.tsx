@@ -1,0 +1,166 @@
+"use client";
+
+import { useMemo, useState } from 'react';
+import { Check, Plus, Search, X } from 'lucide-react';
+import type { KnowledgeIndex } from '@/lib/design/bind';
+import { addTerm, dismissTerm, fileCandidates, initials, keepTerm, termsOnPage, updateTerm, type Candidate } from '@/lib/design/terms';
+import type { Bible, DesignPage, Term } from '@/lib/design/types';
+import { useVault } from '@/workbench/hooks/useVault';
+import { inProject } from '@/lib/workspace';
+import { VAULT_DRAG } from '@/workbench/shell/FileVault';
+import { AssetThumb } from './AssetPicker';
+import { askText, tell } from './Ask';
+
+// Ideation's Legend box (under the minimap, opened by the Legend button beside Vault): the terms this page's words use
+// (lib/design/terms.ts), each with its icon and plain words. Everything edited here is bible.json's `terms`, so every
+// page's legend and the Glossary (bound to the terms) follow. New terms (found by the scan) wait to be kept or
+// dismissed; a vault icon dropped on a term's picture becomes its icon (Fab's icons are vault files).
+
+const BTN = 'text-[11px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300 hover:bg-neutral-800 disabled:opacity-30 inline-flex items-center gap-1';
+const FIELD = 'w-full bg-neutral-800/70 border border-neutral-700 rounded px-1.5 py-0.5 text-[11px] text-neutral-100 focus:outline-none focus:border-indigo-500/70';
+const LABEL = 'text-[9px] uppercase tracking-widest text-neutral-500';
+
+// A term's picture: its vault icon, or a badge with its first letters. Drop a vault asset on it to make that the icon
+function TermPicture({ term, onIcon, size = 28 }: { term: Term; onIcon: (id: string) => void; size?: number }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={`shrink-0 rounded ${over ? 'ring-2 ring-indigo-400' : ''}`} style={{ width: size, height: size }}
+      title={term.icon ? `${term.icon}: drop a vault icon here to change it` : 'No icon yet: drop one from the vault'}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes(VAULT_DRAG)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(true); } }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => { const id = e.dataTransfer.getData(VAULT_DRAG); setOver(false); if (id) { e.preventDefault(); e.stopPropagation(); onIcon(id); } }}
+    >
+      {term.icon ? <AssetThumb id={term.icon} /> : (
+        <svg viewBox="0 0 100 100" className="w-full h-full">
+          <circle cx="50" cy="50" r="44" fill="#262b33" stroke="#6b7280" strokeWidth="4" strokeDasharray="10 7" />
+          <text x="50" y="50" dy="0.35em" textAnchor="middle" fontSize="34" fontWeight="700" fill="#cbd5e1" fontFamily="sans-serif">{initials(term.word)}</text>
+        </svg>
+      )}
+    </div>
+  );
+}
+
+export function LegendBox({ bible, bibleId, page, knowledge, pages, save, projectId }: {
+  bible: Bible | null; bibleId: string | undefined; page: DesignPage | null | undefined; knowledge: KnowledgeIndex | null;
+  pages: { id: string; title: string }[];
+  save: (next: Bible) => void;   // writes bible.json (conflicts reported by the canvas)
+  projectId: string | null | undefined;
+}) {
+  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const vault = useVault().entries;
+  const icons = useMemo(() => vault.filter((v) => v.asset.kind !== 'block' && inProject(v.asset, projectId ?? ''))
+    .sort((a, b) => (a.asset.title ?? a.id).localeCompare(b.asset.title ?? b.id)), [vault, projectId]);
+  if (!bible || !bibleId) return <div className="p-3 text-[11px] text-neutral-500">No design bible open.</div>;
+
+  const onPage = page ? termsOnPage(page, bible, knowledge) : [];
+  const shown = all ? bible.terms ?? [] : onPage;
+  const kept = shown.filter((t) => t.state !== 'new'), fresh = shown.filter((t) => t.state === 'new');
+  const edit = (id: string, patch: Partial<Omit<Term, 'id'>>) => save(updateTerm(bible, id, patch));
+
+  const find = async () => {
+    setBusy(true);
+    const r = await fetch(`/api/design?bible=${encodeURIComponent(bibleId)}&terms=1`, { cache: 'no-store' }).catch(() => null);
+    setBusy(false);
+    const body = r?.ok ? await r.json() as { candidates: Candidate[] } : null;
+    if (!body) return tell('Could not look for new words.');
+    if (!body.candidates.length) return tell('No new words: every word on several pages is a term, or was dismissed.');
+    save(fileCandidates(bible, body.candidates));
+    setAll(true);
+    tell(`${body.candidates.length} new word${body.candidates.length === 1 ? '' : 's'} filed as new terms. Keep or dismiss each one.`);
+  };
+  const add = async () => {
+    const word = await askText('A new term', { ok: 'Add' });
+    if (!word?.trim()) return;
+    const r = addTerm(bible, word.trim());
+    save(r.bible); setOpen(r.id);
+  };
+
+  const row = (t: Term) => {
+    const isOpen = open === t.id;
+    return (
+      <div key={t.id} className={`border-b border-neutral-800 last:border-b-0 ${isOpen ? 'bg-neutral-800/40' : ''}`}>
+        <div className="flex items-start gap-2 px-2 py-1.5 cursor-pointer hover:bg-neutral-800/50" onClick={() => setOpen(isOpen ? null : t.id)}>
+          <TermPicture term={t} onIcon={(icon) => edit(t.id, { icon })} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[12px] font-semibold text-neutral-100 truncate">{t.word}</span>
+              {t.state === 'new' && <span className="text-[9px] px-1 rounded bg-amber-400/15 text-amber-300 uppercase tracking-wider">new</span>}
+            </div>
+            <div className={`text-[11px] leading-snug ${t.plain ? 'text-neutral-400' : 'text-neutral-600 italic'}`}>{t.plain || 'No plain words yet'}</div>
+          </div>
+          {t.state === 'new' && (
+            <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+              <button className={BTN} title="Keep it as a term" onClick={() => save(keepTerm(bible, t.id))}><Check size={11} />Keep</button>
+              <button className={BTN} title="Not a term: it won't be suggested again" onClick={() => save(dismissTerm(bible, t.id))}><X size={11} /></button>
+            </div>
+          )}
+        </div>
+        {isOpen && (
+          <div key={`${t.id}:${t.word}:${t.plain}:${(t.also ?? []).join()}:${t.group}:${t.page}`} className="px-2 pb-2 pt-0.5 grid gap-1.5" onClick={(e) => e.stopPropagation()}>
+            <label className="grid gap-0.5"><span className={LABEL}>Word</span>
+              <input className={FIELD} defaultValue={t.word} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== t.word) edit(t.id, { word: v }); }} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            </label>
+            <label className="grid gap-0.5"><span className={LABEL}>In plain words</span>
+              <textarea rows={2} className={FIELD} defaultValue={t.plain} onBlur={(e) => { if (e.target.value !== t.plain) edit(t.id, { plain: e.target.value }); }} />
+            </label>
+            <label className="grid gap-0.5"><span className={LABEL}>Other spellings, with commas</span>
+              <input className={FIELD} defaultValue={(t.also ?? []).join(', ')} placeholder="tables, run id"
+                onBlur={(e) => { const also = e.target.value.split(',').map((s) => s.trim()).filter(Boolean); if (also.join() !== (t.also ?? []).join()) edit(t.id, { also }); }} />
+            </label>
+            <div className="grid grid-cols-2 gap-1.5">
+              <label className="grid gap-0.5"><span className={LABEL}>Explained on</span>
+                <select className={FIELD} value={t.page ?? ''} onChange={(e) => edit(t.id, { page: e.target.value || undefined })}>
+                  <option value="">nowhere yet</option>
+                  {pages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-0.5"><span className={LABEL}>Group</span>
+                <input className={FIELD} defaultValue={t.group ?? ''} list="legend-groups" onBlur={(e) => { const v = e.target.value.trim() || undefined; if (v !== t.group) edit(t.id, { group: v }); }} />
+              </label>
+            </div>
+            <label className="grid gap-0.5"><span className={LABEL}>Icon (or drop one from the vault on the picture)</span>
+              <select className={FIELD} value={t.icon ?? ''} onChange={(e) => edit(t.id, { icon: e.target.value || undefined })}>
+                <option value="">none: a badge with its first letters</option>
+                {t.icon && !icons.some((v) => v.id === t.icon) && <option value={t.icon}>{t.icon}</option>}
+                {icons.map((v) => <option key={v.id} value={v.id}>{v.asset.title ?? v.id}</option>)}
+              </select>
+            </label>
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-1.5 text-[11px] text-neutral-400" title="For an everyday word like “open”: it counts only written in capitals, as a label (OPEN)">
+                <input type="checkbox" checked={!!t.caps} onChange={(e) => edit(t.id, { caps: e.target.checked || undefined })} /> only in capitals
+              </label>
+              <button className={BTN} title="Take it off the list: it won't be suggested again" onClick={() => { save(dismissTerm(bible, t.id)); setOpen(null); }}><X size={11} />Remove</button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="text-neutral-200">
+      <datalist id="legend-groups">{Array.from(new Set((bible.terms ?? []).map((t) => t.group).filter(Boolean))).map((g) => <option key={g} value={g} />)}</datalist>
+      <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-neutral-700/60">
+        <div className="flex rounded border border-neutral-700 overflow-hidden text-[10px]">
+          <button className={`px-2 py-0.5 ${!all ? 'bg-neutral-700 text-white' : 'text-neutral-400 hover:text-white'}`} onClick={() => setAll(false)}>this page · {onPage.length}</button>
+          <button className={`px-2 py-0.5 ${all ? 'bg-neutral-700 text-white' : 'text-neutral-400 hover:text-white'}`} onClick={() => setAll(true)}>all · {bible.terms?.length ?? 0}</button>
+        </div>
+        <span className="flex-1" />
+        <button className={BTN} onClick={find} disabled={busy} title="Look across every page for words that keep coming up, and file them as new terms"><Search size={11} />{busy ? '…' : 'Find'}</button>
+        <button className={BTN} onClick={add} title="Add a term by hand"><Plus size={11} /></button>
+      </div>
+      {!shown.length && (
+        <div className="px-3 py-3 text-[11px] text-neutral-500 leading-snug">
+          {all ? 'No terms yet. Find looks across every page for words that keep coming up.' : 'None of the terms is on this page.'}
+        </div>
+      )}
+      {fresh.length > 0 && <div className={`${LABEL} px-2 pt-2 text-amber-300/80`}>New: keep or dismiss</div>}
+      {fresh.map(row)}
+      {fresh.length > 0 && kept.length > 0 && <div className={`${LABEL} px-2 pt-2`}>Kept</div>}
+      {kept.map(row)}
+    </div>
+  );
+}

@@ -14,7 +14,7 @@ export interface Issues { errors: string[]; warnings: string[] }
 
 // What the cross-file checks need to know about the rest of the bible
 // kinds: kind and thing ids; links: link ids; knowledge: page id → its knowledge ids (for binds to other pages)
-export interface BibleContext { pages: string[]; assets: string[]; topics?: string[]; vault?: string[]; kinds?: string[]; links?: string[]; knowledge?: Record<string, string[]> }
+export interface BibleContext { pages: string[]; assets: string[]; topics?: string[]; vault?: string[]; kinds?: string[]; links?: string[]; terms?: string[]; knowledge?: Record<string, string[]> }
 
 const STATUSES: TopicStatus[] = ['blank', 'hypothesis', 'decided'];
 const KINDS: KnowledgeKind[] = ['decision', 'hypothesis', 'question', 'evidence'];
@@ -165,6 +165,7 @@ function validateElements(raw: unknown, ctx: BibleContext | undefined, errors: s
           const miss = 'topic' in b ? ctx?.topics && !ctx.topics.includes(b.topic) && `topic "${b.topic}"`
             : 'kind' in b ? ctx?.kinds && !ctx.kinds.includes(b.kind) && `kind or thing "${b.kind}"`
             : 'link' in b ? ctx?.links && !ctx.links.includes(b.link) && `link "${b.link}"`
+            : 'term' in b ? ctx?.terms && !ctx.terms.includes(b.term) && `term "${b.term}"`
             : ctx?.knowledge && !(ctx.knowledge[b.page] ?? []).includes(b.knowledge) && `knowledge "${b.page} ${b.knowledge}"`;
           if (miss) warnings.push(`${name}: bound to unknown ${miss}`);
         }
@@ -179,6 +180,10 @@ function validateElements(raw: unknown, ctx: BibleContext | undefined, errors: s
       else if (ctx?.vault && !ctx.vault.includes(e.asset)) warnings.push(`${name}: "${e.asset}" not in vault/assets/`);
       if (e.layers !== undefined && !strArr(e.layers)) errors.push(`${name}.layers: string[] of the asset's layer ids`);
       if (e.texts !== undefined && !(isObj(e.texts) && Object.values(e.texts).every(isStr))) errors.push(`${name}.texts: {<the asset's text id>: string}`);
+      if (e.term !== undefined) {
+        if (!isStr(e.term)) errors.push(`${name}.term: a term id (its icon is drawn)`);
+        else if (ctx?.terms && !ctx.terms.includes(e.term)) warnings.push(`${name}: unknown term "${e.term}"`);
+      }
     }
     if (e.type === 'status') {
       if (!isStr(e.topic)) errors.push(`${name}.topic: required string`);
@@ -282,7 +287,32 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
   });
   if (ctx && !ctx.pages.includes('index')) warnings.push('no pages/index.json yet');
   checkShape(raw, ids, errors, warnings, ctx);
+  checkTerms(raw, errors, warnings, ctx);
   return { errors, warnings };
+}
+
+// The term kit (lib/design/terms.ts): each term an id, a word and its plain words; spellings a list; an icon in the vault
+function checkTerms(raw: Obj, errors: string[], warnings: string[], ctx?: BibleContext) {
+  if (raw.notTerms !== undefined && !strArr(raw.notTerms)) errors.push('notTerms: string[] (dismissed words)');
+  if (raw.terms === undefined) return;
+  if (!Array.isArray(raw.terms)) return errors.push('terms: must be an array');
+  const ids = new Set<string>();
+  raw.terms.forEach((t, i) => {
+    const at = `terms[${i}]`;
+    if (!isObj(t)) return errors.push(`${at}: not an object`);
+    const name = isStr(t.id) ? `${at} "${t.id}"` : at;
+    if (!isStr(t.id) || !SLUG.test(t.id)) errors.push(`${at}.id: kebab-case slug`);
+    else if (ids.has(t.id)) errors.push(`${name}: duplicate id`);
+    else ids.add(t.id);
+    if (!isStr(t.word) || !t.word.trim()) errors.push(`${name}.word: required string`);
+    if (!isStr(t.plain)) errors.push(`${name}.plain: required string ('' until written)`);
+    if (t.also !== undefined && !strArr(t.also)) errors.push(`${name}.also: string[]`);
+    for (const f of ['group', 'page'] as const) if (t[f] !== undefined && !isStr(t[f])) errors.push(`${name}.${f}: string`);
+    if (t.caps !== undefined && typeof t.caps !== 'boolean') errors.push(`${name}.caps: boolean`);
+    if (t.state !== undefined && t.state !== 'new') errors.push(`${name}.state: "new" or unset (kept)`);
+    if (isStr(t.page) && ctx && !ctx.pages.includes(t.page) && !(ctx.topics ?? []).includes(t.page)) warnings.push(`${name}.page: no page or topic "${t.page}"`);
+    iconOf(t, name, ctx, errors, warnings);
+  });
 }
 
 // A topic's, kind's or thing's icon: a vault asset id (warned, as a page's placed asset is, when the vault doesn't have it)

@@ -4,6 +4,7 @@
 //   GET /api/design?bible=x                → bible.json        (x-mtime header)
 //   GET /api/design?bible=x&page=y         → pages/y.json      (x-mtime header)
 //   GET /api/design?bible=x&knowledge=1    → every page's knowledge, by page id (for text bound to it)
+//   GET /api/design?bible=x&terms=1        → words the pages keep using that aren't terms yet (lib/design/terms.ts)
 //   GET /api/design?bible=x&asset=file.png → assets/file.png
 //   PUT /api/design?bible=x[&page=y]       → write bible.json / pages/y.json
 //       Validated (422 + issues on errors). Send x-base-mtime = the x-mtime you edited from:
@@ -17,7 +18,8 @@
 
 import { promises as fs } from 'fs';
 import path from 'path';
-import { SLUG, type BibleSummary, type Knowledge } from '@/lib/design/types';
+import { SLUG, type Bible, type BibleSummary, type DesignPage, type Knowledge } from '@/lib/design/types';
+import { findCandidates, pageTexts, type Candidate } from '@/lib/design/terms';
 import { validateBible, validatePage, type BibleContext } from '@/lib/design/validate';
 import { log } from '@/lib/server/log';
 
@@ -52,6 +54,19 @@ async function knowledgeIndex(dir: string): Promise<Record<string, Knowledge[]>>
   return out;
 }
 
+// What the Legend box's "look for new words" files: the same scan as npm run terms:scan
+async function termCandidates(dir: string): Promise<{ candidates: Candidate[] } | Response> {
+  const bible = await readJson(path.join(dir, 'bible.json')).catch(() => null) as Bible | null;
+  if (!bible) return fail(404, 'No bible.json');
+  const pages: { id: string; page: DesignPage }[] = [];
+  for (const f of (await names(path.join(dir, 'pages'))).filter((n) => n.endsWith('.json'))) {
+    const page = await readJson(path.join(dir, 'pages', f)).catch(() => null);
+    if (page) pages.push({ id: f.slice(0, -5), page });
+  }
+  const knowledge = Object.fromEntries(pages.map((p) => [p.id, p.page.knowledge ?? []]));
+  return { candidates: findCandidates(pages.map((p) => ({ id: p.id, texts: pageTexts(p.page, bible, knowledge, { skipLinks: true, skipBound: true }) })), bible) };
+}
+
 async function context(dir: string): Promise<BibleContext> {
   const bible = await readJson(path.join(dir, 'bible.json')).catch(() => null);
   const knowledge = await knowledgeIndex(dir);
@@ -64,6 +79,7 @@ async function context(dir: string): Promise<BibleContext> {
     assets: await names(path.join(dir, 'assets')),
     topics: Array.isArray(bible?.topics) ? ids(bible.topics) : undefined,
     kinds:  [...ids(bible?.kinds), ...ids(bible?.things)],
+    terms:  ids(bible?.terms),
     vault:  (await names(path.join(process.cwd(), 'vault', 'assets'))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)),
   };
 }
@@ -102,6 +118,7 @@ export async function GET(req: Request) {
   if (t instanceof Response) return t;
 
   if (q.get('knowledge')) return Response.json(await knowledgeIndex(t.dir));
+  if (q.get('terms')) { const r = await termCandidates(t.dir); return r instanceof Response ? r : Response.json(r); }
 
   const asset = q.get('asset');
   if (asset) {

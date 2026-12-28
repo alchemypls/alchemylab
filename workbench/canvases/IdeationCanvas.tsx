@@ -16,12 +16,13 @@ import { useTrace } from '@/workbench/hooks/useTrace';
 import { toolsFor, type ToolKey } from '@/workbench/ui/ToolRail';
 import { VectorArtboard } from '@/workbench/ui/VectorArtboard';
 import { VectorBox, VectorRail, VectorToolMenu } from '@/workbench/ui/VectorKit';
+import { LegendBox } from '@/workbench/ui/LegendBox';
 import { SelectionBar } from '@/workbench/ui/vector/actions';
 import { addElement, newId } from '@/lib/design/vector';
 import { removeBlock, resizeBlock, updateKnowledge } from '@/lib/design/ops';
 import { writeBound, type TextBind } from '@/lib/design/bind';
 import { Bound, type BoundData } from '@/workbench/ui/vector/shapes';
-import { pageSize, type DesignPage } from '@/lib/design/types';
+import { pageSize, type Bible, type DesignPage } from '@/lib/design/types';
 import { fitBlocks, placeAsset } from '@/lib/design/vault';
 import { VAULT_DRAG } from '@/workbench/shell/FileVault';
 import { askText, tell } from '@/workbench/ui/Ask';
@@ -51,6 +52,9 @@ export function IdeationCanvas() {
   const [selected, setSelected] = useState<string | null>(null);   // block page
   const [pageProps, setPageProps] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
+  const legendOpen = useWorkbenchStore((s) => s.legendOpen);   // the Legend button beside Vault: the page's terms in the box
+  const setLegendOpen = useWorkbenchStore((s) => s.setLegendOpen);
+  const projectId = useWorkbenchStore((s) => s.lastProjectId);
   const armed = useWorkbenchStore((s) => s.vaultArmed);   // picked in the Vault panel: the next clicks place it
   const setArmed = useWorkbenchStore((s) => s.setVaultArmed);
   const vault = usePlacedVault().entries;   // structures as built, so they're sized and placed like any block
@@ -166,11 +170,19 @@ export function IdeationCanvas() {
     [doc.knowledge, shown?.knowledge, pageId],
   );
   const bound = useMemo<BoundData>(() => ({ knowledge, write: writeBoundText }), [knowledge, writeBoundText]);
+  // The Legend box edits bible.json's terms; a stale copy is refused like any bible write
+  const saveTerms = useCallback(async (next: Bible) => {
+    const r = await live.current.doc.saveBible(next);
+    if (!r.ok) live.current.setSave({ kind: r.conflict ? 'conflict' : 'error', message: r.conflict ? 'bible.json changed on disk: edit not saved' : r.error });
+  }, []);
+  // One box under the minimap at a time: the legend closes page and layers, and they close it
+  useEffect(() => { if (legendOpen) { setPageProps(false); setLayersOpen(false); } }, [legendOpen]);
 
   // ── Render ──
   const editing = tool !== 'read';
   const banner = vt.blocked(isVector) ?? ('message' in doc.save ? doc.save.message : doc.error && shown ? `${doc.error} — showing last good copy` : null);
   const showInspector = !!shown && (isVector ? vsel.length > 0 || pageProps || layersOpen : editing);
+  const showLegend = active && legendOpen && !pageProps && !layersOpen;
 
   return (
     <Bound.Provider value={bound}>
@@ -264,12 +276,14 @@ export function IdeationCanvas() {
           }
           panels={isVector && (
             <>
-              <PanelToggle on={pageProps} onClick={() => { setPageProps(!pageProps); setLayersOpen(false); setVsel([]); if (tool === 'read') setTool('select'); }} title="Page title, background, size and grid">page</PanelToggle>
-              <PanelToggle on={layersOpen} onClick={() => { setLayersOpen(!layersOpen); setPageProps(false); if (tool === 'read') setTool('select'); }} title="This page's layers: draw on one, hide or lock others">layers</PanelToggle>
+              <PanelToggle on={pageProps} onClick={() => { setPageProps(!pageProps); setLayersOpen(false); setLegendOpen(false); setVsel([]); if (tool === 'read') setTool('select'); }} title="Page title, background, size and grid">page</PanelToggle>
+              <PanelToggle on={layersOpen} onClick={() => { setLayersOpen(!layersOpen); setPageProps(false); setLegendOpen(false); if (tool === 'read') setTool('select'); }} title="This page's layers: draw on one, hide or lock others">layers</PanelToggle>
             </>
           )}
-          belowAux={isVector && showInspector && <SelectionBar page={fitted as DesignPage} selected={vt.selected} host={vt} />}
-          below={showInspector && shown ? (
+          belowAux={isVector && showInspector && !showLegend && <SelectionBar page={fitted as DesignPage} selected={vt.selected} host={vt} />}
+          below={showLegend ? (
+            <LegendBox bible={bible} bibleId={bibleId} page={shown as DesignPage} knowledge={knowledge} pages={pages} save={saveTerms} projectId={projectId} />
+          ) : showInspector && shown ? (
             isVector
               ? <VectorBox vt={vt} page={fitted as DesignPage} layersOpen={layersOpen} apply={apply} bible={bible} pages={pages} always>{pageProps && <TraceFields t={tr} />}</VectorBox>
               : <DesignInspector page={shown as DesignPage} bible={bible} selected={selected} apply={apply} select={setSelected} saveBible={doc.saveBible} />

@@ -4,7 +4,7 @@ import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useWorkbenchStore } from '@/lib/store';
 import { SCENE_GRID, SCENES, getSlideDir } from '@/lib/scenes';
-import { VaultButton } from './VaultButton';
+import { LegendButton, VaultButton } from './VaultButton';
 import { ProjectPicker } from './ProjectPicker';
 import { ProjectSettings } from './ProjectSettings';
 import { useViewOnly } from '@/workbench/hooks/useViewOnly';
@@ -44,7 +44,7 @@ export function CanvasPanel() {
         <ProjectPicker openSettings={setSettings} />
       </div>
       <div id={SLOT_ID.panel} className="flex flex-col gap-1.5 empty:hidden" />
-      {!viewOnly && <VaultButton />}
+      {!viewOnly && <div className="flex gap-1.5 empty:hidden"><VaultButton /><LegendButton /></div>}
     </div>
     {settings && <ProjectSettings key={settings} mode={settings} close={() => setSettings(null)} />}
     <div id={SLOT_ID.below} className={`flex-1 min-h-0 ${settings ? 'hidden' : ''}`} />

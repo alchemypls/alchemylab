@@ -49,7 +49,7 @@ One canvas, one job (`lib/scenes.ts`, grid: Ideation | Fab over Live | Web). Eve
 ```
 app/
   page.tsx          — root: the active canvas (slide transition), CanvasPanel, SceneNavigator, FileVault; starts project sync
-  api/design/route.ts       — design bible files (design/<bible>/): list, bible.json, pages, assets, &knowledge=1 (every page's knowledge, for bound text); PUT writes (validated, x-base-mtime → 409 on conflict; &new=1 → 409 if it exists); DELETE a bible moves its folder to design/.trash/
+  api/design/route.ts       — design bible files (design/<bible>/): list, bible.json, pages, assets, &knowledge=1 (every page's knowledge, for bound text); &terms=1 (new-word candidates); PUT writes (validated, x-base-mtime → 409 on conflict; &new=1 → 409 if it exists); DELETE a bible moves its folder to design/.trash/
   api/design/watch/route.ts — SSE: one message per changed file under design/ (shared fs.watch)
   api/design/fit/route.ts   — PUT: page fit report (with pageHash) → design/<bible>/.render.json
   api/design/handoff/route.ts — POST: runs bible:handoff for a bible (Ideation's "hand off" button, which saves pending edits first), &step=intake runs bible:intake ("take in"); one run at a time. GET: anything to take in (the button's dot)
@@ -87,6 +87,7 @@ scripts/
   bible-intake.ts    — `npm run bible:intake -- <bible>`: the way back. Reads <site>/.alchemy/<bible>/ in the site (siteDir: the machine's gitignored `sources.local.json` `{ "<bible>": "<folder>" }`, else bible.json `source`; a site named but missing stops it): apply.md (the apply log →
                        new entries into log.md) and feedback.json (the build's leanings, questions, facts → knowledge `build-<id>` on the topic's
                        page; a "decision" comes in as a leaning), and records the site's commit (design/<bible>/built.json). Never writes to the site
+  terms-scan.ts      — `npm run terms:scan -- <bible> [--file] [--min N]`: words the pages keep using that aren't terms yet (lib/design/terms.ts); --file files them in bible.json as new terms
   asset-info.ts      — `npm run asset:info [-- <id>…]`: assets in inches, one line per asset or per element (read this, not the JSON)
   pen-bridge.py      — pen → JSON lines. `local`: grabs a USB tablet's evdev (EVIOCGRAB). `remarkable`: mirrors a Paper Pro pen over SSH (no grab — keeps inking on paper). Stdlib Python
   udev/70-alchemy-pen.rules — per-device `uaccess` rule so the bridge can read the tablet (never add the user to `input`)
@@ -100,7 +101,8 @@ design/<bible>/      — design bibles (agent + user content): bible.json, pages
                        An existing codebase: the site-survey skill (survey.json + as-is pages kept apart, then decide, bridge, apply)
 
 lib/
-  design/bind.ts     — text bound to the bible's data: a topic, kind/thing, link (by id) or knowledge entry on any page (boundText reads, writeBound writes bible.json; Ideation writes knowledge to its page). Ideation provides every page's knowledge + the write through `Bound` (vector/shapes.tsx), so typing into bound text on the canvas edits the data; page:render and bible:export provide it from disk
+  design/terms.ts    — the term kit (bible.json `terms`, `notTerms`): termsOnPage (a page's legend, from its words: spellings, plural folded, `caps` only in capitals), findCandidates (the Shape's kinds and things, words and two-word phrases on 3+ pages, minus everyday words, navigation links and bound text), pure edits (fileCandidates, keepTerm, dismissTerm, updateTerm, addTerm). An `asset` element with `term` draws that term's icon (shapes.tsx)
+  design/bind.ts     — text bound to the bible's data: a topic, kind/thing, link (by id), term or knowledge entry on any page (boundText reads, writeBound writes bible.json; Ideation writes knowledge to its page). Ideation provides every page's knowledge + the write through `Bound` (vector/shapes.tsx), so typing into bound text on the canvas edits the data; page:render and bible:export provide it from disk
   design/types.ts    — Bible / Topic / DesignPage / Block (semantic blocks, no x/y) / FitReport; the shape for agents: bible `kinds` (taxonomy, `is` nests) + `things` (instances: one named thing `of` a kind) + `links` (ontology), an `icon` (vault asset id) on a topic, kind or thing (one word, one picture), knowledge `about` (kind/thing ids) + `guard` (an invariant the build must hold), checked by validate.ts (errors for broken references, warnings for a thing filed as a kind or an icon not in the vault); ARTBOARD 1920×1080; linkTarget (a link naming a topic opens its page, and isn't clickable until it has one; what opens a page shows a small arrow icon: after a text's words, on a placed piece's or image's corner)
   design/ops.ts      — pure edit ops (add/update/move/resize/duplicate/remove block, knowledge, topic) — all hand edits go through these
   design/vector.ts   — vector page elements (rect/ellipse(superellipse n, scalloped `lobes` for bushes)/capsule/poly/line/text/image/status/stroke/zone), planes (floor/left/right isometric mapping), solids (`extrusion`: a hull for convex shapes, walls swept edge by edge for dented ones; `roofWalls`: a roof's `walls` dropped from its outline to the floor), geometry, placement grid, pure ops; text + status bind live to bible topics; eraser marks (`erased`, drawn as masks: Fab rubs out anything, Ideation's eraser cuts ink only; the eraser's Line shape places a line and pulls it across the floor (square to it on the ground), rubArea rubs out the band as one `area` mark); groups (`group`: welded elements select and move as one) and the clipboard ops (copyElements/pasteElements: across pages, layers come along)
@@ -204,6 +206,7 @@ workbench/
     ToolRail.tsx      — left tool rail: one master tool list, each canvas or editor shows a subset
     SheetPanel.tsx    — CanvasPanel contents for full-screen canvases: dropdowns, control row (PanelIcon: one square icon button size for recenter, grid, hand off, take in; PanelDivider between sets), minimap (layer pips docked outside the panel on its left, MAP_RAIL; `rail` for a canvas's own), panel toggles, box below; TraceFields (tracing image, in the page / file box), TraceMover
     Fabricator.tsx    — Fabricator parts (useFabricator, list, stage, options, styling): Library + project copies, layer style editor, theme editor
+    LegendBox.tsx     — Ideation's Legend box (the Legend button beside Vault, store.legendOpen): the page's terms or all of them, each icon + word + plain words; edit, drop a vault icon on one, keep/dismiss new ones, Find (GET /api/design?bible=x&terms=1, the scan), add by hand. Writes bible.json
     LayersPanel.tsx   — a vector page's layers in the box under the minimap: active layer, hide, lock, rename, reorder, per-layer element list; right-click a layer for its menu (rename, select all on it, hide, lock, move, delete)
     PaletteEditor.tsx — a palette on Fab: swatch sheet + panel fields (colors, name, use in pickers)
     AssetPicker.tsx   — AssetThumb: a vault asset drawn small, for the Vault panel
@@ -221,7 +224,7 @@ workbench/
   shell/
     SceneNavigator.tsx      — scene grid navigation (arrows + labels)
     CanvasPanel.tsx         — top-right panel above all canvases: switcher, project picker (ProjectPicker.tsx; settings in ProjectSettings.tsx), per-canvas slot (CanvasPanelSlot), vault button
-    VaultButton.tsx         — file vault toggle, at the bottom of CanvasPanel (Ideation and Fab only)
+    VaultButton.tsx         — file vault toggle, at the bottom of CanvasPanel (Ideation and Fab only); LegendButton beside it on Ideation
     FileVault.tsx           — the file vault window (vault/ on disk) on Ideation/Fab: search, sort, tabs per kind, slots (long blocks take two), hover card (size, delete), drag to reorder (per browser) or onto an Ideation page to place there (VAULT_DRAG). Ideation picks arm placing (store.vaultArmed) or set the color pickers' palette; Fab picks open the file. Right-click (VaultMenu): place/open, Edit in Fab, Duplicate, Copy as another kind (new files, opened on Fab), delete
     Ask (workbench/ui/Ask.tsx) — the app's own name box / confirm / notice: await askText / askConfirm / tell (AskHost in app/page.tsx). Never window.prompt/confirm/alert: VS Code's browser refuses them
     PopMenu (workbench/ui/PopMenu.tsx) — the frame every right-click menu shares (SheetMenu, VaultMenu): portal, kept on screen, closes on a press elsewhere/wheel/Esc
@@ -288,7 +291,7 @@ npm run dev      # start dev server on :3000
 npm run build    # production build
 npm run lint     # ESLint
 npm test         # unit tests (Vitest); npm run test:watch while working
-npm run parts:build / asset:render / asset:info / page:render / bible:export / bible:handoff / bible:intake   # vault parts as code, pictures of them and of pages, summaries (see scripts/)
+npm run parts:build / asset:render / asset:info / page:render / bible:export / bible:handoff / bible:intake / terms:scan   # vault parts as code, pictures of them and of pages, summaries, new terms (see scripts/)
 ```
 
 `npm test` runs a few tests (Vitest, Node, `*.test.ts` next to the code; `*.test.tsx` run in jsdom: the canvas smoke test (every canvas mounts on the real files, writes refused, fails on a render loop), useFileDraft (warn sooner), and preview = export (lib/generator/preview.test.tsx: RecipeView and the export's markup and CSS, every component and option and every placed block on star-survey; projects/ isn't committed, so where it's missing (CI) the star-survey parts skip)), kept small on purpose: only what's easy to break and costly when it does. The edit ops every tool uses (duplicate, copy/paste, groups, floors carrying pieces, locked layers), the export (escaping, both formats ship the same, the mobile-first cascade), the API's guards on disk (stale saves 409, invalid 422, ids can't leave their folder, vault pieces in use), the phone gateway's allow-list, and every registered action and effect (tools.test.ts: the page still validates; flips and turns undo themselves). CI also runs `design:check` (every content file) and `parts:build -- --check` (each part matches its vault file). Add a test when a bug is fixed (one that failed first) or a new guard appears, not for coverage. Canvas interactions aren't automated: verify UI changes by running dev and exercising the canvas.
