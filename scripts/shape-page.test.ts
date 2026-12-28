@@ -37,8 +37,16 @@ describe('shape:draw', () => {
   // An old Shape page: `kept` where it was moved, and a guard line from when guards were drawn here
   writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-kept', type: 'rect', x: 80, y: 550, w: 260, h: 84 }, { id: 'g-store-one-row', type: 'text', x: 0, y: 0, w: 10, h: 10, text: '' }, { id: 'my-note', type: 'text', x: 2600, y: 2000, w: 100, h: 30, text: 'mine' }, { id: 'my-pen', type: 'stroke', points: [[3000, 500], [3010, 520]] }] }));
 
+  it('on a page it never marked, it lists what it would take and writes nothing until told to', () => {
+    const before = readFileSync(file, 'utf8');
+    let err = '';
+    try { draw(); } catch (e) { err = String((e as { stderr?: Buffer }).stderr); }
+    expect(err).toContain('Nothing written');
+    expect(err).toMatch(/takes these 2 as its own[^]*n-kept[^]*g-store-one-row[^]*keeps these 2 as yours[^]*my-note/);
+    expect(readFileSync(file, 'utf8')).toBe(before);
+  });
   it('puts each new box in its topic column, clear of every box on the page, with its icon', () => {
-    const out = draw();
+    const out = draw('--take-old');
     expect(out).toContain('--relayout');   // a kept box from before the columns: says how to put it in one
     const rs = rects();
     expect(rs.find((r) => r.id === 'n-kept')).toMatchObject({ x: 80, y: 550 });   // kept where it was
@@ -196,17 +204,18 @@ describe('shape:draw', () => {
     expect(el('g-shape.1', gfile)).toMatchObject({ bind: { page: 'shape', knowledge: 'on-shape', field: 'text' } });
     writeFileSync(file, save.shape); writeFileSync(gfile, save.guards);
   });
-  it('on a page from before the mark, a label named like a box is not taken for one, and only the old names count', () => {
+  it('on a page from before the mark, it shows every name it would take; taken, a label named like a box is not taken for one', () => {
     const save = { shape: readFileSync(file, 'utf8'), guards: readFileSync(gfile, 'utf8'), bible: readFileSync(path.join(dir, 'bible.json'), 'utf8') };
     const b = JSON.parse(save.bible);
     b.kinds.push(kind('raw-t', 'store'));   // a new kind whose box id is an old page's title label for raw
     writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
     writeFileSync(file, JSON.stringify({ title: 'The Shape', blocks: [], elements: [{ id: 'n-raw', type: 'rect', x: 80, y: 550, w: 260, h: 84 }, { id: 'n-raw-t', type: 'text', x: 96, y: 562, w: 228, h: 30, text: '' }, { id: 'n.notes', type: 'text', x: 2600, y: 2400, w: 200, h: 30, text: 'mine' }, { id: 'n-my.notes', type: 'text', x: 2600, y: 2500, w: 200, h: 30, text: 'mine too' }] }));
     writeFileSync(gfile, JSON.stringify({ title: 'The Guards', kicker: 'Guards', blocks: [], elements: [{ id: 'gh-store', type: 'text', x: 56, y: 300, w: 300, h: 40, text: '' }, { id: 'gh-my.notes', type: 'text', x: 56, y: 3000, w: 300, h: 40, text: 'my heading' }] }));
-    draw();
-    expect(el('n.notes')).toMatchObject({ text: 'mine' });   // names the old script could never give are the user's
-    expect(el('n-my.notes')).toMatchObject({ text: 'mine too' });
-    expect(el('gh-my.notes', gfile)).toMatchObject({ text: 'my heading' });
+    let err = '';
+    try { draw(); } catch (e) { err = String((e as { stderr?: Buffer }).stderr); }
+    for (const id of ['n.notes', 'n-my.notes', 'gh-my.notes']) expect(err).toContain(`    ${id}`);   // shown before it takes them
+    draw('--take-old');
+    expect(JSON.parse(readFileSync(gfile, 'utf8')).drawnBy).toBe('ai');
     const rs = rects(), raw = rs.find((r) => r.id === 'n-raw')!, rawT = rs.find((r) => r.id === 'n-raw-t')!;
     expect(raw).toMatchObject({ x: 80, y: 550 });
     expect(rawT.x < raw.x + raw.w && raw.x < rawT.x + rawT.w && rawT.y < raw.y + raw.h && raw.y < rawT.y + rawT.h).toBe(false);
