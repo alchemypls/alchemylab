@@ -43,3 +43,15 @@ observation and its source. For benchmarks include workload, machine, versions a
 For research define the population, measurement, observation window, baseline and likely bias.
 Draw the relevant flow, schema, failure timeline or measured chart. Include one worked example
 and put a verifiable acceptance test in the agent brief when the user has agreed on the behavior.
+
+## The hub
+
+Pictures for the overview (SKILL.md, The hub); topics map onto the data's journey:
+1. **A factory** (isometric): sources arrive at a dock, a conveyor loads, a reject bin, the warehouse's shelves of
+   tables, a transformations machine, a window handing out views, gauges for tests and benchmarks. Teaches the real words.
+2. **A factory into a shop** of the domain (a record shop for music data): the factory makes the data, the pipe across
+   the street is the output contract, the shop's booths are the studies and its customer the consumer.
+3. **A mixing desk / control room:** sources are input channels, transformations the faders, meters the checks, the
+   output bus the reader. Flow left to right, fewer places to put the warehouse.
+4. **A transit map:** a line for the data, one for checks, one for research; topics are stations. Clearest order, flat.
+5. **A cut-away object of the domain** (a record cut into rings, one per group). Ties to the subject, hides the order.

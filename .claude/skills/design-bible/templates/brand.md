@@ -19,6 +19,13 @@ Use for visual identities and animated logos. Group headings become `topic.group
 - `variants` · Variants & Fallbacks — Which sizes, backgrounds, lockups, and static versions do the intended uses require? For motion, where is a reduced-motion version needed?
 - `outputs` · Outputs — What editable source and export formats do the intended uses call for? If sound matters, where will it play and how should the motion read muted?
 
+## The hub
+
+Pictures for the overview (SKILL.md, The hub):
+1. **The mark in the middle, its uses around it:** a sign, a screen, a package, each opening its topic.
+2. **An anatomy of the mark:** the mark pulled apart into its parts (shape, color, type, motion), each a labelled piece.
+3. **A storyboard strip** for an animated mark: its poses in order, each opening its timing.
+
 ## Brand Genesis
 
 1. Ask for the spark and any existing artwork or constraints. Write the topic skeleton and a linked overview in Ideation. Confirm the intended use and creative direction before developing concepts.

@@ -39,3 +39,10 @@ Users can add topics; keep the ids stable.
 ## Production
 - `stack` · Stack & Constraints — Framework, styling system, hosting. What can't change?
 - `scope` · Scope — What ships in this rework, and what waits?
+
+## The hub
+
+Pictures for the overview (SKILL.md, The hub):
+1. **The site's screens on a table** (isometric or flat): each page a screen, its blocks opening their topics.
+2. **A storefront or building** of the site's subject: rooms are sections, signs the identity, the wiring the foundations.
+3. **A route map:** the route tree as a transit map, components as the stops' furniture.
