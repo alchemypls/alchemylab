@@ -48,9 +48,10 @@ const ownedBy = (prev: DesignPage | null, names: RegExp): Mine => {
   const marked = prev?.drawnBy === 'ai' || (prev?.elements ?? []).some((e) => e.by === 'ai');
   return marked ? (e) => (e as { by?: string }).by === 'ai' : (e) => names.test(e.id);
 };
-// The names it gave on the shape page, for a page without marks. g- and rule2 were the guards' when they were on this
-// page: they're dropped, the guards page has them now.
-const OWN = ownedBy(old, /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)[-.]/);
+// The names the script gave on the shape page before the mark, for a page without marks: exactly those, so no other
+// drawing is taken for its own. g- and rule2 were the guards' when they were on this page: they're dropped, the guards
+// page has them now.
+const OWN = ownedBy(old, /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/);
 const oldEl = new Map((old?.elements ?? []).filter(OWN).map((e) => [e.id, e as unknown as Record<string, number>]));   // the script's own, by id
 // The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
 // a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
