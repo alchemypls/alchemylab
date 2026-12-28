@@ -41,7 +41,7 @@ export function PanelIcon({ on, onClick, title, disabled, children, className = 
 export const PanelDivider = () => <span className="w-px h-4 bg-neutral-700 mx-0.5" aria-hidden />;
 export const GridIcon = () => <Grid3x3 size={ICON_SIZE} />;
 
-export function SheetPanel({ pickers, row, status, controls, panels, undo, redo, canUndo, canRedo, sv, page, bible, below, mapFocus, onMapFocus, trace, view, map, rail, railTop, belowAux, mapLook }: {
+export function SheetPanel({ pickers, row, status, controls, panels, undo, redo, canUndo, canRedo, sv, page, bible, below, mapFocus, onMapFocus, trace, view, map, rail, railTop, belowAux, mapLook, keepBoxes }: {
   pickers: ReactNode;
   row?: ReactNode;        // a second row under the pickers
   map?: ReactNode;        // a minimap of the canvas's own, in place of the vector page's
@@ -55,12 +55,18 @@ export function SheetPanel({ pickers, row, status, controls, panels, undo, redo,
   page: DesignPage | null; bible?: Bible | null;
   below?: ReactNode;
   belowAux?: ReactNode;   // a bar docked left of the box below (the selection's actions)
+  keepBoxes?: boolean;    // phone mode keeps the boxes under the map (Live: they only show things)
   mapLook?: { elements: VElement[]; transform: string } | null;   // the sheet is showing a look-only view: the map follows it
   mapFocus?: string | null;   // the layer the minimap focuses on, null for all
   onMapFocus?: (layer: string | null) => void;   // given: the minimap shows layer pips
   trace?: TraceControls;   // given: the minimap outlines the tracing image (its settings live in the page box: TraceFields)
   view?: { flat: boolean; set: (flat: boolean) => void };   // given: the minimap shows the grid's iso / flat switch (top-right)
 }) {
+  // Phone mode (sv.viewOnly): no undo, no controls that change or run anything, no edit boxes
+  if (sv.viewOnly) {
+    status = controls = undefined; undo = redo = undefined; belowAux = undefined; railTop = undefined;
+    if (!keepBoxes) { panels = undefined; below = undefined; }
+  }
   return (
     <>
       <CanvasPanelSlot>

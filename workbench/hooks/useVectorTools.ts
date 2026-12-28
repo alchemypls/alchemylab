@@ -14,6 +14,7 @@ import type { RailTool, ToolKey } from '@/workbench/ui/ToolRail';
 import { actionCtx, runAction } from '@/workbench/ui/vector/actions';
 import { actionForKey } from '@/lib/design/actions';
 import { askText } from '@/workbench/ui/Ask';
+import { useViewOnly } from './useViewOnly';
 
 // Everything the vector drawing tools need on a canvas: the tool in hand, the selection, the tool menu's
 // changes, the tablet pen and the drawing keys. A canvas supplies the page and how to edit it.
@@ -38,7 +39,9 @@ export function useVectorTools({ doc, tools, enabled, onDeselect }: {
   onDeselect?: () => void;   // Escape and the Read tool also clear whatever else the canvas has selected
 }) {
   const { shown, current } = doc;
-  const [tool, setTool] = useState<ToolKey>('read');
+  const viewOnly = useViewOnly();   // phone mode: always the Read tool, and edit() hands the artboard nothing
+  const [picked, setTool] = useState<ToolKey>('read');
+  const tool: ToolKey = viewOnly ? 'read' : picked;
   // The layer new things go on: the one picked, else the top one that can be drawn on (an atom's: the first, its base
   // face or tile; the ones after it are states drawn only where they apply)
   const [layerPick, setLayerPick] = useState<string>();
@@ -69,7 +72,7 @@ export function useVectorTools({ doc, tools, enabled, onDeselect }: {
   const penInput = useRef<((s: PagePen) => void) | null>(null);
 
   // Touching the tip down while reading picks the pen tool, so the page always gets what lands on the paper.
-  const pen = useSheetPen(enabled, pageSize(shown), (s) => {
+  const pen = useSheetPen(enabled && !viewOnly, pageSize(shown), (s) => {
     if (s.down && tool === 'read') setTool('pen');
     penInput.current?.(s);
   });
@@ -165,7 +168,7 @@ export function useVectorTools({ doc, tools, enabled, onDeselect }: {
   // What a canvas hands VectorArtboard: nothing while reading or when no layer can be drawn on (look only)
   const edit = (o: { scale: number; tool?: ToolKey; placing?: VectorEdit['placing']; eraseAll?: boolean }): VectorEdit | undefined => {
     const t = o.tool ?? tool;
-    if (!layer || !DRAW_TOOLS.includes(t)) return undefined;
+    if (viewOnly || !layer || !DRAW_TOOLS.includes(t)) return undefined;
     return { tool: t as VTool, selected, select, apply, scale: o.scale, showGrid: gridOn, styles: styles.styles, placing: o.placing, eraseAll: o.eraseAll, placed };
   };
   // A layer picked on the minimap's pips: the map focuses on it (null: all of them) and new things go on it

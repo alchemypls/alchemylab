@@ -179,7 +179,8 @@ workbench/
     useDesignEditor.ts     — useFileDraft (any file: local draft, undo, autosave, conflicts; warn sooner: a version on disk that isn't its own, under unsaved edits, holds the save behind StaleBanner (Take theirs / Keep mine); `version` says what counts as the same copy: the Web wireframe's leaves out the size its device sets, wireVersion) + useDesignEditor (useDesignDoc + draft + fit reports)
     useVault.ts            — vault assets + palettes live from disk, one shared copy and watch; create, save, delete
     useTrace.ts            — tracing image under a sheet: per browser (IndexedDB blob `trace-*` + localStorage settings), never in the file
-    useSheetView.ts        — pan/zoom over one sheet, fit, recenter, view keys (shared by full-screen canvases)
+    useSheetView.ts        — pan/zoom over one sheet, fit, recenter, view keys (shared by full-screen canvases); touch: two fingers pinch and pan (pinchView)
+    useViewOnly.ts         — phone mode: a screen under 600 px, or touch with no mouse → the canvases only show and move around (one finger pans, a tap opens a link): rails keep only Read, no tool menus, edit boxes, undo, panel controls, long-press menus, drops, vault, edit keys or New project/settings; Live keeps its read-only boxes
     useVectorTools.ts      — tool in hand, selection, active layer (its `apply` puts new elements on it), tool menu changes, pen, drawing keys, the artboard's `edit` (vt.edit), for any canvas editing a vector page (Ctrl + wheel steps the active layer on Ideation and Fab)
     useToolStyles.ts   — each drawing tool's settings + favorites, in localStorage
     useSheetPen.ts         — tablet pen on the fixed Ideation sheet: source, sideways hold, calibration, off-sheet handling
@@ -229,6 +230,8 @@ workbench/
 ---
 
 ## Architecture rules
+
+**Phone mode is view-only** (`useViewOnly`): a new edit path (a tool, box, menu, key) must check it, or go through what already does (ToolRail, useVectorTools.edit, SheetPanel, SheetSurface, useSheetView's keys). The smoke test's phone pass tries to edit every canvas and fails on a write.
 
 **Canvases are full-screen components, not widgets.** Each one renders its sheet with `useSheetView` (pan/zoom), its tool rail, and its panel with `SheetPanel` portaled into `CanvasPanel` (`CanvasPanelSlot`). Only the active canvas is mounted. Layers on a canvas are picked with pips left of the minimap, 1/2/3 and Ctrl + wheel.
 

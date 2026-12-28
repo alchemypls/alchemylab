@@ -22,6 +22,11 @@ export function SheetSurface({ sv, grab, onBackground, children, ...rest }: {
       {...sv.surfaceProps}
       onPointerDown={(e) => { if (e.target === e.currentTarget) onBackground?.(); }}
       {...rest}
+      {...(sv.viewOnly && {
+        // Phone mode: a long press opens no edit menu, and nothing can be dropped on the sheet
+        onContextMenuCapture: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); },
+        onDragOver: undefined, onDrop: undefined,
+      })}
     >
       {children}
     </div>

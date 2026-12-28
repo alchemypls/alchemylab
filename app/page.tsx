@@ -8,6 +8,7 @@ import { useProjectSync } from '@/lib/projectSync';
 import { SceneNavigator } from '@/workbench/shell/SceneNavigator';
 import { CanvasPanel } from '@/workbench/shell/CanvasPanel';
 import { FileVault } from '@/workbench/shell/FileVault';
+import { useViewOnly } from '@/workbench/hooks/useViewOnly';
 import { IdeationCanvas } from '@/workbench/canvases/IdeationCanvas';
 import { FabCanvas } from '@/workbench/canvases/FabCanvas';
 import { WebCanvas } from '@/workbench/canvases/WebCanvas';
@@ -28,6 +29,7 @@ const exitTo = (dir: Dir | null) => ({
 const slideTransition = { type: 'tween' as const, ease: [0.4, 0, 0.2, 1] as [number, number, number, number], duration: 0.32 };
 
 export default function Home() {
+  const viewOnly = useViewOnly();   // phone mode: no vault window
   const activeScene = useWorkbenchStore((s) => s.activeScene);
   const slideDir    = useWorkbenchStore((s) => s.slideDir);
   useProjectSync();
@@ -53,7 +55,7 @@ export default function Home() {
 
       <CanvasPanel />
       <SceneNavigator />
-      <FileVault />
+      {!viewOnly && <FileVault />}
       <AskHost />
     </div>
   );

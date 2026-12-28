@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { useWorkbenchStore } from '@/lib/store';
 import { useFileDraft } from '@/workbench/hooks/useDesignEditor';
 import { useSheetView } from '@/workbench/hooks/useSheetView';
+import { useViewOnly } from '@/workbench/hooks/useViewOnly';
 import { createAsset, saveAsset, useVault } from '@/workbench/hooks/useVault';
 import { inProject } from '@/lib/workspace';
 import { blockFloor, isStructure, partOf, type VaultAsset } from '@/lib/design/vault';
@@ -99,7 +100,8 @@ export function StructureCanvas() {
   }, [file]);
   const set = (next: Structure, key?: string) => st && apply({ ...st, structure: next }, key);
 
-  const [tool, setTool] = useState<ToolKey>('select');
+  const [toolPick, setTool] = useState<ToolKey>('select');
+  const tool: ToolKey = useViewOnly() ? 'read' : toolPick;   // phone mode: look only
   const [level, setLevel] = useState(0);
   const [brush, setBrush] = useState<{ floor?: string; wall?: string; roof?: string }>({});
   const [roofOpts, setRoofOpts] = useState<RoofOpts>({ shape: 'gable' });

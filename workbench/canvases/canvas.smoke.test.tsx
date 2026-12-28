@@ -7,7 +7,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { existsSync } from 'node:fs';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as design from '@/app/api/design/route';
 import * as vault from '@/app/api/vault/route';
 import * as projects from '@/app/api/projects/route';
@@ -17,10 +17,12 @@ import { useProjectSync } from '@/lib/projectSync';
 const ORIGIN = 'http://localhost';
 const routes: [string, { GET: (r: Request) => Promise<Response> }][] = [['/api/design', design], ['/api/vault', vault], ['/api/projects', projects]];
 
+const writes: string[] = [];   // every write a canvas tried: answered, never done
 beforeAll(() => {
   globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, ORIGIN);
     const method = (init?.method ?? 'GET').toUpperCase();
+    if (method !== 'GET') writes.push(`${method} ${url.pathname}${url.search}`);
     if (method !== 'GET') return Response.json({}, { headers: { 'x-mtime': '1' } });   // never write
     const route = routes.find(([p]) => url.pathname === p);
     if (!route) return Response.json({ items: 0, reasons: [] });   // fit, handoff, lan, pen: nothing to read
@@ -33,6 +35,9 @@ beforeAll(() => {
     IntersectionObserver: class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } },
     IS_REACT_ACT_ENVIRONMENT: true,
   });
+  Element.prototype.setPointerCapture ??= () => {};   // jsdom has no pointer capture
+  Element.prototype.releasePointerCapture ??= () => {};
+  Element.prototype.hasPointerCapture ??= () => false;
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia;
 });
 
@@ -81,6 +86,60 @@ describe('canvases mount without a render loop', () => {
       expect(host.childElementCount).toBeGreaterThan(0);
       expect(useWorkbenchStore.getState().projects['star-survey']?.pages?.length).toBeGreaterThan(0);   // the project really loaded
       expect(host.textContent).not.toMatch(/no web project/i);
+    }, 30_000);
+  }
+});
+
+// Phone mode (a screen under 600 px): every canvas shows only the Read tool, and edit keys, long presses and drags
+// change nothing. Writes a canvas makes on its own (the fit report) don't count: only the project, vault and bible files.
+describe('phone mode allows no edits', () => {
+  let real: typeof window.matchMedia;
+  beforeAll(() => {
+    real = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...real(q), matches: q.includes('max-width'), media: q })) as typeof window.matchMedia;
+  });
+  afterAll(() => { window.matchMedia = real; });
+
+  const tryEditing = async (host: HTMLElement) => {
+    const target = host.querySelector('svg [data-text], svg *, [data-block]') ?? host;
+    const key = (k: string, mod = {}) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, ...mod }));
+    // A shape on the app's clipboard: Ctrl+V pastes it on any vector page, with nothing selected (an edit that, with
+    // phone mode off, is saved and seen here as a write)
+    localStorage.setItem('alchemy.clipboard', JSON.stringify({ layers: [], elements: [{ id: 'clip-r', type: 'rect', x: 40, y: 40, w: 80, h: 80, fill: '#888' }] }));
+    await act(async () => {
+      key('v', { ctrlKey: true });
+      for (const k of ['v', 's', 't', 'p', 'e', 'x']) key(k);   // tool keys
+      key('Delete'); key('Backspace'); key('d', { ctrlKey: true }); key('z', { ctrlKey: true }); key('ArrowRight');
+      target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 }));
+      for (const [type, x] of [['pointerdown', 300], ['pointermove', 340], ['pointermove', 400], ['pointerup', 400]] as const) {
+        target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: 300 }));
+      }
+      await new Promise((r) => setTimeout(r, 900));   // past any autosave debounce
+    });
+  };
+  const fileWrites = () => writes.filter((w) => /^(PUT|POST|DELETE) \/api\/(projects|vault|design)(\?|$)/.test(w) && !/\/fit/.test(w));
+  const railTools = (host: HTMLElement) => Array.from(document.querySelectorAll('button[aria-label]')).map((b) => b.getAttribute('aria-label')).filter((l) => l && /Select|Shapes|Text|Pen|Eraser|Floor|Walls|Roofs|Place from vault|Undo|Redo/.test(l));
+
+  it('Ideation', async () => {
+    useWorkbenchStore.setState({ lastProjectId: 'pinball-crawl', designView: { page: 'shape' } });
+    writes.length = 0;
+    const { host } = await mount(() => import('./IdeationCanvas'), 'IdeationCanvas', (h) => !!h.querySelector('svg [data-text]'));
+    expect(railTools(host)).toEqual([]);
+    await tryEditing(host);
+    expect(fileWrites()).toEqual([]);
+  }, 30_000);
+
+  const hasProject = existsSync('projects/star-survey.json');
+  for (const [file, name] of [['./FabCanvas', 'FabCanvas'], ['./WebCanvas', 'WebCanvas'], ['./LiveCanvas', 'LiveCanvas']] as const) {
+    it.skipIf(!hasProject)(name, async () => {
+      useWorkbenchStore.setState({ lastProjectId: 'star-survey', designView: { page: 'index' } });
+      writes.length = 0;
+      const { host } = await mount(() => import(/* @vite-ignore */ file), name, () => !!useWorkbenchStore.getState().projects['star-survey']?.pages?.length);
+      const loaded = JSON.stringify(useWorkbenchStore.getState().projects['star-survey']);
+      expect(railTools(host)).toEqual([]);
+      await tryEditing(host);
+      expect(fileWrites()).toEqual([]);
+      expect(JSON.stringify(useWorkbenchStore.getState().projects['star-survey'])).toBe(loaded);   // the working copy didn't change either
     }, 30_000);
   }
 });
