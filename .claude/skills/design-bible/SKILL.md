@@ -212,9 +212,10 @@ the detail lives on those sub-pages. The pinball bible's table is the model: its
 - **Offer 1–5 pictures** from the template's own "The hub" list (or ones the project suggests), each in a line: what it
   shows, how the topics map onto it, what it's weak at. Recommend one; the user picks, or mixes two ("factory into
   record shop").
-- **Sketch it first:** a rough page of plain blocks (`pages/hub-sketch.json`), each block and label linked, so the user
-  judges the order and places before any piece is drawn. Then draw the pieces in the vault and place them on the hub,
-  and on each topic page's header, so a thing looks the same everywhere.
+- **Sketch it first:** a rough page of plain blocks (`pages/hub-sketch.json`), each block and label linked. Show it to
+  the user and wait for their OK on the layout (a separate decision from picking the picture): draw no piece before it.
+  Then draw the pieces in the vault and place them on the hub, and on each topic page's header, so a thing looks the
+  same everywhere.
 - **Use the tools:** planes and solids (`plane`, `roof` with `walls`) for things that stand, kit pieces with states,
   links on pieces. When the picture needs something the tools can't draw, say so and ask before building a new one;
   don't draw around it.
