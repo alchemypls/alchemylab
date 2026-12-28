@@ -220,7 +220,8 @@ the detail lives on those sub-pages. The pinball bible's table is the model: its
   links on pieces. When the picture needs something the tools can't draw, say so and ask before building a new one;
   don't draw around it.
 - **A label's dot sits just before its first letter:** measure the words in the page font, don't place it by the
-  label's box.
+  label's box. A linked label also draws its link arrow after the words (1.07 em): centred, the words start half of
+  that further left.
 
 ## Hand-off and the way back
 
