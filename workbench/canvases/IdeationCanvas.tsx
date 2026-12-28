@@ -282,7 +282,7 @@ export function IdeationCanvas() {
           )}
           belowAux={isVector && showInspector && !showLegend && <SelectionBar page={fitted as DesignPage} selected={vt.selected} host={vt} />}
           below={showLegend ? (
-            <LegendBox bible={bible} bibleId={bibleId} page={shown as DesignPage} knowledge={knowledge} pages={pages} save={saveTerms} projectId={projectId} />
+            <LegendBox bible={bible} bibleId={bibleId} pageId={pageId} page={shown as DesignPage} knowledge={knowledge} pages={pages} save={saveTerms} projectId={projectId} />
           ) : showInspector && shown ? (
             isVector
               ? <VectorBox vt={vt} page={fitted as DesignPage} layersOpen={layersOpen} apply={apply} bible={bible} pages={pages} always>{pageProps && <TraceFields t={tr} />}</VectorBox>

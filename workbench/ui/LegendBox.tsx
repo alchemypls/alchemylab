@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
 import type { KnowledgeIndex } from '@/lib/design/bind';
 import { addTerm, dismissTerm, fileCandidates, initials, keepTerm, termsOnPage, updateTerm, type Candidate } from '@/lib/design/terms';
@@ -41,8 +41,8 @@ function TermPicture({ term, onIcon, size = 28 }: { term: Term; onIcon: (id: str
   );
 }
 
-export function LegendBox({ bible, bibleId, page, knowledge, pages, save, projectId }: {
-  bible: Bible | null; bibleId: string | undefined; page: DesignPage | null | undefined; knowledge: KnowledgeIndex | null;
+export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save, projectId }: {
+  bible: Bible | null; bibleId: string | undefined; pageId: string; page: DesignPage | null | undefined; knowledge: KnowledgeIndex | null;
   pages: { id: string; title: string }[];
   save: (next: Bible) => void;   // writes bible.json (conflicts reported by the canvas)
   projectId: string | null | undefined;
@@ -50,13 +50,16 @@ export function LegendBox({ bible, bibleId, page, knowledge, pages, save, projec
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => setOpen(null), [pageId]);   // a term left open doesn't follow you to the next page
   const vault = useVault().entries;
   const icons = useMemo(() => vault.filter((v) => v.asset.kind !== 'block' && inProject(v.asset, projectId ?? ''))
     .sort((a, b) => (a.asset.title ?? a.id).localeCompare(b.asset.title ?? b.id)), [vault, projectId]);
   if (!bible || !bibleId) return <div className="p-3 text-[11px] text-neutral-500">No design bible open.</div>;
 
   const onPage = page ? termsOnPage(page, bible, knowledge) : [];
-  const shown = all ? bible.terms ?? [] : onPage;
+  const here = new Set(onPage.map((t) => t.id));
+  // The term being edited stays in the list until it's closed, even if an edit (only in capitals, a spelling) takes it off this page
+  const shown = all ? bible.terms ?? [] : (bible.terms ?? []).filter((t) => here.has(t.id) || t.id === open);
   const kept = shown.filter((t) => t.state !== 'new'), fresh = shown.filter((t) => t.state === 'new');
   const edit = (id: string, patch: Partial<Omit<Term, 'id'>>) => save(updateTerm(bible, id, patch));
 
@@ -90,6 +93,7 @@ export function LegendBox({ bible, bibleId, page, knowledge, pages, save, projec
               {t.state === 'new' && <span className="text-[9px] px-1 rounded bg-amber-400/15 text-amber-300 uppercase tracking-wider">new</span>}
             </div>
             <div className={`text-[11px] leading-snug ${t.plain ? 'text-neutral-400' : 'text-neutral-600 italic'}`}>{t.plain || 'No plain words yet'}</div>
+            {!all && !here.has(t.id) && <div className="text-[10px] leading-snug text-amber-300/80 mt-0.5">Not on this page now: it isn’t written here{t.caps ? ' in capitals' : ' any of its ways'}. It leaves the list when you close it.</div>}
           </div>
           {t.state === 'new' && (
             <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
