@@ -17,6 +17,7 @@ import { placedNow, primeVault } from '@/workbench/hooks/useVault';
 import { fitBlocks, type VaultAsset } from '@/lib/design/vault';
 import { pageSize, type Bible, type DesignPage } from '@/lib/design/types';
 import { inlinedPageFonts } from '@/lib/design/fontFaces';
+import { exportOrder, trimLinks } from './export-pages';
 
 const argv = process.argv.slice(2);
 const outAt = argv.indexOf('--out'), outFile = outAt >= 0 ? argv[outAt + 1] : undefined;
@@ -37,20 +38,13 @@ const read = (d: string) => readdirSync(d).filter((f) => f.endsWith('.json'))
 primeVault(read(path.join('vault', 'assets')), existsSync(path.join('vault', 'palettes')) ? read(path.join('vault', 'palettes')) : []);
 const byId = new Map(placedNow().entries.map((e) => [e.id, e.asset as VaultAsset]));   // structures built
 
-// Order: the index, the shape (kinds, links) and its guards when there are some, then pages in topic order, then any page no topic names
 const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible;
 const files = readdirSync(path.join(dir, 'pages')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-const topicPages = ['index', 'shape', 'guards', ...doc.topics.map((t) => t.page).filter((p): p is string => !!p)];
-const order = Array.from(new Set([...topicPages, ...(handoff ? [] : files)])).filter((p) => files.includes(p));
+const readPage = (id: string) => JSON.parse(readFileSync(path.join(dir, 'pages', `${id}.json`), 'utf8')) as DesignPage;
+const order = exportOrder(doc, files, readPage, handoff);
 const leftOut = new Set(files.filter((f) => !order.includes(f)));
-// Handing off: a link to a page that isn't in it goes, and so does the rest of its group (a list of as-is links, its heading)
-const trimmed = (page: DesignPage): DesignPage => {
-  if (!handoff || !page.elements) return page;
-  const dead = (e: { link?: string }) => !!e.link && leftOut.has(e.link);
-  const groups = new Set(page.elements.filter((e) => dead(e as { link?: string }) && (e as { group?: string }).group).map((e) => (e as { group?: string }).group));
-  return { ...page, elements: page.elements.filter((e) => !dead(e as { link?: string }) && !groups.has((e as { group?: string }).group)) };
-};
-const pages = order.map((id) => ({ id, page: trimmed(JSON.parse(readFileSync(path.join(dir, 'pages', `${id}.json`), 'utf8')) as DesignPage) }))
+const trimmed = (page: DesignPage): DesignPage => handoff ? trimLinks(page, doc, leftOut) : page;
+const pages = order.map((id) => ({ id, page: trimmed(readPage(id)) }))
   .filter(({ page }) => page.elements?.length);
 const skipped = order.filter((id) => !pages.some((p) => p.id === id));
 
