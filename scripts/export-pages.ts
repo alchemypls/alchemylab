@@ -2,10 +2,11 @@
 import { linkTarget, type Bible, type DesignPage } from '../lib/design/types';
 
 // Order: the index, the shape (kinds, links) and its guards when the script drew them, then pages in topic order, then
-// (not handing off) any page no topic names. A guards.json the script didn't draw (no drawnBy) is a page like any other.
+// (not handing off) any page no topic names. A guards.json the script didn't draw (no drawnBy) is never handed off, even
+// when a topic names it as its page: it's the user's own, and the plain export prints it with the rest.
 export function exportOrder(doc: Bible, files: string[], read: (id: string) => DesignPage, handoff: boolean): string[] {
-  const guards = files.includes('guards') && read('guards').drawnBy === 'ai' ? ['guards'] : [];
-  const topicPages = ['index', 'shape', ...guards, ...doc.topics.map((t) => t.page).filter((p): p is string => !!p)];
+  const drew = files.includes('guards') && read('guards').drawnBy === 'ai';
+  const topicPages = ['index', 'shape', ...(drew ? ['guards'] : []), ...doc.topics.map((t) => t.page).filter((p): p is string => !!p && (drew || !handoff || p !== 'guards'))];
   return Array.from(new Set([...topicPages, ...(handoff ? [] : files)])).filter((p) => files.includes(p));
 }
 

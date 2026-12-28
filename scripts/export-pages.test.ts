@@ -11,6 +11,10 @@ describe('bible:export --handoff pages', () => {
     const files = ['index', 'shape', 'guards'];
     expect(exportOrder(doc, files, () => page({ drawnBy: 'ai' }), true)).toContain('guards');
     expect(exportOrder(doc, files, () => page(), true)).not.toContain('guards');
+    // a topic naming guards as its page doesn't bring an unmarked one in
+    const named = bible([{ id: 'rules', title: 'Rules', status: 'decided', summary: '', page: 'guards' }] as Bible['topics']);
+    expect(exportOrder(named, files, () => page(), true)).not.toContain('guards');
+    expect(exportOrder(named, files, () => page(), false)).toContain('guards');
   });
 
   it('reads a link naming a topic as that topic’s page, as the canvas does', () => {
