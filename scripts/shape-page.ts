@@ -4,13 +4,17 @@
 // Everything that comes from the data is bound to it (lib/design/bind.ts), so the page follows the data and editing a
 // bound text on the canvas edits the data: box titles → kinds and things, arrow labels → links, guard lines → their
 // knowledge entries. Run it again when the shape's STRUCTURE changes (a kind, thing or link added or removed, a guard
-// set): boxes already on the page keep where they were moved, new ones take the next free slot in their root's
-// column, and anything the user added that this script doesn't own stays. Relative imports only (runs via jiti).
+// set): boxes already on the page keep where they were moved, a new one takes its slot in a layered layout (below),
+// moved down a row at a time until it clears every box on the page and every shape the user drew (lines and pen strokes
+// aside; turned or in a plane, by what it covers), and anything the user added that this script doesn't own stays where
+// it is (one sitting on a box, or two boxes on each other, are named, never moved). Relative
+// imports only (runs via jiti).
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 import type { Bible, DesignPage, Kind, Knowledge, Link, Thing } from '../lib/design/types';
 import { validateBible, validatePage } from '../lib/design/validate';
+import { visualBounds, type VElement } from '../lib/design/vector';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: shape:draw -- <bible>'); process.exit(1); }
@@ -27,6 +31,14 @@ const links = (doc.links ?? []).filter((l): l is Link & { id: string } => !!l.id
 const unnamedLinks = (doc.links ?? []).length - links.length;
 const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
 const oldEl = new Map((old?.elements ?? []).map((e) => [e.id, e as unknown as Record<string, number>]));
+// What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept
+const OWN = /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/;
+// The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
+// a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
+const oldAll = (old?.elements ?? []) as unknown as VElement[];
+const drawn = oldAll.filter((e) => !OWN.test(e.id) && e.type !== 'line' && e.type !== 'stroke')
+  .map((e) => ({ id: e.id, name: (e as { name?: string }).name || e.id, ...visualBounds(e, oldAll) }))
+  .filter((d) => [d.x, d.y, d.w, d.h].every(Number.isFinite));
 
 type El = Record<string, unknown> & { id: string; type: string };
 const els: El[] = [];
@@ -99,7 +111,16 @@ if (!relayout) for (const id of nodes) { const o = oldEl.get(`n-${id}`); if (o) 
     }
   }
   const gap = cols > 1 ? Math.min(360, (GRAPH_W - NW) / (cols - 1)) : 0, rowH = 200;
-  layers.forEach((l, c) => l.forEach((n, r) => { if (!box.has(n)) box.set(n, { x: Math.round(80 + c * gap), y: ROW0 + r * rowH }); }));
+  // A new box never lands on one already there (kept or new) or on a shape the user drew: while it would, it moves down a row
+  const hits = (x: number, y: number) => [...Array.from(box.values()).map((b) => ({ ...b, w: NW, h: NH })), ...drawn]
+    .some((b) => x < b.x + b.w + 16 && b.x < x + NW + 16 && y < b.y + b.h + 16 && b.y < y + NH + 16);
+  layers.forEach((l, c) => l.forEach((n, r) => {
+    if (box.has(n)) return;
+    const x = Math.round(80 + c * gap);
+    let y = ROW0 + r * rowH;
+    while (hits(x, y)) y += rowH;
+    box.set(n, { x, y });
+  }));
 }
 for (const id of nodes) {
   const { x, y } = box.get(id)!, [stroke, tag] = colorOf(root(id)), k = byId.get(id)!, g = `node-${id}`;
@@ -205,8 +226,6 @@ guards.forEach(({ page, k }, i) => {
 });
 const H = Math.max(1080, GY + 70 + per * GH + 56);
 
-// What this script owns; anything else on the page (the user's own notes, arrows, pictures) is kept
-const OWN = /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-/;
 const kept = (old?.elements ?? []).filter((e) => !OWN.test(e.id));
 const page = {
   ...(old ?? {}), title: old?.title ?? 'The Shape', kicker: 'Shape', updated: new Date().toISOString().slice(0, 10),
@@ -216,3 +235,12 @@ const { errors } = validatePage(page);
 if (errors.length) { console.error(errors.slice(0, 5).join('\n')); process.exit(1); }
 writeFileSync(file, JSON.stringify(page, null, 2) + '\n');
 console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldEl.has(`n-${n}`)).length} new), ${links.length} links, ${all.length} in the kinds tree, ${guards.length} guards${kept.length ? `, ${kept.length} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
+// The user's edits are kept as they are; where one now sits on a box (a shape of theirs, or two boxes they moved onto
+// each other), say so and leave it to them
+const onPage = Array.from(box);
+for (const [id, b] of onPage) for (const d of drawn) {
+  if (b.x < d.x + d.w && d.x < b.x + NW && b.y < d.y + d.h && d.y < b.y + NH) console.log(`Check: ${id} sits on your ${d.name}; both left where they are.`);
+}
+onPage.forEach(([a, p], i) => onPage.slice(i + 1).forEach(([b, q]) => {
+  if (p.x < q.x + NW && q.x < p.x + NW && p.y < q.y + NH && q.y < p.y + NH) console.log(`Check: boxes ${a} and ${b} overlap; both left where they are.`);
+}));
