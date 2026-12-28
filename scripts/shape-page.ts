@@ -1,6 +1,6 @@
 // Draws a bible's shape page (pages/shape.json) from its data: every kind and thing a box in its topic's column, the
 // links as arrows between them; and its guards page (pages/guards.json): every guard, grouped by the page it's on.
-//   npm run shape:draw -- <bible> [--relayout]
+//   npm run shape:draw -- <bible> [--relayout] [--take-old]
 //
 // Everything that comes from the data is bound to it (lib/design/bind.ts), so the pages follow the data and editing a
 // bound text on the canvas edits the data: column heads → topics, box titles → kinds and things, arrow labels → links,
@@ -40,18 +40,24 @@ const unnamedLinks = (doc.links ?? []).length - links.length;
 const old: DesignPage | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
 // Who made what: every element this script writes carries `by: "ai"`, and only those are its own, redrawn each run;
 // anything else (the user's own notes, arrows, pictures, and copies they made of its pieces: a copy drops the mark) is
-// kept and never moved. A page drawn before the mark has none: on that one redraw its elements are told apart by the
-// names this script gave them (`names`), and they're marked from then on. The page itself records that it was
-// (`drawnBy: "ai"`), so names never count again on it, even with every marked element deleted.
+// kept and never moved. A page drawn before the mark has none, and the script never decides by itself what on it is its
+// own: it lists the elements it would take (by the names it gave them, `names`), writes nothing and stops. Run again with
+// `--take-old` to take that list; the page records that it was drawn (`drawnBy: "ai"`) and only marks count from then on,
+// even with every marked element deleted.
 type Mine = (e: { id: string }) => boolean;
-const ownedBy = (prev: DesignPage | null, names: RegExp): Mine => {
-  const marked = prev?.drawnBy === 'ai' || (prev?.elements ?? []).some((e) => e.by === 'ai');
-  return marked ? (e) => (e as { by?: string }).by === 'ai' : (e) => names.test(e.id);
+const takeOld = process.argv.includes('--take-old');
+const asks: string[] = [];   // pages waiting for --take-old, with what would be taken
+const ownedBy = (prev: DesignPage | null, f: string, names: RegExp): Mine => {
+  const marked = !prev || prev.drawnBy === 'ai' || (prev.elements ?? []).some((e) => e.by === 'ai');
+  if (marked) return (e) => (e as { by?: string }).by === 'ai';
+  const els = prev.elements ?? [], take = els.filter((e) => names.test(e.id));
+  const line = (e: { id: string; name?: string }) => `    ${e.id}${e.name ? ` (${e.name})` : ''}`;
+  if (take.length && !takeOld) asks.push(`${f}: drawn before the script marked its pieces. With --take-old it takes these ${take.length} as its own and redraws them:\n${take.map(line).join('\n')}${els.length > take.length ? `\n  and keeps these ${els.length - take.length} as yours:\n${els.filter((e) => !take.includes(e)).map(line).join('\n')}` : ''}`);
+  return (e) => names.test(e.id);
 };
-// The names the script gave on the shape page before the mark, for a page without marks: only names it could have given
-// (a prefix and a slug: ids have no dots), so a drawing named otherwise is never taken for its own. g- and rule2 were the
-// guards' when they were on this page: they're dropped, the guards page has them now.
-const OWN = ownedBy(old, /^(title|back|summary|rule2?|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g)-[a-z0-9-]+$/);
+// The names the script gave on the shape page before the mark, for a page without marks (shown to the user first, see
+// ownedBy). g- and rule2 were the guards' when they were on this page: they're dropped, the guards page has them now.
+const OWN = ownedBy(old, file, /^(title|back|guards-link|summary|rule|rule2|rule-kinds|links-label|kinds-label|kinds-key|guards-label)$|^(n|l|k|t|g|lane)[-.]/);
 const oldEl = new Map((old?.elements ?? []).filter(OWN).map((e) => [e.id, e as unknown as Record<string, number>]));   // the script's own, by id
 // The user's own shapes (everything but lines and pen strokes), by the box they cover on the page once turned or laid in
 // a plane, as the canvas draws them: new boxes keep clear of them too, and they're never moved
@@ -337,9 +343,13 @@ header('The Guards', 'The rules the build must hold and test, from every page’
 if (!guards.length) T('guards-none', MARGIN, 270, 1200, 40, 'No guards yet: a knowledge entry with guard: true shows up here.', 20, { color: MUTED });
 const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
+// The same on an unmarked guards page; taking them marks the page as the script's, so it goes into the hand-off PDF
+const GOWN = ownedBy(gOld, gfile, /^(title|back|summary|rule|guards-none)$|^(g|gh)-/);
+if (asks.length) {
+  console.error(`Nothing written: the script doesn't take what it didn't mark without asking.\n${asks.join('\n')}\nLook them over (rename one of yours to keep it), then run again with --take-old.`);
+  process.exit(1);
+}
 const shapePage = build(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
-// The same on an unmarked guards page: only the names this script writes there (a page slug, then its own parts)
-const GOWN = ownedBy(gOld, /^(title|back|summary|rule|guards-none)$|^gh-[a-z0-9-]+(\.(icon\d*|must|try|rule))?$|^g-[a-z0-9-]+\.\d+(\.(a|i\d+))?$/);
 const gfar = extent((gOld?.elements ?? []) as unknown as Record<string, unknown>[]);
 const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'x', 'w') + MARGIN));
 const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);

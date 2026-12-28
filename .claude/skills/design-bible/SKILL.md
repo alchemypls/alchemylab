@@ -67,7 +67,9 @@ didn't draw stops it before either page is written: ask the user to rename their
 Every word on them is bound to the data, so text edits (yours or the user's on the canvas) show at once; run it again
 when the structure changes (a kind, thing or link added or removed, a guard set, an icon given). Boxes the user moved
 stay put (`--relayout` puts them all back in their columns: ask first), and their own additions are kept: the script
-marks what it draws (`by: "ai"`) and redraws only that; a copy the user makes on the canvas is theirs. The
+marks what it draws (`by: "ai"`) and redraws only that; a copy the user makes on the canvas is theirs. On a
+page from before the mark it stops and lists what it would take: show the user that list, and run it with `--take-old`
+only after they say yes. The
 hand-off puts both in the PDF after the overview and writes the data as `shape.json`, with the guards in `AGENT.md`.
 
 ## Files (repo root `design/`)
