@@ -49,6 +49,10 @@ left open on purpose:
 - **Limits:** what must never happen, and what must always hold? (These become guards.)
 - **Its picture:** once a new kind or topic is settled as a kind (or a topic gets its page), draw its icon or offer
   one that already means the same (Icons, below), and show it in the session.
+- **Its stage:** where does this topic come in the data's flow (or the player's)? A topic's `stage` (1 first) is its
+  column on the shape page; topics on one step share a stage. Ask it when the topic gets its first kind. A kind or
+  thing that belongs at another step than its topic gets its own `stage` (only then: the check warns on one that
+  matches anyway).
 
 `design:check` warns on likely mistakes: a kind with a single subkind and no things, a bare kind among its parent's
 things, a kind titled "The …". Each warning is a question for the user, not a fix to make alone: bring it up in the
@@ -59,14 +63,17 @@ drain?") and file the answers. Keep kind ids stable once used (knowledge points 
 same rule as topics: never promote one yourself. Give every link an `id` (`<from>-<rel>-<to>`).
 
 **The shape page** (`pages/shape.json`) draws it, and **the guards page** (`pages/guards.json`) its guards:
-`npm run -s shape:draw -- <bible>` writes both. On the shape page each box sits in the column of the topic that
-defines it (the topic's icon and title at the head, linked to its page), on its row in the flow, with its kind's icon;
+`npm run -s shape:draw -- <bible>` writes both. The shape page is a subway map: each box sits in the column of its stage
+(the stage's topics at the head, each its line color, icon and title, linked to its page; with no stages, a column per
+topic), with its kind's icon and framed in its topic's color; each link is a line between its two boxes, in the color of
+the topic of its `from` box, dashed while not decided, and lines of one color leaving one box run as a trunk; a box on
+lines of several colors is an interchange (white, a dot per color). The link words stay in the data, not on the lines;
 the guards page groups every guard under the page it's on (headed by its topic's icon and title, or the page's title
 when topics share it), what must hold (decisions) apart from what's to try (leanings). A `pages/guards.json` the script
 didn't draw stops it before either page is written: ask the user to rename theirs.
 Every word on them is bound to the data, so text edits (yours or the user's on the canvas) show at once; run it again
-when the structure changes (a kind, thing or link added or removed, a guard set, an icon given). Boxes the user moved
-stay put (`--relayout` puts them all back in their columns: ask first), and their own additions are kept: the script
+when the structure changes (a kind, thing or link added or removed, a stage or a guard set, an icon given). A box keeps
+the row the user moved it to; its column follows its stage (`--relayout` lays them all out afresh: ask first), and their own additions are kept: the script
 marks what it draws (`by: "ai"`) and redraws only that; a copy the user makes on the canvas is theirs. On a
 page from before the mark it stops and lists what it would take: show the user that list, and run it with `--take-old`
 only after they say yes. The

@@ -32,6 +32,16 @@ describe('shape', () => {
     expect(r.warnings).toEqual(['kinds[0] "row".icon: "ghost" not in vault/assets/']);
   });
 
+  it('a stage is a whole number from 1; a box\'s own stage that it has anyway is warned', () => {
+    const topic = (stage: unknown) => ({ id: 'store', group: 'G', title: 'Store', status: 'blank', summary: '', stage });
+    const thing = (id: string, of: string, stage?: number) => ({ id, title: id, of, status: 'decided', summary: id, ...(stage && { stage }) });
+    expect(validateBible(bible({ topics: [topic(0)] })).errors).toEqual(['topics[0] "store".stage: a whole number from 1 (its place in the flow)']);
+    expect(validateBible(bible({ topics: [topic(1.5)] })).errors).toHaveLength(1);
+    const r = validateBible(bible({ topics: [topic(2)], kinds: [{ ...kind('row'), topic: 'store', stage: 2 }, { ...kind('total'), topic: 'store', stage: 3 }], things: [thing('one', 'total', 3), thing('two', 'total', 2)] }));
+    expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual(['"row".stage: 2 is the stage it has anyway; drop it', '"one".stage: 3 is the stage it has anyway; drop it']);   // two differs from its kind's: kept
+  });
+
   it('things: `of` names a kind, ids are shared with kinds, a kind is never a kind of a thing', () => {
     const thing = (id: string, of: string) => ({ id, title: id, of, status: 'decided', summary: id });
     const ok = validateBible(bible({ kinds: [kind('boss')], things: [thing('dragon', 'boss')], links: [{ from: 'dragon', rel: 'guards', to: 'boss', status: 'decided' }] }));

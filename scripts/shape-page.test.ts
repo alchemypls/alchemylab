@@ -1,10 +1,12 @@
-// shape:draw on a scratch bible: boxes go to their topic's column with their icons, a new box never lands on a box
-// already on the page, a re-run moves nothing, and the guards go to their own page, grouped by page.
+// shape:draw on a scratch bible: boxes go to their stage's or topic's column with their icons, a new box never lands on a
+// box already on the page, a re-run moves nothing, every link is one line and nothing else is, bible.json is never
+// written, and the guards go to their own page, grouped by page.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { linkBadge } from '../lib/design/vector';
 
 const repo = path.resolve(__dirname, '..');
 const work = mkdtempSync(path.join(tmpdir(), 'shape-page-'));
@@ -15,10 +17,12 @@ type E = { id: string; type: string; x: number; y: number; w: number; h: number;
 const elements = (f = file) => JSON.parse(readFileSync(f, 'utf8')).elements as E[];
 const rects = () => elements().filter((e) => e.type === 'rect' && e.id.startsWith('n-'));
 const el = (id: string, f = file) => elements(f).find((e) => e.id === id)!;
+// The layout: a column every 490 from 116 (its boxes' x), rows every 140 from 400 (one topic in each column's head)
+const COL = (i: number) => 116 + i * 490, ROW = (r: number) => 400 + r * 140;
 
 describe('shape:draw', () => {
-  // Topics store (icon db) and read. store: raw → row; read: view (its own icon), and `kept`, on the page already where
-  // raw's slot is (store's column, raw's row: 80,550), as n-match-change sat on musical-taste when `session` came.
+  // Topics store (icon db) and read. store: raw → row; read: view (its own icon), and `kept`, on an old page (before the
+  // subway layout: rows 170 apart from 380) on its second row.
   const kind = (id: string, topic: string, extra: object = {}) => ({ id, title: id, status: 'hypothesis', summary: id, topic, ...extra });
   const topic = (id: string, extra: object = {}) => ({ id, group: 'G', title: id, status: 'decided', summary: '', page: id, ...extra });
   const page = (id: string, knowledge: object[]) => ({ title: id, blocks: [], knowledge });
@@ -49,10 +53,10 @@ describe('shape:draw', () => {
     const out = draw('--take-old');
     expect(out).toContain('--relayout');   // a kept box from before the columns: says how to put it in one
     const rs = rects();
-    expect(rs.find((r) => r.id === 'n-kept')).toMatchObject({ x: 80, y: 550 });   // kept where it was
-    expect(rs.find((r) => r.id === 'n-raw')).toMatchObject({ x: 80, y: 720 });    // its slot (550) was kept's: one row down
-    expect(rs.find((r) => r.id === 'n-row')).toMatchObject({ x: 80, y: 890 });    // and row's (720) is raw's now
-    expect(rs.find((r) => r.id === "n-view")!.x).toBe(80 + 380);                  // read's column
+    expect(rs.find((r) => r.id === 'n-kept')).toMatchObject({ x: COL(0), y: ROW(1) });   // kept on its row, in its column
+    expect(rs.find((r) => r.id === 'n-raw')).toMatchObject({ x: COL(0), y: ROW(0) });    // nothing placed it links to: the top
+    expect(rs.find((r) => r.id === 'n-row')).toMatchObject({ x: COL(0), y: ROW(2) });    // raw's row, then kept's, are taken
+    expect(rs.find((r) => r.id === 'n-view')).toMatchObject({ x: COL(1), y: ROW(2) });   // read's column, by row and kept
     const overlaps = rs.flatMap((a, i) => rs.slice(i + 1).filter((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map((b) => `${a.id} on ${b.id}`));
     expect(overlaps).toEqual([]);
     expect(el('n-view.i')).toMatchObject({ type: 'asset', asset: 'eye' });   // a kind's own icon
@@ -64,32 +68,34 @@ describe('shape:draw', () => {
     const size = JSON.parse(readFileSync(file, 'utf8')).size;
     expect(size.width).toBeGreaterThanOrEqual(3010 + 56);   // the user's pen stroke, by its points
     expect(size.height).toBeGreaterThanOrEqual(2030);
-    expect(el('n-lone').x).toBe(80 + 380);           // a kind with no links is a box too, in its column
+    expect(el('n-lone').x).toBe(COL(1));           // a kind with no links is a box too, in its column
     expect(el('n-stray')).toBeDefined();             // its topic isn't in the bible: in the "No topic" column
     expect(el('lane.none')).toBeDefined();
-    expect(elements().some((e) => /^(k|t)-/.test(e.id))).toBe(false);   // no kinds list: boxes and arrows only
+    expect(elements().some((e) => /^(k|t)-/.test(e.id))).toBe(false);   // no kinds list: boxes and lines only
   });
   it('a new box also stays clear of shapes the user drew, and a kept box on one is questioned, not moved', () => {
-    // raw is new again; its first free slot (80,720) is the user's rect now. And the user's label put on view's box.
+    // raw is new again; the user's rect is on its row (the mean of row's and stray's). And the user's label put on view's box.
     draw();   // the page as a first run leaves it, whether or not the tests above ran
     const page = JSON.parse(readFileSync(file, 'utf8'));
     page.elements = page.elements.filter((e: { id: string; group?: string }) => e.group !== 'node-raw' && e.id !== 'n-raw');
-    page.elements.push({ id: 'my-box', type: 'rect', name: 'my box', x: 80, y: 720, w: 260, h: 84 });
+    page.elements.push({ id: 'my-box', type: 'rect', name: 'my box', x: COL(0), y: ROW(1), w: 260, h: 84 });
     const view = page.elements.find((e: { id: string }) => e.id === 'n-view');
     page.elements.push({ id: 'my-label', type: 'text', x: view.x + 10, y: view.y + 10, w: 200, h: 40, text: 'note' });
     writeFileSync(file, JSON.stringify(page));
     const out = draw();
-    expect(rects().find((r) => r.id === 'n-raw')).toMatchObject({ x: 80, y: 1060 });   // 550 is kept's, 720 the user's rect, 890 row's
-    expect(el('my-box')).toMatchObject({ x: 80, y: 720 });                              // the user's edits stay
+    expect(rects().find((r) => r.id === 'n-raw')).toMatchObject({ x: COL(0), y: ROW(3) });   // row 1 is kept's and the user's rect, 2 row's
+    expect(el('my-box')).toMatchObject({ x: COL(0), y: ROW(1) });                            // the user's edits stay
     expect(rects().find((r) => r.id === 'n-view')).toMatchObject({ x: view.x, y: view.y });
     expect(out).toContain('Check: view sits on your my-label');
     const after = JSON.parse(readFileSync(file, 'utf8'));   // the shapes go, so the tests after this one start as before
     after.elements = after.elements.filter((e: { id: string }) => e.id !== 'my-box' && e.id !== 'my-label');
     writeFileSync(file, JSON.stringify(after));
   });
-  it('a shape turned or laid in a plane is kept clear of by what it covers, and kept boxes on each other are questioned', () => {
-    // stray is new again, in the No topic column (840), row 0 (380); the user's shape is over its slot. lone is moved onto view.
-    draw();
+  it('a shape turned or laid in a plane is kept clear of by what it covers, and a box moved onto another goes to the next free row', () => {
+    // stray is new again, in the No topic column (1096), on raw's row (it links only to raw), row k; the user's shape is
+    // over its slot. lone is moved onto view.
+    draw('--relayout');
+    const k = (rects().find((r) => r.id === 'n-raw')!.y - ROW(0)) / 140;
     const redraw = (mine: Record<string, unknown>) => {
       const page = JSON.parse(readFileSync(file, 'utf8'));
       page.elements = page.elements.filter((e: { id: string; group?: string }) => e.id !== 'my-shape' && e.group !== 'node-stray' && e.id !== 'n-stray');
@@ -99,12 +105,16 @@ describe('shape:draw', () => {
       writeFileSync(file, JSON.stringify(page));
       return { out: draw(), stray: rects().find((r) => r.id === 'n-stray')! };
     };
-    // 300×20 at 820,440 turned 90°: it covers 960–980 across, 300–600 down. Unturned it would let stray in at 550.
-    const turned = redraw({ x: 820, y: 440, w: 300, h: 20, rotate: 90 });
-    expect(turned.stray).toMatchObject({ x: 840, y: 720 });
-    expect(turned.out).toContain('Check: boxes view and lone overlap; both left where they are.');
-    // 200×200 at 1130,330 on the floor: a diamond 930–1330 across, 330–530 down. Flat it would leave stray's slot free.
-    expect(redraw({ x: 1130, y: 330, w: 200, h: 200, plane: 'floor' }).stray).toMatchObject({ x: 840, y: 550 });
+    // 300×20 turned 90° about 1200, ROW(k)+160: it covers 1190–1210 across, 300 down from 10 under row k's top, so rows
+    // k to k+2. Unturned (1050–1350 across, 20 high, under row k's box by more than 16) it would let stray in at row k.
+    const turned = redraw({ x: 1050, y: ROW(k) + 150, w: 300, h: 20, rotate: 90 });
+    expect(turned.stray).toMatchObject({ x: COL(2), y: ROW(k + 3) });
+    const view = rects().find((r) => r.id === 'n-view')!, lone = rects().find((r) => r.id === 'n-lone')!;
+    expect(lone.x).toBe(COL(1));
+    expect(lone.y).not.toBe(view.y);
+    // 200×200 on the floor at 1400, ROW(k)-70: a diamond 1200–1600 across, 200 down, so rows k and k+1. Flat (1400–1600)
+    // it would miss the column.
+    expect(redraw({ x: 1400, y: ROW(k) - 70, w: 200, h: 200, plane: 'floor' }).stray).toMatchObject({ x: COL(2), y: ROW(k + 2) });
     const after = JSON.parse(readFileSync(file, 'utf8'));
     after.elements = after.elements.filter((e: { id: string }) => e.id !== 'my-shape');
     writeFileSync(file, JSON.stringify(after));
@@ -115,11 +125,61 @@ describe('shape:draw', () => {
     draw();
     expect(rects()).toEqual(before);
   });
-  it('--relayout puts every box back in its column, on its row in the flow', () => {
+  it('--relayout lays every box out afresh: its column, the rows from the top', () => {
     draw('--relayout');
     const at = (id: string) => rects().find((r) => r.id === `n-${id}`)!;
-    expect([at('raw').y, at('row').y, at('kept').y]).toEqual([550, 720, 1060]);   // rows 1, 2, 4: stray feeds raw, raw loads row, row feeds view, view reads kept
-    expect(at('kept').x).toBe(80);
+    expect(['raw', 'row', 'kept'].map((id) => at(id).x)).toEqual([COL(0), COL(0), COL(0)]);
+    expect(['raw', 'row', 'kept'].map((id) => at(id).y).sort((a, b) => a - b)).toEqual([ROW(0), ROW(1), ROW(2)]);
+  });
+  it('draws every link as one line between its two boxes, nothing else as a line, and never writes bible.json', () => {
+    const bf = path.join(dir, 'bible.json'), before = readFileSync(bf, 'utf8'), b = JSON.parse(before);
+    draw();
+    expect(readFileSync(bf, 'utf8')).toBe(before);
+    const polys = elements().filter((e) => e.type === 'poly') as (E & { pts: number[][]; by?: string })[];
+    expect(polys.map((p) => p.id).sort()).toEqual(b.links.map((l: { id: string }) => `l-${l.id}`).sort());
+    for (const l of b.links) {   // the line's two ends are on its two boxes' edges
+      const p = polys.find((x) => x.id === `l-${l.id}`)!, ends = [p.pts[0], p.pts[p.pts.length - 1]].map(([u, v]) => [p.x + u * p.w, p.y + v * p.h]);
+      const on = (id: string, [x, y]: number[]) => { const r = rects().find((q) => q.id === `n-${id}`)!; return x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + 2; };
+      expect((on(l.from, ends[0]) && on(l.to, ends[1])) || (on(l.to, ends[0]) && on(l.from, ends[1]))).toBe(true);
+    }
+  });
+  it('no words sit under the link arrow of an icon that opens a page, on either page', () => {
+    const bf = path.join(dir, 'bible.json'), before = readFileSync(bf, 'utf8'), b = JSON.parse(before);
+    b.topics.push(topic('also', { page: 'store', icon: 'clock' }));   // store's guards head gets two icons
+    b.kinds.push(kind('extra', 'also'));
+    writeFileSync(bf, JSON.stringify(b));
+    draw();
+    for (const f of [file, gfile]) {
+      const es = elements(f), texts = es.filter((e) => e.type === 'text');
+      for (const a of es.filter((e) => e.type === 'asset' && e.link)) {
+        const { x, y, reach } = linkBadge(a);
+        const under = es.filter((t) => t !== a && (t.type === 'text' || t.type === 'asset') && t.x < x + reach && x - reach < t.x + t.w && t.y < y + reach && y - reach < t.y + t.h && t.x > a.x);
+        expect(under.map((t) => `${a.id} on ${t.id}`)).toEqual([]);
+      }
+      expect(texts.length).toBeGreaterThan(0);
+    }
+    expect(el('gh-store.icon1', gfile)).toBeDefined();
+    writeFileSync(bf, before);
+    draw();
+  });
+  it('a stage sets the column: topics with one stage share it, a box\'s own stage moves it; a box on two colors is an interchange', () => {
+    const bf = path.join(dir, 'bible.json'), before = readFileSync(bf, 'utf8'), b = JSON.parse(before);
+    for (const t of b.topics) t.stage = 1;
+    b.kinds.find((k: { id: string }) => k.id === 'view').stage = 2;
+    writeFileSync(bf, JSON.stringify(b));
+    draw('--relayout');
+    const at = (id: string) => rects().find((r) => r.id === `n-${id}`)!;
+    expect(['raw', 'row', 'kept', 'lone'].map((id) => at(id).x)).toEqual([COL(0), COL(0), COL(0), COL(0)]);   // store's and read's
+    expect(at('view').x).toBe(COL(1));
+    expect(at('stray').x).toBe(COL(2));   // no topic: last
+    expect(elements().find((e) => e.id === 'col-0.stage')).toMatchObject({ text: 'Stage 1' });
+    expect(el('lane-store').y).toBeLessThan(el('lane-read').y);   // both heads in one column, in the bible's order
+    // view: row feeds it (a line in store's color), it reads kept (read's): white, a dark frame, a dot each
+    expect(el('n-view')).toMatchObject({ fill: '#ffffff' });
+    expect(elements().filter((e) => e.id.startsWith('n-view.d'))).toHaveLength(2);
+    expect(elements().filter((e) => e.id.startsWith('n-lone.d'))).toHaveLength(0);
+    writeFileSync(bf, before);
+    draw('--relayout');
   });
   it('draws the guards on their own page, by page, what must hold apart from what is to try', () => {
     draw();
@@ -131,7 +191,7 @@ describe('shape:draw', () => {
     expect(el('g-store.1', gfile).y).toBeLessThan(el('gh-store.try', gfile).y);   // must hold, then to try
     expect(el('g-store.2', gfile).bind).toEqual({ page: 'store', knowledge: 'fast', field: 'text' });
   });
-  it('when a topic before it gains its first box, kept boxes stay put and the moved columns are named', () => {
+  it('when a topic before it gains its first box, the columns after it move with their boxes, rows kept, and are named', () => {
     draw('--relayout');
     const before = rects();
     const b = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8'));
@@ -139,7 +199,7 @@ describe('shape:draw', () => {
     b.kinds.push(kind('first', 'early'));
     writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
     const out = draw();
-    for (const r of before) expect(rects().find((x) => x.id === r.id)).toEqual(r);   // boxes placed by hand stay where they are
+    for (const r of before) expect(rects().find((x) => x.id === r.id)).toMatchObject({ x: r.x + 490, y: r.y });   // one column on, same row
     expect(out).toContain('Columns moved since the last draw: store, read');
     // guards go by page: read is shared by early and read, so its head is the page's title, with early's icon
     expect(el('gh-read', gfile).bind).toBeUndefined();
@@ -217,7 +277,7 @@ describe('shape:draw', () => {
     draw('--take-old');
     expect(JSON.parse(readFileSync(gfile, 'utf8')).drawnBy).toBe('ai');
     const rs = rects(), raw = rs.find((r) => r.id === 'n-raw')!, rawT = rs.find((r) => r.id === 'n-raw-t')!;
-    expect(raw).toMatchObject({ x: 80, y: 550 });
+    expect(raw).toMatchObject({ x: COL(1), y: ROW(1) });   // its row on the old page, in store's column (early's is first now)
     expect(rawT.x < raw.x + raw.w && raw.x < rawT.x + rawT.w && rawT.y < raw.y + raw.h && raw.y < rawT.y + rawT.h).toBe(false);
     writeFileSync(file, save.shape); writeFileSync(gfile, save.guards); writeFileSync(path.join(dir, 'bible.json'), save.bible);
   });

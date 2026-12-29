@@ -30,6 +30,7 @@ export interface Topic {
   summary: string;      // one or two lines — the skeleton answer
   page?:   string;      // page id once a topic session has built it
   icon?:   string;      // vault asset id: the topic's icon, on every page that shows the topic (its page's corner, the Shape page's column)
+  stage?:  number;      // its place in the data's flow, 1 first: the Shape page's column for its kinds and things (topics with one stage share it)
 }
 
 // The project's shape, filled by the design conversation (the template seeds it, topic sessions grow it):
@@ -48,6 +49,7 @@ export interface Kind {
   has?:     string[];    // its properties, in words: "armor: extra hits taken first"
   states?:  string[];    // the states it can be in
   icon?:    string;      // vault asset id: one word, one picture, wherever the kind shows (its Shape box, the pages about it)
+  stage?:   number;      // only where it differs from its topic's: its own Shape column (its things and subkinds follow it)
 }
 
 export interface Thing {
@@ -60,6 +62,7 @@ export interface Thing {
   has?:     string[];    // its own values: "3 goblins", "+1 damage"
   states?:  string[];
   icon?:    string;      // vault asset id; unset: its kind's icon
+  stage?:   number;      // only where it differs from its kind's or topic's (see Kind)
 }
 
 export interface Link {

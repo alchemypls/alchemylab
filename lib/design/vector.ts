@@ -109,6 +109,10 @@ export type VAsset = VBase & Box & {
 export type VElement = VRect | VEllipse | VCapsule | VPoly | VLine | VText | VStroke | VImage | VStatus | VZone | VAsset;
 export type VType = VElement['type'];
 
+// A linked asset's or image's arrow badge: a circle centred on its right edge, half-way down, its radius a tenth of its
+// smaller side (9 to 16), its white rim taking it to `reach` (what workbench/ui/vector/shapes.tsx LinkBadge draws)
+export const linkBadge = (e: Box) => { const r = Math.min(Math.max(Math.min(e.w, e.h) * 0.1, 9), 16); return { x: e.x + e.w, y: e.y + e.h / 2, r, reach: r * 1.09 }; };
+
 export const SNAP = 8;
 export const snap = (v: number) => Math.round(v / SNAP) * SNAP;
 // Pulls a value onto the nearest grid line when it's within `tol`, so edges line up with the grid without hard snapping
