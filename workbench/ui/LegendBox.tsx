@@ -84,7 +84,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
     setBusy(false);
     if (!ok) return tell('The new words were not filed: bible.json changed meanwhile. Try Find again.');
     setAll(true);
-    tell(`${body.candidates.length} new word${body.candidates.length === 1 ? '' : 's'} filed as new terms. Keep or dismiss each one.`);
+    tell(`${body.candidates.length} new word${body.candidates.length === 1 ? '' : 's'} filed as new terms. Accept or hide each one; Delete everywhere is in its fields.`);
   };
   // Off the list (Remove, or dismissing a new one), unless a page draws it: its bound text would go blank
   const remove = async (t: Term) => {
