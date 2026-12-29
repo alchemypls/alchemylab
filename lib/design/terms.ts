@@ -1,7 +1,7 @@
 // The term kit: words the pages keep using, each with its picture and a line in plain words (Bible.terms).
 //   termsOnPage — the terms a page's words use: its legend (the Legend box on Ideation)
-//   findCandidates — words and two-word phrases on several pages, and the Shape's kinds and things, not terms yet:
-//                    what the scan files as new terms (npm run terms:scan, the box's "look for new words")
+//   findCandidates — the Shape's kinds and things that aren't terms yet: what Find files as new terms (npm run terms:scan,
+//                    the box's Find); other words are added by hand
 //   pure edits — fileCandidates, keepTerm, dismissTerm, updateTerm, addTerm: each returns the next bible
 //   legendOf, hideOnPage — a page hides terms from its own legend (page.legendHide); they stay terms everywhere else
 // Relative imports only (the CLI uses this).
@@ -119,52 +119,11 @@ export function initials(word: string): string {
 
 export interface Candidate { word: string; key: string; pages: string[]; icon?: string; from?: 'shape' }
 
-// Everyday words: never a candidate on their own, and a phrase needs both its words outside this list
-const STOP = new Set(`a about above across after again against all almost alone along already also although always am among an and
-another any anyone anything are around as ask at away back be because been before being below best better between both but by can
-cannot could did do does doing done down during each either else enough even ever every few first for from full further get gets
-give given go goes going good had has have having he her here hers him his how however i if in into is it its just keep kept know
-last least less let like made make makes many may me might more most much must my need needs never new next no none nor not now of
-off often on once one only or other others our out over own part per put rather same see seem set several shall she should show
-shows since so some something still such take than that the their them then there these they thing things this those though three
-through to together too two under until up upon us use used uses using very was way we well were what when where whether which
-while who whole why will with within without would yes yet you your four five six ten end ends start starts top left right
-side line lines word words page pages click open opens see here note notes example examples yes ok later now first second third
-already each every own same new old big small long short high low early late whole half less more most only also just each
-add adds added come comes came count counts counted check checks checked stay stays stayed leave leaves left name names named
-build builds built change changes changed run runs ran find finds found keep keeps hold holds held read reads write writes
-written say says said tell tells look looks show shown try tries tried turn turns turned move moves moved stop stops stopped
-work works worked play plays played time times data rule rules thing kind kinds sort type types case cases way ways point
-number numbers lot lots kept once twice again yet able sure true false real clear clean exact plain simple given known
-possible want wants wanted mean means meant call calls called follow follows next last least none every everyone everything`.split(/\s+/));
-
-const TOKEN = /[A-Za-z0-9\u00C0-\u024F][A-Za-z0-9\u00C0-\u024F’'.+#-]*[A-Za-z0-9\u00C0-\u024F+#]|[A-Za-z0-9\u00C0-\u024F]/g;
-
-// Words and two-word phrases on at least `min` pages (navigation links left out: breadcrumbs and next links repeat on
-// every page), plus every kind and thing title, minus what's already a term (any spelling) or was dismissed.
-// Sorted by how many pages use them; the Shape's names first. A kind's icon comes along (a thing's: its own or its kind's).
-export function findCandidates(pages: { id: string; texts: string[] }[], bible: Bible, min = 3, max = 40): Candidate[] {
+// The Shape's kinds and things that aren't terms yet (any spelling) or were dismissed: the project's own words. Other
+// words a page uses come in only by hand (addTerm), so the Glossary stays the size of the Shape plus what the user adds.
+// Each comes with the pages that use its whole name and its icon (a thing's: its own or its kind's).
+export function findCandidates(pages: { id: string; texts: string[] }[], bible: Bible): Candidate[] {
   const known = new Set<string>([...(bible.terms ?? []).flatMap((t) => spellings(t).map(termKey)), ...(bible.notTerms ?? []).map(termKey)]);
-  const seen = new Map<string, { pages: Set<string>; forms: Map<string, number> }>();
-  const note = (key: string, form: string, page: string) => {
-    const s = seen.get(key) ?? { pages: new Set(), forms: new Map() };
-    s.pages.add(page); s.forms.set(form, (s.forms.get(form) ?? 0) + 1); seen.set(key, s);
-  };
-  for (const p of pages) for (const text of p.texts) {
-    const toks = (text.match(TOKEN) ?? []).map((m) => m.replace(/[.’']+$/, ''));
-    toks.forEach((w, i) => {
-      const k = termKey(w);
-      const plain = (x: string) => x.length >= 3 && !STOP.has(x.toLowerCase()) && !STOP.has(termKey(x)) && !/^\d/.test(x);
-      if (plain(w)) note(k, w, p.id);
-      const n = toks[i + 1];
-      if (n && plain(w) && plain(n)) note(`${k} ${termKey(n)}`, `${w} ${n}`, p.id);
-    });
-  }
-  const formOf = (forms: Map<string, number>) => {
-    const best = Array.from(forms.entries()).sort((a, b) => b[1] - a[1])[0][0];
-    const lower = Array.from(forms.keys()).find((f) => f === f.toLowerCase());
-    return best === best.toUpperCase() && lower ? lower : best === best.toUpperCase() ? best.toLowerCase() : best;   // labels in capitals: lowercase
-  };
   const out: Candidate[] = [];
   const kindIcon = new Map((bible.kinds ?? []).map((k) => [k.id, k.icon]));
   for (const k of [...(bible.kinds ?? []), ...(bible.things ?? [])]) {
@@ -172,19 +131,10 @@ export function findCandidates(pages: { id: string; texts: string[] }[], bible: 
     if (known.has(key)) continue;
     known.add(key);
     const icon = k.icon ?? ('of' in k ? kindIcon.get(k.of) : undefined);
-    const on = pages.filter((p) => p.texts.some((t) => usesSpelling(t, k.title))).map((p) => p.id).sort();   // by its whole name: an everyday word too
+    const on = pages.filter((p) => p.texts.some((t) => usesSpelling(t, k.title))).map((p) => p.id).sort();
     out.push({ word: k.title, key, pages: on, icon, from: 'shape' });
   }
-  const often = Array.from(seen.entries()).filter(([, s]) => s.pages.size >= min)
-    .sort((a, b) => b[1].pages.size - a[1].pages.size || a[0].localeCompare(b[0]));
-  // a single word that comes inside a phrase on as many pages is that phrase (a term already, or a candidate)
-  const phrases = often.filter(([k]) => k.includes(' '));
-  for (const [key, s] of often) {
-    if (known.has(key)) continue;
-    if (!key.includes(' ') && phrases.some(([pk, ps]) => pk.split(' ').includes(key) && ps.pages.size >= s.pages.size)) continue;
-    out.push({ word: formOf(s.forms), key, pages: Array.from(s.pages).sort() });
-  }
-  return out.slice(0, max);
+  return out;
 }
 
 // ── pure edits ──

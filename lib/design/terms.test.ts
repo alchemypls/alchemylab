@@ -94,26 +94,22 @@ describe('candidates', () => {
     { id: 'b', texts: ['A raw file has a checksum'] },
     { id: 'c', texts: ['raw files are deleted; checksums stay'] },
   ];
-  it('words and phrases on 3+ pages, not everyday words, not known terms or dismissed ones', () => {
-    const c = findCandidates(pages, bible([], { notTerms: ['checksum'] }));
-    expect(c.map((x) => x.key)).toEqual(['raw file']);   // "raw" alone only ever comes inside "raw file"; PLAN is on one page
-    expect(c[0].pages).toEqual(['a', 'b', 'c']);
-  });
-  it('the Shape names come first, with their icon (a thing takes its kind\'s)', () => {
-    const b = bible([], { kinds: [{ id: 'run', title: 'run', status: 'decided', summary: '', icon: 'i-run' }], things: [{ id: 'fx', title: 'test dataset', of: 'run', status: 'decided', summary: '' }] });
-    const c = findCandidates(pages, b);
-    expect(c.slice(0, 2).map((x) => [x.word, x.icon, x.from])).toEqual([['run', 'i-run', 'shape'], ['test dataset', 'i-run', 'shape']]);
+  const shape = (extra: Partial<Bible> = {}) => bible([], { kinds: [{ id: 'file', title: 'raw file', status: 'decided', summary: '', icon: 'i-file' }], things: [{ id: 'fx', title: 'test dataset', of: 'file', status: 'decided', summary: '' }], ...extra });
+  it('only the Shape\'s kinds and things, with their pages and icon (a thing takes its kind\'s); words on many pages are not offered', () => {
+    const c = findCandidates(pages, shape());
+    expect(c.map((x) => [x.word, x.pages, x.icon, x.from])).toEqual([['raw file', ['a', 'b', 'c'], 'i-file', 'shape'], ['test dataset', [], 'i-file', 'shape']]);
+    expect(findCandidates(pages, bible())).toEqual([]);   // "checksum" is on every page, but isn't in the Shape
   });
   it('filed as new terms, once; kept and dismissed', () => {
-    let b = fileCandidates(bible(), findCandidates(pages, bible()));
+    let b = fileCandidates(shape(), findCandidates(pages, shape()));
     b = fileCandidates(b, findCandidates(pages, b));
-    expect(b.terms!.map((t) => [t.id, t.state])).toEqual([['checksum', 'new'], ['raw-file', 'new']]);
+    expect(b.terms!.map((t) => [t.id, t.state])).toEqual([['raw-file', 'new'], ['test-dataset', 'new']]);
     b = keepTerm(b, 'raw-file');
-    expect(b.terms![1].state).toBeUndefined();
-    b = dismissTerm(b, 'checksum');
-    expect(b.notTerms).toEqual(['checksum']);
+    expect(b.terms![0].state).toBeUndefined();
+    b = dismissTerm(b, 'test-dataset');
+    expect(b.notTerms).toEqual(['test dataset']);
     expect(findCandidates(pages, b)).toEqual([]);
-    expect(addTerm(b, 'checksums').bible.notTerms).toEqual([]);   // made by hand: no longer dismissed
+    expect(addTerm(b, 'test datasets').bible.notTerms).toEqual([]);   // made by hand: no longer dismissed
     expect(validateBible(b).errors).toEqual([]);
   });
 });

@@ -78,7 +78,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
     const r = await fetch(`/api/design?bible=${encodeURIComponent(bibleId)}&terms=1`, { cache: 'no-store' }).catch(() => null);
     const body = r?.ok ? await r.json() as { candidates: Candidate[] } : null;
     if (!body) { setBusy(false); return tell('Could not look for new words.'); }
-    if (!body.candidates.length) { setBusy(false); return tell('No new words: every word on several pages is a term, or was dismissed.'); }
+    if (!body.candidates.length) { setBusy(false); return tell('No new words: every kind and thing in the Shape is a term, or was dismissed.'); }
     const now = latest.current;
     const ok = now ? await save(fileCandidates(now, body.candidates)) : false;
     setBusy(false);
@@ -187,7 +187,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
         </div>
         <span className="flex-1" />
         {editing && <>
-          <button className={BTN} onClick={find} disabled={busy} title="Look across every page for words that keep coming up, and file them as new terms"><Search size={11} />{busy ? '…' : 'Find'}</button>
+          <button className={BTN} onClick={find} disabled={busy} title="File the Shape's kinds and things that aren't terms yet as new terms"><Search size={11} />{busy ? '…' : 'Find'}</button>
           <button className={BTN} onClick={add} title="Add a term by hand"><Plus size={11} /></button>
         </>}
         <button className={`${BTN} ${editing ? 'bg-indigo-500/20 border-indigo-500/60 text-indigo-200' : ''}`} onClick={() => setEditing(!editing)} title={editing ? 'Stop editing' : 'Edit the terms: nothing changes until you press this'}>
@@ -196,7 +196,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
       </div>
       {!shown.length && (
         <div className="px-3 py-3 text-[11px] text-neutral-500 leading-snug">
-          {all ? `No terms yet.${editing ? ' Find looks across every page for words that keep coming up.' : ' Press Edit, then Find.'}` : legend.hidden.length ? 'Every term on this page is hidden here.' : 'None of the terms is on this page.'}
+          {all ? `No terms yet.${editing ? ' Find files the Shape\'s kinds and things as new terms; add other words by hand.' : ' Press Edit, then Find.'}` : legend.hidden.length ? 'Every term on this page is hidden here.' : 'None of the terms is on this page.'}
         </div>
       )}
       {fresh.length > 0 && <div className={`${LABEL} px-2 pt-2 text-amber-300/80`}>{editing ? 'New: accept or hide' : 'New: press Edit to accept or hide'}</div>}
