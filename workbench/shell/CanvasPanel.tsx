@@ -4,7 +4,7 @@ import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useWorkbenchStore } from '@/lib/store';
 import { SCENE_GRID, SCENES, getSlideDir } from '@/lib/scenes';
-import { VaultButton } from './VaultButton';
+import { LegendButton, VaultButton } from './VaultButton';
 import { ProjectPicker } from './ProjectPicker';
 import { ProjectSettings } from './ProjectSettings';
 import { useViewOnly } from '@/workbench/hooks/useViewOnly';
@@ -15,7 +15,7 @@ const SLOT_ID = { panel: 'canvas-panel-slot', below: 'canvas-panel-below' };
 // canvas's own controls, vault. Below it is room for one more box, such as a properties panel, that scrolls if it's
 // tall; project settings take that room while they're open.
 export function CanvasPanel() {
-  const viewOnly = useViewOnly();   // phone mode: no vault (it places and edits files)
+  const viewOnly = useViewOnly();   // phone mode: no vault or legend (they place and edit files)
   const activeScene    = useWorkbenchStore((s) => s.activeScene);
   const setActiveScene = useWorkbenchStore((s) => s.setActiveScene);
   const active = SCENES.find((s) => s.id === activeScene);
@@ -44,7 +44,7 @@ export function CanvasPanel() {
         <ProjectPicker openSettings={setSettings} />
       </div>
       <div id={SLOT_ID.panel} className="flex flex-col gap-1.5 empty:hidden" />
-      {!viewOnly && <VaultButton />}
+      {!viewOnly && <div className="flex gap-1.5 empty:hidden"><LegendButton /><VaultButton /></div>}
     </div>
     {settings && <ProjectSettings key={settings} mode={settings} close={() => setSettings(null)} />}
     <div id={SLOT_ID.below} className={`flex-1 min-h-0 ${settings ? 'hidden' : ''}`} />

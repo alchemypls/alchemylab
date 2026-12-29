@@ -182,6 +182,8 @@ interface WorkbenchState {
   // The file vault window (vault/ on disk), on Ideation and Fab
   fileVaultOpen: boolean;
   toggleFileVault: () => void;
+  legendOpen: boolean;                    // Ideation's Legend box under the minimap (the page's terms: LegendBox)
+  setLegendOpen: (open: boolean) => void;
   vaultArmed: string | null;              // the vault asset Ideation places on the next click (Fab Structures: the floor, wall or object picked to build with)
   setVaultArmed: (id: string | null) => void;
   vaultPosition: { x: number; y: number };
@@ -447,6 +449,8 @@ export const useWorkbenchStore = create<WorkbenchState>()(
 
       fileVaultOpen: false,
       toggleFileVault: () => set((s) => ({ fileVaultOpen: !s.fileVaultOpen })),
+      legendOpen: false,
+      setLegendOpen: (open) => set({ legendOpen: open }),
       vaultArmed: null,
       setVaultArmed: (vaultArmed) => set({ vaultArmed }),
       vaultPosition: { x: 96, y: 80 },

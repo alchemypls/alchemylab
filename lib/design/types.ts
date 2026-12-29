@@ -83,6 +83,22 @@ export interface Bible {
   kinds?:   Kind[];     // the shape: taxonomy
   things?:  Thing[];    // the shape: instances
   links?:   Link[];     // the shape: ontology
+  terms?:   Term[];     // the term kit: each page's legend and the Glossary (lib/design/terms.ts)
+  notTerms?: string[];  // words dismissed from the legend: never suggested again (as terms.ts keys them)
+}
+
+// A term: a word the pages keep using, with its picture and one line in plain words. Each page's legend shows the
+// terms its words use (termsOnPage); a scan of every page files new ones (`state: 'new'`) until the user keeps them.
+export interface Term {
+  id:     string;       // slug
+  word:   string;       // as the legend and the Glossary show it
+  plain:  string;       // one line in plain words ('' until written)
+  icon?:  string;       // vault asset id; unset: a badge with its first letters
+  also?:  string[];     // other spellings that count as this term on a page ("tables", "run id")
+  caps?:  boolean;      // counts only written in capitals (a label: DECIDED), for an everyday word like "open"
+  group?: string;       // the Glossary's heading for it
+  page?:  string;       // the page or topic that explains it
+  state?: 'new';        // found by the scan, not kept yet; unset = kept
 }
 
 // Where an element's `link` goes: a topic's id opens that topic's page, and goes nowhere until it has one; any other

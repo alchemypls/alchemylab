@@ -130,7 +130,7 @@ Goal: one topic (or one sub-target) becomes one page. Stay on it.
 4. Build `pages/<topic>.json` as a vector one-pager, plus an `agent` brief (what an agent implementing this
    part must know: brief, rules, open questions). Draw early and refine it as you go.
 5. Set the topic's `page`, `summary` and `status` in `bible.json`. The index links it automatically.
-6. Check fit, then write the log entry.
+6. Check fit, run `terms:scan` (Terms, below), then write the log entry.
 
 ## How to facilitate
 
@@ -202,6 +202,25 @@ right corner, and anywhere a page draws it.
 - **Pages place the icon, never a copy**: `{type: 'asset', asset: <icon>, …}`, with `link` to the word's page when there
   is one. A topic page shows its topic's icon in the top right corner (id `stage-icon`); when the topic's icon
   changes, change that placement too, then run `shape:draw`.
+
+## Terms: the legend and the Glossary
+
+The pages use jargon, status words and acronyms a newcomer doesn't know. Each one becomes a **term** (`bible.json`
+`terms`: `word`, `plain` (one line in plain words), `icon`, `also` (other spellings), `caps` (counts only in capitals,
+for an everyday word like "open"), `group`, `page` (where it's explained)). Ideation's **Legend** button, beside Vault,
+opens the open page's terms under the minimap: the user edits them there, drops a vault icon on one, keeps or
+dismisses new ones. A page's legend is found from its words (`lib/design/terms.ts`), so it fills itself.
+
+- **After each session, run `npm run -s terms:scan -- <bible> --file`**: it files the Shape's kinds and things, and
+  words or two-word phrases on 3+ pages (vector and block pages), that aren't terms yet into `bible.json` as new terms
+  (`state: "new"`), with the kind's icon where the Shape has one, and lists them (40 at most per run). Bring the list
+  up in the session; never keep or dismiss for the user. A dismissed word (`notTerms`) never comes back. Without
+  `--file` it only lists them.
+- **Write `plain` in the user's own words** when they explain a term; leave it `""` rather than guess.
+- **A term's icon follows the Icons rules above:** one word, one picture. Until it has one, it shows a badge with its
+  first letters.
+- **A Glossary page** binds to the terms (`bind: {term, field: word | plain}` on its texts, `term: <id>` on each icon's
+  `asset` element, which then draws the term's icon), so edits in the box show there at once.
 
 ## The hub
 

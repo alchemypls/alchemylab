@@ -9,6 +9,7 @@
     "lint": "next lint",
     "design:check": "jiti scripts/design-check.ts",
     "shape:draw": "jiti scripts/shape-page.ts",
+    "terms:scan": "jiti scripts/terms-scan.ts",
     "parts:build": "node scripts/run.cjs scripts/parts/build.ts",
     "asset:render": "node scripts/run.cjs scripts/asset-render.tsx",
     "asset:info": "node scripts/run.cjs scripts/asset-info.ts",

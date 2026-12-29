@@ -8,6 +8,7 @@ import { useAssetUrl } from '@/lib/assets';
 import { NEST_MAX, posedAsset, type VaultAsset } from '@/lib/design/vault';
 import { linkTarget, type Bible, type TopicStatus } from '@/lib/design/types';
 import { boundText, type KnowledgeIndex, type TextBind } from '@/lib/design/bind';
+import { termIcon } from '@/lib/design/terms';
 import {
   capsulePath, dashProps, ellipsePath, extrusion, roofWalls, reshapedPath, reshapes, lineControl, lineEnds, polyPath, rotateTransform, rubOrigin, smoothEllipse, zoneCorners, zonePoint,
   type Box, type Lattice, type Pt, type VElement, type VLine, type VStroke, type VText, type VZone,
@@ -176,7 +177,10 @@ function Shape({ el, all, bible, bibleId, solid, linked, inlineEdit }: {
         ? <IdbImage id={el.src.slice(4)} x={el.x} y={el.y} w={el.w} h={el.h} fit={fit} />
         : <image href={`/api/design?bible=${bibleId}&asset=${encodeURIComponent(el.src)}`} x={el.x} y={el.y} width={el.w} height={el.h} preserveAspectRatio={fit} />;
     }
-    case 'asset': return <AssetDrawing el={el} solid={solid} />;
+    case 'asset': {   // a term's icon follows the term (lib/design/terms.ts); without one, the placement's own asset
+      const icon = el.term ? termIcon(bible, el.term) : undefined;
+      return <AssetDrawing el={icon ? { ...el, asset: icon } : el} solid={solid} />;
+    }
     case 'status': return <StatusDot el={el} status={bible?.topics.find((t) => t.id === el.topic)?.status ?? 'blank'} />;
     case 'text': return <TextBox el={el} bible={bible} linked={linked} inlineEdit={inlineEdit} />;
   }
