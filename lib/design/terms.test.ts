@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { addTerm, dismissTerm, fileCandidates, findCandidates, initials, keepTerm, pageTexts, pageUsesTerm, termKey, termsOnPage, usesTerm } from './terms';
+import { addTerm, dismissTerm, fileCandidates, findCandidates, hideOnPage, initials, keepTerm, legendOf, pageTexts, pageUsesTerm, termKey, termsOnPage, usesTerm } from './terms';
 import { writeBound } from './bind';
-import { validateBible } from './validate';
+import { validateBible, validatePage } from './validate';
 import type { Bible, DesignPage, Term } from './types';
 
 const bible = (terms: Term[] = [], extra: Partial<Bible> = {}): Bible => ({
@@ -53,6 +53,25 @@ describe('block pages', () => {
   it('the scan leaves out their links and the bible\'s own words', () => {
     const texts = pageTexts(blockPage, bible(terms), null, { skipLinks: true, skipBound: true });
     expect(texts).toEqual(['Ingest', 'Raw files land in a table', 'Manifest', 'one per run']);
+  });
+});
+
+describe('hidden on one page', () => {
+  const b = bible(['table', 'row'].map((w) => ({ id: w, word: w, plain: '' })));
+  it('leaves that page\'s legend only, and comes back', () => {
+    const p = hideOnPage(page('a row in a table'), 'row', true);
+    expect(p.legendHide).toEqual(['row']);
+    expect(legendOf(p, b).shown.map((t) => t.id)).toEqual(['table']);
+    expect(legendOf(p, b).hidden.map((t) => t.id)).toEqual(['row']);
+    expect(legendOf(page('a row'), b).shown.map((t) => t.id)).toEqual(['row']);   // another page still shows it
+    expect('legendHide' in hideOnPage(p, 'row', false)).toBe(false);
+  });
+  it('the check takes term ids and warns on an unknown one', () => {
+    const p = { ...page('x'), legendHide: ['row', 'gone'] };
+    const r = validatePage(p, { pages: [], assets: [], terms: ['row'] });
+    expect(r.errors).toEqual([]);
+    expect(r.warnings.join()).toContain('unknown term "gone"');
+    expect(validatePage({ ...page('x'), legendHide: 'row' }).errors.join()).toContain('legendHide');
   });
 });
 

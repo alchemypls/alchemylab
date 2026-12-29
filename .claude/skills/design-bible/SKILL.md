@@ -208,8 +208,10 @@ right corner, and anywhere a page draws it.
 The pages use jargon, status words and acronyms a newcomer doesn't know. Each one becomes a **term** (`bible.json`
 `terms`: `word`, `plain` (one line in plain words), `icon`, `also` (other spellings), `caps` (counts only in capitals,
 for an everyday word like "open"), `group`, `page` (where it's explained)). Ideation's **Legend** button, beside Vault,
-opens the open page's terms under the minimap: the user edits them there, drops a vault icon on one, keeps or
-dismisses new ones. A page's legend is found from its words (`lib/design/terms.ts`), so it fills itself.
+opens the open page's terms under the minimap. It only shows until the user presses Edit; then they edit a term, drop a
+vault icon on one, accept or hide new ones, and delete one everywhere from its fields. A page's legend is found from its
+words (`lib/design/terms.ts`), so it fills itself. **Hide** leaves a term out of one page's legend only (the page's
+`legendHide`: term ids); it stays a term everywhere else. Never hide or unhide for the user.
 
 - **After each session, run `npm run -s terms:scan -- <bible> --file`**: it files the Shape's kinds and things, and
   words or two-word phrases on 3+ pages (vector and block pages), that aren't terms yet into `bible.json` as new terms

@@ -20,6 +20,7 @@ import { LegendBox } from '@/workbench/ui/LegendBox';
 import { SelectionBar } from '@/workbench/ui/vector/actions';
 import { addElement, newId } from '@/lib/design/vector';
 import { removeBlock, resizeBlock, updateKnowledge } from '@/lib/design/ops';
+import { hideOnPage } from '@/lib/design/terms';
 import { writeBound, type TextBind } from '@/lib/design/bind';
 import { Bound, type BoundData } from '@/workbench/ui/vector/shapes';
 import { pageSize, type Bible, type DesignPage } from '@/lib/design/types';
@@ -283,7 +284,7 @@ export function IdeationCanvas() {
           )}
           belowAux={isVector && showInspector && !showLegend && <SelectionBar page={fitted as DesignPage} selected={vt.selected} host={vt} />}
           below={showLegend ? (
-            <LegendBox bible={bible} bibleId={bibleId} pageId={pageId} page={shown as DesignPage} knowledge={knowledge} pages={pages} save={saveTerms} projectId={projectId} />
+            <LegendBox bible={bible} bibleId={bibleId} pageId={pageId} page={shown as DesignPage} knowledge={knowledge} pages={pages} save={saveTerms} hide={(id, hidden) => { const cur = current.current; if (cur) apply(hideOnPage(cur, id, hidden)); }} projectId={projectId} />
           ) : showInspector && shown ? (
             isVector
               ? <VectorBox vt={vt} page={fitted as DesignPage} layersOpen={layersOpen} apply={apply} bible={bible} pages={pages} always>{pageProps && <TraceFields t={tr} />}</VectorBox>

@@ -162,6 +162,7 @@ export interface DesignPage {
   size?:      { width: number; height: number };  // vector page only; default ARTBOARD. Large for big maps
   grid?:      { cell?: number; flat?: boolean };  // vector page only; placement grid new floor zones land on. Default 32px, isometric
   layers?:    VLayer[];  // vector page only; named layers, bottom to top (lib/design/layers.ts). Default one layer
+  legendHide?: string[];  // term ids (Bible.terms) this page's Legend leaves out: hidden here, still terms everywhere else
   drawnBy?:   'ai';      // drawn by a script (shape:draw) that marks its elements `by: "ai"`: on this page only marked ones are its own
 }
 
