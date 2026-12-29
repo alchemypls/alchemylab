@@ -131,8 +131,11 @@ describe('shape:draw', () => {
     expect(['raw', 'row', 'kept'].map((id) => at(id).x)).toEqual([COL(0), COL(0), COL(0)]);
     expect(['raw', 'row', 'kept'].map((id) => at(id).y).sort((a, b) => a - b)).toEqual([ROW(0), ROW(1), ROW(2)]);
   });
-  it('draws every link as one line between its two boxes, nothing else as a line, and never writes bible.json', () => {
-    const bf = path.join(dir, 'bible.json'), before = readFileSync(bf, 'utf8'), b = JSON.parse(before);
+  it('draws every link as one line between its two boxes, a box\'s link to itself too, nothing else as a line, and never writes bible.json', () => {
+    const bf = path.join(dir, 'bible.json'), saved = readFileSync(bf, 'utf8'), b = JSON.parse(saved);
+    b.links.push({ id: 'l5', from: 'row', rel: 'holds', to: 'row', status: 'decided' });   // a row of rows, as a folder holds folders
+    writeFileSync(bf, JSON.stringify(b));
+    const before = readFileSync(bf, 'utf8');
     draw();
     expect(readFileSync(bf, 'utf8')).toBe(before);
     const polys = elements().filter((e) => e.type === 'poly') as (E & { pts: number[][]; by?: string })[];
@@ -142,6 +145,8 @@ describe('shape:draw', () => {
       const on = (id: string, [x, y]: number[]) => { const r = rects().find((q) => q.id === `n-${id}`)!; return x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y - 2 && y <= r.y + r.h + 2; };
       expect((on(l.from, ends[0]) && on(l.to, ends[1])) || (on(l.to, ends[0]) && on(l.from, ends[1]))).toBe(true);
     }
+    writeFileSync(bf, saved);
+    draw();
   });
   it('no words sit under the link arrow of an icon that opens a page, on either page', () => {
     const bf = path.join(dir, 'bible.json'), before = readFileSync(bf, 'utf8'), b = JSON.parse(before);

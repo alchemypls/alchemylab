@@ -186,19 +186,19 @@ const box = new Map<string, { x: number; y: number }>(nodes.map((n) => [n, { x: 
 const graphBottom = Math.max(ROW0 + NH, ...Array.from(box.values()).map((b) => b.y + NH)) + 40;
 
 // The routes. Each link leaves one box and enters the other, ordered so the first is the one further left (or higher in
-// one column): beside it in its column, the next row down → bottom to top; further down its column → out of its left
+// one column): from a box to itself → a small loop off its right side; beside it in its column, the next row down → bottom to top; further down its column → out of its left
 // side, along the column's left edge, into the other's left side; the next column → right side, down or up the gap
 // after the column, into the left side; further → the gap after its column, across the row gap above the other box, the
 // gap before the other's column, its left side. Lines sharing a side, a gap or a row gap sit side by side, 11 apart at most.
 type P = [number, number];
-type Route = { l: Link & { id: string }; a: string; b: string; kind: 'down' | 'lane' | 'next' | 'far' };
+type Route = { l: Link & { id: string }; a: string; b: string; kind: 'self' | 'down' | 'lane' | 'next' | 'far' };
 const ca = (n: string) => cols.indexOf(colKey(n));
-const routes: Route[] = links.filter((l) => l.from !== l.to).map((l) => {
+const routes: Route[] = links.map((l) => {
+  if (l.from === l.to) return { l, a: l.from, b: l.to, kind: 'self' as const };
   const [a, b] = ca(l.from) < ca(l.to) || (ca(l.from) === ca(l.to) && row.get(l.from)! < row.get(l.to)!) ? [l.from, l.to] : [l.to, l.from];
   const kind = ca(a) === ca(b) ? (row.get(b)! - row.get(a)! === 1 ? 'down' : 'lane') : ca(b) === ca(a) + 1 ? 'next' : 'far';
   return { l, a, b, kind };
 });
-const selfLinks = links.filter((l) => l.from === l.to);
 const cy = (n: string) => box.get(n)!.y + NH / 2;
 // Lines of one color leaving one box run as one trunk, as a subway line does, and branch off at their stops: they share
 // its side, the gap after its column and, to one column further on, the row gap and the gap before that column.
@@ -211,6 +211,7 @@ const laneOf = (r: Route) => `lane|${r.l.from}|${lineColor(r.l)}`;
 const farRow = (r: Route) => Math.min(...routes.filter((q) => q.kind === 'far' && trunk(q) === trunk(r) && ca(q.b) === ca(r.b)).map((q) => row.get(q.b)!));
 for (const r of routes) {
   const { a, b, kind } = r, t = trunk(r), own = r.l.id;
+  if (kind === 'self') { take(`R:${a}`, own, cy(a)); continue; }
   if (kind === 'down') { take(`bot:${a}`, own, 0); take(`top:${b}`, own, 0); continue; }
   if (kind === 'lane') {   // down its column's left edge: one trunk per box its links start from
     const g = laneOf(r), other = r.l.from === a ? b : a;
@@ -228,6 +229,7 @@ const off = (k: string, g: string, room: number) => {
 };
 const routeOf = (r: Route): P[] => {
   const { a, b, kind } = r, A = box.get(a)!, B = box.get(b)!, t = trunk(r), own = r.l.id;
+  if (kind === 'self') { const y = A.y + NH / 2 + off(`R:${a}`, own, NH - 16), x = A.x + NW; return [[x, y - 12], [x + 18, y - 12], [x + 18, y + 12], [x, y + 12]]; }
   if (kind === 'down') { const x = A.x + NW / 2 + off(`bot:${a}`, own, NW - 40); return [[x, A.y + NH], [x, B.y]]; }
   const q: P = [B.x, B.y + NH / 2 + off(`L:${b}`, own, NH - 16)];
   if (kind === 'lane') {
@@ -421,7 +423,6 @@ const moved = relayout ? [] : laneEls.filter((e) => e.type === 'text' && oldX.ha
 if (moved.length) console.log(`Columns moved since the last draw: ${moved.join(', ')}. Their boxes moved with them and kept their rows.`);
 if (unlinked.size) console.log(`Check: no link to ${Array.from(unlinked).join(', ')}: a topic has that id and another page, so a link by that name opens the topic's page. Rename the topic or the page.`);
 if (keep.length && !subwayBefore) console.log(`The boxes kept their rows from the page before the subway layout: run again with --relayout to lay them out afresh (it moves boxes you placed by hand too).`);
-if (selfLinks.length) console.log(`Not drawn: ${selfLinks.map((l) => l.id).join(', ')} (a link from a box to itself has no line).`);
 if (staged && withBoxes.some((t) => t.stage === undefined)) console.log(`No stage: ${withBoxes.filter((t) => t.stage === undefined).map((t) => t.title).join(', ')}, a column each after the stages. Give ${withBoxes.filter((t) => t.stage === undefined).length > 1 ? 'them' : 'it'} a stage in bible.json to place ${withBoxes.filter((t) => t.stage === undefined).length > 1 ? 'them' : 'it'} in the flow.`);
 // The user's edits are kept as they are; where one now sits on a box (a shape of theirs, or two boxes they moved onto
 // each other), say so and leave it to them

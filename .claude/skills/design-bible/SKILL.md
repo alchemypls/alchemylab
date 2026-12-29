@@ -50,7 +50,7 @@ left open on purpose:
 - **Its picture:** once a new kind or topic is settled as a kind (or a topic gets its page), draw its icon or offer
   one that already means the same (Icons, below), and show it in the session.
 - **Its stage:** where does this topic come in the data's flow (or the player's)? A topic's `stage` (1 first) is its
-  column on the shape page; topics on one step share a stage. Ask it when the topic gets its first kind. A kind or
+  column on the shape page; topics on one step share a stage. Ask it when the topic is made. A kind or
   thing that belongs at another step than its topic gets its own `stage` (only then: the check warns on one that
   matches anyway).
 
