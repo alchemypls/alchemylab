@@ -47,6 +47,10 @@ export function validatePage(raw: unknown, ctx?: BibleContext): Issues {
   if (!isStr(raw.title) || !raw.title.trim()) errors.push('title: required string');
   if (!Array.isArray(raw.blocks)) return { errors: [...errors, 'blocks: required array'], warnings };
   if (raw.drawnBy !== undefined && raw.drawnBy !== 'ai') errors.push('drawnBy: "ai" (drawn by a script) or left out');
+  if (raw.legendHide !== undefined) {
+    if (!strArr(raw.legendHide)) errors.push('legendHide: term ids hidden from this page\'s legend (an array of strings)');
+    else if (ctx?.terms) for (const id of raw.legendHide as string[]) if (!ctx.terms.includes(id)) warnings.push(`legendHide: unknown term "${id}"`);
+  }
 
   const kIds = new Set<string>();
   if (raw.knowledge !== undefined) {

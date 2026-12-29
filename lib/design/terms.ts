@@ -3,6 +3,7 @@
 //   findCandidates — words and two-word phrases on several pages, and the Shape's kinds and things, not terms yet:
 //                    what the scan files as new terms (npm run terms:scan, the box's "look for new words")
 //   pure edits — fileCandidates, keepTerm, dismissTerm, updateTerm, addTerm: each returns the next bible
+//   legendOf, hideOnPage — a page hides terms from its own legend (page.legendHide); they stay terms everywhere else
 // Relative imports only (the CLI uses this).
 
 import { boundText, type KnowledgeIndex } from './bind';
@@ -89,6 +90,21 @@ export const pageUsesTerm = (page: DesignPage, id: string) =>
 export function termsOnPage(page: DesignPage, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null): Term[] {
   const text = pageTexts(page, bible, knowledge).join('\n');
   return (bible?.terms ?? []).filter((t) => usesTerm(text, t));
+}
+
+// The page's legend split: the terms it uses that show, and those it hides (page.legendHide)
+export function legendOf(page: DesignPage, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null): { shown: Term[]; hidden: Term[] } {
+  const hide = new Set(page.legendHide ?? []);
+  const used = termsOnPage(page, bible, knowledge);
+  return { shown: used.filter((t) => !hide.has(t.id)), hidden: used.filter((t) => hide.has(t.id)) };
+}
+
+// The page with a term hidden from its legend, or shown again (the list dropped when empty)
+export function hideOnPage(page: DesignPage, id: string, hidden: boolean): DesignPage {
+  const rest = (page.legendHide ?? []).filter((x) => x !== id);
+  const next = hidden ? [...rest, id] : rest;
+  const { legendHide: _, ...p } = page;   // eslint-disable-line @typescript-eslint/no-unused-vars
+  return next.length ? { ...p, legendHide: next } : p;
 }
 
 export const termIcon = (bible: Bible | null | undefined, id: string) => bible?.terms?.find((t) => t.id === id)?.icon;
