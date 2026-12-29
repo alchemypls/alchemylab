@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
 import type { KnowledgeIndex } from '@/lib/design/bind';
 import { addTerm, dismissTerm, fileCandidates, initials, keepTerm, termsOnPage, updateTerm, type Candidate } from '@/lib/design/terms';
@@ -44,12 +44,15 @@ function TermPicture({ term, onIcon, size = 28 }: { term: Term; onIcon: (id: str
 export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save, projectId }: {
   bible: Bible | null; bibleId: string | undefined; pageId: string; page: DesignPage | null | undefined; knowledge: KnowledgeIndex | null;
   pages: { id: string; title: string }[];
-  save: (next: Bible) => void;   // writes bible.json (conflicts reported by the canvas)
+  save: (next: Bible) => Promise<boolean>;   // writes bible.json: false when refused (the canvas reports why)
   projectId: string | null | undefined;
 }) {
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The bible as it is now: Find files into this after its scan, so an edit saved while it ran isn't written over
+  const latest = useRef(bible);
+  latest.current = bible;
   useEffect(() => setOpen(null), [pageId]);   // a term left open doesn't follow you to the next page
   const vault = useVault().entries;
   const icons = useMemo(() => vault.filter((v) => v.asset.kind !== 'block' && inProject(v.asset, projectId ?? ''))
@@ -66,13 +69,27 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
   const find = async () => {
     setBusy(true);
     const r = await fetch(`/api/design?bible=${encodeURIComponent(bibleId)}&terms=1`, { cache: 'no-store' }).catch(() => null);
-    setBusy(false);
     const body = r?.ok ? await r.json() as { candidates: Candidate[] } : null;
-    if (!body) return tell('Could not look for new words.');
-    if (!body.candidates.length) return tell('No new words: every word on several pages is a term, or was dismissed.');
-    save(fileCandidates(bible, body.candidates));
+    if (!body) { setBusy(false); return tell('Could not look for new words.'); }
+    if (!body.candidates.length) { setBusy(false); return tell('No new words: every word on several pages is a term, or was dismissed.'); }
+    const now = latest.current;
+    const ok = now ? await save(fileCandidates(now, body.candidates)) : false;
+    setBusy(false);
+    if (!ok) return tell('The new words were not filed: bible.json changed meanwhile. Try Find again.');
     setAll(true);
     tell(`${body.candidates.length} new word${body.candidates.length === 1 ? '' : 's'} filed as new terms. Keep or dismiss each one.`);
+  };
+  // Off the list (Remove, or dismissing a new one), unless a page draws it: its bound text would go blank
+  const remove = async (t: Term) => {
+    const r = await fetch(`/api/design?bible=${encodeURIComponent(bibleId)}&termUses=${encodeURIComponent(t.id)}`, { cache: 'no-store' }).catch(() => null);
+    const body = r?.ok ? await r.json() as { usedIn: string[] } : null;
+    if (!body) return tell('Could not check which pages use this term. Nothing was removed.');
+    if (body.usedIn.length) {
+      const names = body.usedIn.map((id) => pages.find((p) => p.id === id)?.title ?? id).join(', ');
+      return tell(`“${t.word}” is drawn on ${names}: its word, plain words or icon there would go blank. Take it off ${body.usedIn.length === 1 ? 'that page' : 'those pages'} first. Nothing was removed.`);
+    }
+    const now = latest.current;
+    if (now && await save(dismissTerm(now, t.id)) && open === t.id) setOpen(null);
   };
   const add = async () => {
     const word = await askText('A new term', { ok: 'Add' });
@@ -98,7 +115,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
           {t.state === 'new' && (
             <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
               <button className={BTN} title="Keep it as a term" onClick={() => save(keepTerm(bible, t.id))}><Check size={11} />Keep</button>
-              <button className={BTN} title="Not a term: it won't be suggested again" onClick={() => save(dismissTerm(bible, t.id))}><X size={11} /></button>
+              <button className={BTN} title="Not a term: it won't be suggested again" onClick={() => remove(t)}><X size={11} /></button>
             </div>
           )}
         </div>
@@ -136,7 +153,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
               <label className="flex items-center gap-1.5 text-[11px] text-neutral-400" title="For an everyday word like “open”: it counts only written in capitals, as a label (OPEN)">
                 <input type="checkbox" checked={!!t.caps} onChange={(e) => edit(t.id, { caps: e.target.checked || undefined })} /> only in capitals
               </label>
-              <button className={BTN} title="Take it off the list: it won't be suggested again" onClick={() => { save(dismissTerm(bible, t.id)); setOpen(null); }}><X size={11} />Remove</button>
+              <button className={BTN} title="Take it off the list: it won't be suggested again" onClick={() => remove(t)}><X size={11} />Remove</button>
             </div>
           </div>
         )}

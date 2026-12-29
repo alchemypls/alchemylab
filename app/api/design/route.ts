@@ -5,6 +5,7 @@
 //   GET /api/design?bible=x&page=y         → pages/y.json      (x-mtime header)
 //   GET /api/design?bible=x&knowledge=1    → every page's knowledge, by page id (for text bound to it)
 //   GET /api/design?bible=x&terms=1        → words the pages keep using that aren't terms yet (lib/design/terms.ts)
+//   GET /api/design?bible=x&termUses=id    → { usedIn: [page id, …] }: pages that draw that term (bound text, its icon)
 //   GET /api/design?bible=x&asset=file.png → assets/file.png
 //   PUT /api/design?bible=x[&page=y]       → write bible.json / pages/y.json
 //       Validated (422 + issues on errors). Send x-base-mtime = the x-mtime you edited from:
@@ -19,7 +20,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { SLUG, type Bible, type BibleSummary, type DesignPage, type Knowledge } from '@/lib/design/types';
-import { findCandidates, pageTexts, type Candidate } from '@/lib/design/terms';
+import { findCandidates, pageTexts, pageUsesTerm, type Candidate } from '@/lib/design/terms';
 import { validateBible, validatePage, type BibleContext } from '@/lib/design/validate';
 import { log } from '@/lib/server/log';
 
@@ -119,6 +120,15 @@ export async function GET(req: Request) {
 
   if (q.get('knowledge')) return Response.json(await knowledgeIndex(t.dir));
   if (q.get('terms')) { const r = await termCandidates(t.dir); return r instanceof Response ? r : Response.json(r); }
+  const termId = q.get('termUses');
+  if (termId) {
+    const usedIn: string[] = [];
+    for (const f of (await names(path.join(t.dir, 'pages'))).filter((n) => n.endsWith('.json'))) {
+      const page = await readJson(path.join(t.dir, 'pages', f)).catch(() => null) as DesignPage | null;
+      if (page && pageUsesTerm(page, termId)) usedIn.push(f.slice(0, -5));
+    }
+    return Response.json({ usedIn: usedIn.sort() });
+  }
 
   const asset = q.get('asset');
   if (asset) {

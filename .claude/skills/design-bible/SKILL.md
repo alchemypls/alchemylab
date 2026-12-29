@@ -211,10 +211,11 @@ for an everyday word like "open"), `group`, `page` (where it's explained)). Idea
 opens the open page's terms under the minimap: the user edits them there, drops a vault icon on one, keeps or
 dismisses new ones. A page's legend is found from its words (`lib/design/terms.ts`), so it fills itself.
 
-- **After each session, run `npm run -s terms:scan -- <bible>`**: the Shape's kinds and things, and words or two-word
-  phrases on 3+ pages, that aren't terms yet. With `--file` they go into `bible.json` as new terms (`state: "new"`),
-  with the kind's icon where the Shape has one. Bring the list up in the session; never keep or dismiss for the user.
-  A dismissed word (`notTerms`) never comes back.
+- **After each session, run `npm run -s terms:scan -- <bible> --file`**: it files the Shape's kinds and things, and
+  words or two-word phrases on 3+ pages (vector and block pages), that aren't terms yet into `bible.json` as new terms
+  (`state: "new"`), with the kind's icon where the Shape has one, and lists them (40 at most per run). Bring the list
+  up in the session; never keep or dismiss for the user. A dismissed word (`notTerms`) never comes back. Without
+  `--file` it only lists them.
 - **Write `plain` in the user's own words** when they explain a term; leave it `""` rather than guess.
 - **A term's icon follows the Icons rules above:** one word, one picture. Until it has one, it shows a badge with its
   first letters.

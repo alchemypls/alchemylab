@@ -1,6 +1,7 @@
 // `npm run terms:scan -- <bible> [--file] [--min N]`: the words the bible's pages keep using that aren't terms yet
 // (lib/design/terms.ts findCandidates): words and two-word phrases on N+ pages (default 3), and the Shape's kinds and
-// things. Navigation links and bound text (the Shape, the Guards, the Glossary: the bible's own words) don't count.
+// things, from vector and block pages. Navigation links and bound text (the Shape, the Guards, the Glossary: the bible's
+// own words; a block page's knowledge and topics blocks) don't count.
 // Lists them; with --file, files them in bible.json as new terms (validated), for the Legend box on Ideation to keep or
 // dismiss. Dismissed words (notTerms) never come back. Relative imports only (runs via jiti).
 import { readdirSync, readFileSync, writeFileSync } from 'fs';

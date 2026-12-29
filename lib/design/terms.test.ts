@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTerm, dismissTerm, fileCandidates, findCandidates, initials, keepTerm, termKey, termsOnPage, usesTerm } from './terms';
+import { addTerm, dismissTerm, fileCandidates, findCandidates, initials, keepTerm, pageTexts, pageUsesTerm, termKey, termsOnPage, usesTerm } from './terms';
 import { writeBound } from './bind';
 import { validateBible } from './validate';
 import type { Bible, DesignPage, Term } from './types';
@@ -32,6 +32,40 @@ describe('a page uses a term', () => {
     const p = page('ROWS land in a table');
     p.elements!.push({ id: 'b', type: 'text', x: 0, y: 200, w: 300, h: 30, text: '', bind: { term: 'open', field: 'word' } } as never);
     expect(termsOnPage(p, b).map((t) => t.id)).toEqual(['table', 'row']);
+  });
+});
+
+describe('block pages', () => {
+  const blockPage = {
+    title: 'Ingest', updated: '2026-12-28',
+    knowledge: [{ id: 'k1', kind: 'decision', text: 'Every checksum is kept' }],
+    blocks: [
+      { id: 'a', type: 'text', body: 'Raw files land in a table' },
+      { id: 'b', type: 'cards', items: [{ title: 'Manifest', body: 'one per run' }] },
+      { id: 'c', type: 'links', items: [{ page: 'x', label: 'Next: the manifest' }] },
+      { id: 'd', type: 'knowledge' },
+    ],
+  } as DesignPage;
+  const terms: Term[] = ['table', 'manifest', 'checksum'].map((w) => ({ id: w, word: w, plain: '' }));
+  it('the legend reads their blocks, knowledge as shown', () => {
+    expect(termsOnPage(blockPage, bible(terms)).map((t) => t.id)).toEqual(['table', 'manifest', 'checksum']);
+  });
+  it('the scan leaves out their links and the bible\'s own words', () => {
+    const texts = pageTexts(blockPage, bible(terms), null, { skipLinks: true, skipBound: true });
+    expect(texts).toEqual(['Ingest', 'Raw files land in a table', 'Manifest', 'one per run']);
+  });
+});
+
+describe('a page that draws a term', () => {
+  it('bound text or its icon; plain words that use it don\'t count', () => {
+    const p = page('a table');
+    expect(pageUsesTerm(p, 'table')).toBe(false);
+    p.elements!.push({ id: 'b', type: 'text', x: 0, y: 200, w: 300, h: 30, text: '', bind: { term: 'table', field: 'plain' } } as never);
+    expect(pageUsesTerm(p, 'table')).toBe(true);
+    expect(pageUsesTerm(page(), 'row')).toBe(false);
+    const q = page();
+    q.elements!.push({ id: 'i', type: 'asset', x: 0, y: 0, w: 30, h: 30, asset: 'x', term: 'row' } as never);
+    expect(pageUsesTerm(q, 'row')).toBe(true);
   });
 });
 

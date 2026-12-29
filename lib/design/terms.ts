@@ -37,18 +37,53 @@ function usesSpelling(text: string, spelling: string, caps?: boolean): boolean {
 }
 export const usesTerm = (text: string, t: Term) => spellings(t).some((s) => usesSpelling(text, s, t.caps));
 
-// A page's words, one string per text element: bound text as the page shows it
+// A page's words, one string per text element (a vector page) or per piece of a block (a block page: its title and kicker,
+// each block's title and words), bound text as the page shows it. `skipLinks`: leave out navigation (linked text, a links
+// block); `skipBound`: leave out the bible's own words (bound text; a block page's knowledge and topics blocks)
 export function pageTexts(page: DesignPage, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null, opts?: { skipLinks?: boolean; skipBound?: boolean }): string[] {
   const out: string[] = [];
-  for (const e of (page.elements ?? []) as VElement[]) {
+  const add = (...ws: (string | undefined)[]) => { for (const w of ws) if (w?.trim()) out.push(w); };
+  if (!page.elements) {
+    add(page.title, page.kicker);
+    for (const b of page.blocks ?? []) {
+      if (b.type === 'links' && opts?.skipLinks) continue;
+      if ((b.type === 'knowledge' || b.type === 'topics') && opts?.skipBound) continue;
+      add(b.title);
+      switch (b.type) {
+        case 'text': add(b.body); break;
+        case 'bullets': add(...b.items); break;
+        case 'callout': add(b.text); break;
+        case 'cards': for (const c of b.items) add(c.title, c.body); break;
+        case 'flow': add(...b.steps); break;
+        case 'stats': for (const s of b.items) add(s.label, s.value); break;
+        case 'links': for (const l of b.items) add(l.label, l.note); break;
+        case 'image': add(b.caption); break;
+        case 'knowledge':
+          for (const k of page.knowledge ?? []) if ((!b.ids || b.ids.includes(k.id)) && (!b.kinds || b.kinds.includes(k.kind))) add(k.text, k.why);
+          break;
+        case 'topics': {
+          const groups = b.groups ?? Array.from(new Set((bible?.topics ?? []).map((t) => t.group)));
+          for (const t of bible?.topics ?? []) if (groups.includes(t.group)) add(t.title, b.compact ? undefined : t.summary);
+          add(...groups);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+  for (const e of page.elements as VElement[]) {
     if (e.type !== 'text') continue;
     if (opts?.skipLinks && e.link) continue;
     if (opts?.skipBound && e.bind) continue;
-    const words = e.bind ? boundText(e.bind, bible, knowledge) : e.text;
-    if (words?.trim()) out.push(words);
+    add(e.bind ? boundText(e.bind, bible, knowledge) : e.text);
   }
   return out;
 }
+
+// Does the page draw this term: text bound to it (its word or plain words) or its icon (an asset element with `term`)?
+// Removing such a term would leave that text blank (the Legend box refuses, GET /api/design?bible=x&termUses=id)
+export const pageUsesTerm = (page: DesignPage, id: string) =>
+  ((page.elements ?? []) as VElement[]).some((e) => (e.type === 'text' && !!e.bind && 'term' in e.bind && e.bind.term === id) || (e.type === 'asset' && e.term === id));
 
 // The terms a page uses, in the bible's order: its legend. New terms included (the box marks them)
 export function termsOnPage(page: DesignPage, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null): Term[] {

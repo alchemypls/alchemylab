@@ -174,6 +174,7 @@ export function IdeationCanvas() {
   const saveTerms = useCallback(async (next: Bible) => {
     const r = await live.current.doc.saveBible(next);
     if (!r.ok) live.current.setSave({ kind: r.conflict ? 'conflict' : 'error', message: r.conflict ? 'bible.json changed on disk: edit not saved' : r.error });
+    return r.ok;
   }, []);
   // One box under the minimap at a time: the legend closes page and layers, and they close it
   useEffect(() => { if (legendOpen) { setPageProps(false); setLayersOpen(false); } }, [legendOpen]);
