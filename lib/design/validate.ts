@@ -284,6 +284,7 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
     for (const f of ['group', 'title', 'summary'] as const) if (!isStr(t[f])) errors.push(`${name}.${f}: required string`);
     if (!STATUSES.includes(t.status as TopicStatus)) errors.push(`${name}.status: one of ${STATUSES.join(' | ')}`);
     iconOf(t, name, ctx, errors, warnings);
+    stageOf(t, name, errors);
     if (t.page !== undefined && t.page !== null) {
       if (!isStr(t.page) || !SLUG.test(t.page)) errors.push(`${name}.page: slug`);
       else if (ctx && !ctx.pages.includes(t.page)) warnings.push(`${name}: page "${t.page}" not built`);
@@ -319,6 +320,11 @@ function checkTerms(raw: Obj, errors: string[], warnings: string[], ctx?: BibleC
   });
 }
 
+// A topic's, kind's or thing's stage: its place in the flow, a whole number from 1
+function stageOf(o: Obj, name: string, errors: string[]) {
+  if (o.stage !== undefined && !(Number.isInteger(o.stage) && (o.stage as number) >= 1)) errors.push(`${name}.stage: a whole number from 1 (its place in the flow)`);
+}
+
 // A topic's, kind's or thing's icon: a vault asset id (warned, as a page's placed asset is, when the vault doesn't have it)
 function iconOf(o: Obj, name: string, ctx: BibleContext | undefined, errors: string[], warnings: string[]) {
   if (o.icon === undefined) return;
@@ -347,6 +353,7 @@ function checkShape(raw: Obj, topics: Set<string>, errors: string[], warnings: s
       for (const f of ['has', 'states'] as const) if (k[f] !== undefined && !strArr(k[f])) errors.push(`${name}.${f}: string[]`);
       if (k.topic !== undefined && (!isStr(k.topic) || !topics.has(k.topic))) warnings.push(`${name}.topic: no topic "${String(k.topic)}"`);
       iconOf(k, name, ctx, errors, warnings);
+      stageOf(k, name, errors);
     });
   };
   entries('kinds', kinds);
@@ -383,6 +390,23 @@ function checkShape(raw: Obj, topics: Set<string>, errors: string[], warnings: s
     const sibs = isStr(k.is) ? thingsOf.get(k.is) ?? [] : [];
     const bare = (subkinds.get(k.is as string) ?? []).filter((s) => !subkinds.has(s) && !thingsOf.has(s));
     if (!subs.length && !own.length && sibs.length > bare.length && !settled(id)) warnings.push(`kind "${id}" sits among things of "${k.is}" (${sibs.join(', ')}): ${ONE} of "${k.is}"`);
+  }
+
+  // A kind's or thing's own stage that is the one it would get anyway (its kind's or parent's, else its topic's) does nothing
+  const topicStage = new Map((Array.isArray(raw.topics) ? raw.topics : []).filter(isObj).map((t) => [t.id, t.stage]));
+  const up = (k: Obj) => (isStr(k.of) ? k.of : k.is);
+  const inherited = (k: Obj) => {
+    let topic: unknown = k.topic;
+    for (let p = up(k), seen = new Set<unknown>(); isStr(p) && !seen.has(p); seen.add(p), p = up(kinds.get(p) ?? {})) {
+      const q = kinds.get(p);
+      if (!q) break;
+      if (q.stage !== undefined) return q.stage;
+      topic ??= q.topic;
+    }
+    return topicStage.get(topic);
+  };
+  for (const [id, k] of [...Array.from(kinds), ...Array.from(things)]) {
+    if (k.stage !== undefined && k.stage === inherited(k)) warnings.push(`"${id}".stage: ${k.stage} is the stage it has anyway; drop it`);
   }
 
   const linkIds = new Set<string>();

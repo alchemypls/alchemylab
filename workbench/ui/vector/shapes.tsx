@@ -10,7 +10,7 @@ import { linkTarget, type Bible, type TopicStatus } from '@/lib/design/types';
 import { boundText, type KnowledgeIndex, type TextBind } from '@/lib/design/bind';
 import { termIcon } from '@/lib/design/terms';
 import {
-  capsulePath, dashProps, ellipsePath, extrusion, roofWalls, reshapedPath, reshapes, lineControl, lineEnds, polyPath, rotateTransform, rubOrigin, smoothEllipse, zoneCorners, zonePoint,
+  capsulePath, dashProps, linkBadge, ellipsePath, extrusion, roofWalls, reshapedPath, reshapes, lineControl, lineEnds, polyPath, rotateTransform, rubOrigin, smoothEllipse, zoneCorners, zonePoint,
   type Box, type Lattice, type Pt, type VElement, type VLine, type VStroke, type VText, type VZone,
 } from '@/lib/design/vector';
 import type { TraceBox } from '@/workbench/hooks/useTrace';
@@ -48,7 +48,7 @@ export function Element({ el, all, bible, bibleId, editing, onOpen, inlineEdit }
     <g data-el={el.id} data-link={link} opacity={el.opacity} transform={rotateTransform(el, all)} className={link ? 'vlink' : undefined} onClick={link ? () => onOpen(link) : undefined}>
       {link && <title>{`Open ${link}`}</title>}
       <Filtered el={el}><Erased el={el} all={all}><Shape el={el} all={all} bible={bible} bibleId={bibleId} solid={editing || !!link} linked={!!link} inlineEdit={inlineEdit} /></Erased></Filtered>
-      {link && (el.type === 'asset' || el.type === 'image') && <LinkBadge x={el.x + el.w} y={el.y + el.h / 2} r={Math.min(Math.max(Math.min(el.w, el.h) * 0.1, 9), 16)} />}
+      {link && (el.type === 'asset' || el.type === 'image') && <LinkBadge {...linkBadge(el)} />}
     </g>
   );
 }
