@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Plus, Settings2 } from 'lucide-react';
 import { useWorkbenchStore } from '@/lib/store';
+import { useViewOnly } from '@/workbench/hooks/useViewOnly';
 import { useWorkspace } from '@/workbench/hooks/useWorkspace';
 import { MENU_ROW as ROW, MenuRule, PopMenu } from '@/workbench/ui/PopMenu';
 
 // The workspace project in the panel header (lib/workspace.ts): switches every canvas at once. Its menu lists the
 // projects (archived ones under their own heading), New project… and Project settings… (opened by CanvasPanel).
 export function ProjectPicker({ openSettings }: { openSettings: (mode: 'edit' | 'new') => void }) {
+  const viewOnly = useViewOnly();   // phone mode: switch projects only
   const { projects, current, pid } = useWorkspace();
   const touch = useWorkbenchStore((s) => s.touchProject);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -38,9 +40,13 @@ export function ProjectPicker({ openSettings }: { openSettings: (mode: 'edit' | 
           <div className="px-2.5 pt-1 pb-1.5 text-[9px] uppercase tracking-widest text-amber-500">Projects</div>
           {open.map(row)}
           {archived.length > 0 && <><MenuRule /><div className="px-2.5 pt-1 pb-1 text-[9px] uppercase tracking-widest text-neutral-600">Archived</div>{archived.map(row)}</>}
-          <MenuRule />
-          <button className={ROW} onClick={run(() => openSettings('new'))}><Plus size={14} />New project…</button>
-          <button className={ROW} onClick={run(() => openSettings('edit'))} disabled={!current}><Settings2 size={14} />Project settings…</button>
+          {!viewOnly && (
+            <>
+              <MenuRule />
+              <button className={ROW} onClick={run(() => openSettings('new'))}><Plus size={14} />New project…</button>
+              <button className={ROW} onClick={run(() => openSettings('edit'))} disabled={!current}><Settings2 size={14} />Project settings…</button>
+            </>
+          )}
         </PopMenu>
       )}
     </>

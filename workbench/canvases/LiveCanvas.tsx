@@ -132,7 +132,7 @@ function LiveProjectCanvas() {
       </SheetSurface>
 
       {active && (
-        <SheetPanel
+        <SheetPanel keepBoxes
           sv={sv} page={null}
           pickers={
             <>

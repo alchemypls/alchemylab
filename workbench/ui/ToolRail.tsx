@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eraser } from 'lucide-react';
+import { useViewOnly } from '@/workbench/hooks/useViewOnly';
 
 // The tool rail on the left of the full-screen canvases. One master list in one order: each canvas or
 // editor shows a subset, and a tool keeps its place relative to the others as the rail grows and shrinks.
@@ -37,6 +38,10 @@ export function ToolRail({ tools, tool, pick, icon, children }: {
   icon?: (t: RailTool) => ReactNode;   // for a tool whose icon shows its state
   children?: ReactNode;                // extra buttons after the tools
 }) {
+  // Phone mode: only the Read tool (none when the canvas has no Read tool), no extra buttons
+  const viewOnly = useViewOnly();
+  if (viewOnly) { tools = tools.filter((t) => t.key === 'read'); children = null; }
+  if (!tools.length && !children) return null;
   return (
     <div className="absolute left-[15px] top-[76px] z-30 w-10 bg-neutral-900/90 border border-neutral-700/60 rounded-xl flex flex-col items-center py-1.5 backdrop-blur-sm">
       <AnimatePresence initial={false}>

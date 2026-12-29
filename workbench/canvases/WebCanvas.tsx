@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWorkbenchStore } from '@/lib/store';
 import { useSheetView } from '@/workbench/hooks/useSheetView';
+import { useViewOnly } from '@/workbench/hooks/useViewOnly';
 import { useFileDraft } from '@/workbench/hooks/useDesignEditor';
 import { useVectorTools, type VectorDoc } from '@/workbench/hooks/useVectorTools';
 import { GridIcon, PANEL_SELECT as SELECT, PanelIcon, PanelToggle, SheetPanel } from '@/workbench/ui/SheetPanel';
@@ -81,7 +82,8 @@ function WebProjectCanvas() {
   const [box, setBox] = useState<Box | null>(null);
   const wiring = layer === 'wireframe' && !!page, laying = layer === 'layout' && !!page;
   // Layout layer: its tool (select or hand), the block selected, the component being placed
-  const [layoutTool, setLayoutTool] = useState<'select' | 'read'>('select');
+  const [pickedLayout, setLayoutTool] = useState<'select' | 'read'>('select');
+  const layoutTool = useViewOnly() ? 'read' : pickedLayout;   // phone mode: the layout is looked at, never edited
   const [block, setBlock] = useState<string | null>(null);
   const [placing, setPlacing] = useState<Placing>(null);
 
