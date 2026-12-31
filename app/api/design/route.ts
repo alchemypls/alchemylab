@@ -14,12 +14,14 @@
 //   PUT /api/design?bible=x&new=1          → a new bible: 409 if design/x/ already has one
 //   DELETE /api/design?bible=x             → moves design/x/ to design/.trash/x-<time>/ (a project deleted from the
 //       picker); nothing is erased, the folder can be moved back by hand
+//   DELETE /api/design?bible=x&page=y      → moves pages/y.json to design/.trash/x-y-<time>.json; 409 + { topics, linkedFrom }
+//       when a topic has it as its page or another page links to it, unless &force=1. The overview (index) is refused
 //
 // Fit reports go to /api/design/fit. Local dev tool only: reads and writes the repo's design/ folder.
 
 import { promises as fs } from 'fs';
 import path from 'path';
-import { SLUG, type Bible, type BibleSummary, type DesignPage, type Knowledge } from '@/lib/design/types';
+import { linkTarget, SLUG, type Bible, type BibleSummary, type DesignPage, type Knowledge } from '@/lib/design/types';
 import { findCandidates, pageTexts, pageUsesTerm, type Candidate } from '@/lib/design/terms';
 import { validateBible, validatePage, type BibleContext } from '@/lib/design/validate';
 import { log } from '@/lib/server/log';
@@ -186,13 +188,36 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   const q = new URL(req.url).searchParams;
-  if (q.get('page') || q.get('asset')) return fail(400, 'Only a whole bible can be deleted here');
+  if (q.get('asset')) return fail(400, 'Assets are not deleted here');
   const t = target(q);
   if (t instanceof Response) return t;
+  if (t.page) return deletePage(t.dir, t.page, t.file, q.get('force') === '1');
   if (!(await mtime(t.file))) return fail(404, `No bible "${q.get('bible')}"`);
   const to = path.join(ROOT, '.trash', `${q.get('bible')}-${Date.now()}`);
   await fs.mkdir(path.dirname(to), { recursive: true });
   await fs.rename(t.dir, to);
   log.deleted(t.dir, `(moved to ${path.relative(ROOT, to)})`);
+  return Response.json({ movedTo: path.relative(process.cwd(), to) });
+}
+
+// A page goes to the trash, never erased. What still points at it is named first: the topic that has it as its page, the
+// pages that link to it (as the canvas reads a link: one naming a topic opens that topic's page). Those links stay as they are.
+async function deletePage(dir: string, page: string, file: string, force: boolean) {
+  if (page === 'index') return fail(400, 'The overview (index) is the bible\'s first page and can\'t be deleted');
+  if (!(await mtime(file))) return fail(404, `No page "${page}"`);
+  const bible = await readJson(path.join(dir, 'bible.json')).catch(() => null) as Bible | null;
+  if (!force) {
+    const topics = (bible?.topics ?? []).filter((t) => t.page === page).map((t) => t.title);
+    const linkedFrom: string[] = [];
+    for (const f of (await names(path.join(dir, 'pages'))).filter((n) => n.endsWith('.json') && n !== `${page}.json`)) {
+      const other = await readJson(path.join(dir, 'pages', f)).catch(() => null) as DesignPage | null;
+      if (other?.elements?.some((e) => linkTarget((e as { link?: string }).link, bible) === page)) linkedFrom.push(other.title || f.slice(0, -5));
+    }
+    if (topics.length || linkedFrom.length) return fail(409, `"${page}" is still in use`, { topics, linkedFrom: linkedFrom.sort() });
+  }
+  const to = path.join(ROOT, '.trash', `${path.basename(dir)}-${page}-${Date.now()}.json`);
+  await fs.mkdir(path.dirname(to), { recursive: true });
+  await fs.rename(file, to);
+  log.deleted(file, `(moved to ${path.relative(ROOT, to)})`);
   return Response.json({ movedTo: path.relative(process.cwd(), to) });
 }

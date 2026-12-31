@@ -26,13 +26,14 @@ import { Bound, type BoundData } from '@/workbench/ui/vector/shapes';
 import { pageSize, type Bible, type DesignPage } from '@/lib/design/types';
 import { fitBlocks, placeAsset } from '@/lib/design/vault';
 import { VAULT_DRAG } from '@/workbench/shell/FileVault';
-import { askText, tell } from '@/workbench/ui/Ask';
+import { askConfirm, askText, tell } from '@/workbench/ui/Ask';
 
 // The Ideation canvas: one page of a design bible (design/<bible>/pages/<page>.json) fills the screen,
 // live from disk. The agent writes the files (design-bible skill); this draws them and edits them by hand.
 // Read is a tool, not a mode: with it, links navigate and dragging pans. Any other tool edits.
 
 const TBTN   = 'text-xs text-neutral-400 hover:text-white disabled:opacity-30 px-1';
+const DEL_BTN = 'self-start text-[11px] px-2 py-0.5 rounded border border-red-900/70 text-red-300 hover:bg-red-950/60';
 const NEW_PAGE = '__new__';
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
@@ -123,6 +124,29 @@ export function IdeationCanvas() {
     toolOnOpen.current = 'select';
     open(id);
   };
+
+  // The page goes to design/.trash/ (the API moves it, never erases it). It asks first, and names what still points at
+  // it: the topic that has it as its page, the pages linking to it. Those links aren't changed.
+  const deletePage = async () => {
+    if (!bibleId || pageId === 'index') return;
+    const title = shown?.title || pageId;
+    if (!(await askConfirm(`Delete the page "${title}"? It moves to design/.trash/, where it can be moved back by hand.`, { ok: 'Delete', danger: true }))) return;
+    await doc.saveNow();   // nothing left to autosave over the move
+    const url = `/api/design?bible=${bibleId}&page=${pageId}`;
+    let res = await fetch(url, { method: 'DELETE' }).catch(() => null);
+    if (res?.status === 409) {
+      const u = await res.json() as { topics: string[]; linkedFrom: string[] };
+      const lines = [...u.topics.map((t) => `the topic "${t}" has it as its page`), ...u.linkedFrom.map((p) => `"${p}" links to it`)];
+      if (!(await askConfirm(`"${title}" is still in use: ${lines.join('; ')}. Those links stay and will lead nowhere. Delete it anyway?`, { ok: 'Delete anyway', danger: true }))) return;
+      res = await fetch(`${url}&force=1`, { method: 'DELETE' }).catch(() => null);
+    }
+    if (!res?.ok) return tell(`Could not delete "${title}"${res ? `: ${((await res.json().catch(() => ({}))) as { error?: string }).error ?? res.status}` : ''}.`);
+    setNav((h) => h.filter((p) => p !== pageId));
+    setDesignView({ page: 'index' });
+  };
+  const deleteButton = bibleId && pageId !== 'index' && (
+    <button className={DEL_BTN} onClick={deletePage} title="Move this page to design/.trash/">Delete page…</button>
+  );
 
   // Puts a picked image file in assets/ and on the page, centered, at its own proportions
   const addImage = async (file: File) => {
@@ -287,8 +311,11 @@ export function IdeationCanvas() {
             <LegendBox bible={bible} bibleId={bibleId} pageId={pageId} page={shown as DesignPage} knowledge={knowledge} pages={pages} save={saveTerms} hide={(id, hidden) => { const cur = current.current; if (cur) apply(hideOnPage(cur, id, hidden)); }} projectId={projectId} />
           ) : showInspector && shown ? (
             isVector
-              ? <VectorBox vt={vt} page={fitted as DesignPage} layersOpen={layersOpen} apply={apply} bible={bible} pages={pages} always>{pageProps && <TraceFields t={tr} />}</VectorBox>
-              : <DesignInspector page={shown as DesignPage} bible={bible} selected={selected} apply={apply} select={setSelected} saveBible={doc.saveBible} />
+              ? <VectorBox vt={vt} page={fitted as DesignPage} layersOpen={layersOpen} apply={apply} bible={bible} pages={pages} always>{pageProps && <><TraceFields t={tr} />{deleteButton}</>}</VectorBox>
+              : <>
+                  <DesignInspector page={shown as DesignPage} bible={bible} selected={selected} apply={apply} select={setSelected} saveBible={doc.saveBible} />
+                  {!selected && <div className="px-3 pb-3">{deleteButton}</div>}
+                </>
           ) : undefined}
         />
       )}
