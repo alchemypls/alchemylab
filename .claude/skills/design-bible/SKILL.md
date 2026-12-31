@@ -255,7 +255,7 @@ the detail lives on those sub-pages. The pinball bible's table is the model: its
 ## Hand-off and the way back
 
 When the user says the bible is ready to hand over, run `npm run -s bible:handoff -- <bible>` (or they press **hand off**
-on the Ideation panel). It replaces `design/<bible>/handoff/`: the PDF without as-is or Gaps pages, `AGENT.md` (with the
+on the Ideation panel). It replaces `design/<bible>/handoff/`: the PDF (the overview, the Shape and Guards, the topics' pages and the Glossary; no as-is or Gaps pages), `AGENT.md` (with the
 site commit it was surveyed at and handed off at), `briefs.md` (every topic's decisions, flattened), `stamp.json`, and from
 the web project its tokens (the theme's `ship` list as the site's own `@theme`), components, behaviors and the mockup.
 Everything comes from the files, so fix a page, not the package; then run it again. Rules for the builder that are
