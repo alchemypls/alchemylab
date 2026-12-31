@@ -1,6 +1,7 @@
 // Draws a bible's shape page (pages/shape.json) from its data as a subway map: every kind and thing a box in the column of
-// its stage, each link a line between its two boxes; and its guards page (pages/guards.json): every guard, grouped by
-// the page it's on.
+// its stage, each link a line between its two boxes; its guards page (pages/guards.json): every guard, grouped by
+// the page it's on; and its Glossary (pages/glossary.json): every term, the Shape's words under their topics and the
+// ones added by hand under their groups, each with the room its meaning needs (the page grows taller).
 //   npm run shape:draw -- <bible> [--relayout] [--take-old]
 //
 // Everything that comes from the data is bound to it (lib/design/bind.ts), so the pages follow the data and editing a
@@ -13,7 +14,7 @@
 // box and every shape the user drew (lines and pen strokes aside; turned or in a plane, by what it covers), and anything
 // the user added that this script doesn't own stays where it is (one sitting on a box is named, never moved).
 // `--relayout` lays every box out afresh. A pages/guards.json this script didn't draw stops it before either page is
-// written. Both pages are checked before either is written, so a page that wouldn't validate leaves both as they were.
+// written. All three pages are checked before any is written, so a page that wouldn't validate leaves them all as they were.
 // The ids it gives: `<prefix>-<slug>` and, for a part of one, `.<part>` after it; slugs have no dot, so a topic, kind or
 // page named like another's part ("store-icon") can't take its id. Guards are numbered on their page, as knowledge ids
 // can be any text. Relative imports only (runs via jiti).
@@ -24,6 +25,9 @@ import type { Bible, DesignPage, Kind, Knowledge, Link, Thing, Topic } from '../
 import { validateBible, validatePage } from '../lib/design/validate';
 import { linkBadge, visualBounds, type VElement } from '../lib/design/vector';
 import { SLUG } from '../lib/design/types';
+import { glossaryGroups } from '../lib/design/terms';
+import { lineCount } from '../lib/design/textFit';
+import { pageFaces, pageFontMeasure } from '../lib/design/fontFaces';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: shape:draw -- <bible>'); process.exit(1); }
@@ -90,6 +94,7 @@ const iconOf = (id: string): string | undefined => {
   return undefined;
 };
 const topicById = new Map<string, Topic>(doc.topics.map((t) => [t.id, t]));
+const groupTopic = (id: string) => topicById.get(topicOf(id));   // a Shape word's topic, for its Glossary link
 const topicsOn = (pid: string) => doc.topics.filter((t) => t.page === pid);   // a page two topics share is headed by its own title
 // A link to a page, written so the canvas opens that page: it reads a link that names a topic as that topic's page
 // (linkTarget), so a page is named by a topic whose page it is, or by its own id when no topic has that id. A page that
@@ -324,17 +329,17 @@ const H = Math.max(1080, graphBottom + 40, ...keptShapeEls.map((e) => far(e, 'y'
 const WIDE = Math.max(W, ...keptShapeEls.map((e) => far(e, 'x', 'w') + MARGIN), ...Array.from(box.values()).map((b) => b.x + NW + MARGIN));
 
 // A page as it will be written, checked; nothing is written until both pages pass
-const build = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: Mine) => {
+const build = (f: string, prev: DesignPage | null, title: string, kicker: string, size: { width: number; height: number }, elements: El[], own: Mine, background?: string) => {
   const kept = (prev?.elements ?? []).filter((e) => !own(e));
   // an element of the user's with an id this script writes: say which, rather than fail on a duplicate id
   const taken = kept.filter((e) => elements.some((x) => x.id === e.id)).map((e) => e.id);
-  if (taken.length) { console.error(`${f}: not written, nor the other page: your ${taken.length > 1 ? 'elements' : 'element'} ${taken.join(', ')} ${taken.length > 1 ? 'have ids' : 'has an id'} this script draws. Give ${taken.length > 1 ? 'them' : 'it'} another id, then run again.`); process.exit(1); }
+  if (taken.length) { console.error(`${f}: not written, nor the others: your ${taken.length > 1 ? 'elements' : 'element'} ${taken.join(', ')} ${taken.length > 1 ? 'have ids' : 'has an id'} this script draws. Give ${taken.length > 1 ? 'them' : 'it'} another id, then run again.`); process.exit(1); }
   const page = {
     ...(prev ?? {}), title: prev?.title ?? title, kicker, updated: new Date().toISOString().slice(0, 10),
-    background: prev?.background ?? PAPER, size, drawnBy: 'ai', blocks: [], elements: [...elements.map((e) => ({ ...e, by: 'ai' })), ...kept],
+    background: background ?? prev?.background ?? PAPER, size, drawnBy: 'ai', blocks: [], elements: [...elements.map((e) => ({ ...e, by: 'ai' })), ...kept],
   } as unknown as DesignPage;
   const { errors } = validatePage(page);
-  if (errors.length) { console.error(`${f}: not written, nor the other page:\n${errors.slice(0, 5).join('\n')}`); process.exit(1); }
+  if (errors.length) { console.error(`${f}: not written, nor the others:\n${errors.slice(0, 5).join('\n')}`); process.exit(1); }
   return { f, page, kept: kept.length };
 };
 
@@ -402,6 +407,49 @@ header('The Guards', 'The rules the build must hold and test, from every page’
 if (!guards.length) T('guards-none', MARGIN, 270, 1200, 40, 'No guards yet: a knowledge entry with guard: true shows up here.', 20, { color: MUTED });
 const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 
+// ── the Glossary (pages/glossary.json): every term, the Shape's words and the ones added by hand (glossaryGroups), a
+// card per group laid into the shortest of four columns; each word, meaning and icon bound to the term, so an edit shows
+// at once and only a term added or removed needs a redraw. Each meaning gets the lines it needs, measured in the page
+// fonts as design:check measures them, and the page grows taller to hold them ──
+const lfile = path.join(dir, 'pages', 'glossary.json');
+const lOld: DesignPage | null = existsSync(lfile) ? JSON.parse(readFileSync(lfile, 'utf8')) : null;
+const LW = 1920, LCOLS = 4, LGAP = 40, LCW = (LW - 2 * MARGIN - (LCOLS - 1) * LGAP) / LCOLS, LI = 48, LTX = LI + 14, LTW = LCW - LTX;
+const fonts = pageFontMeasure(pageFaces(path.join(__dirname, '..', 'lib', 'design', 'page-fonts.css')));   // the app's fonts, wherever it runs from
+const textH = (text: string, size: number, weight: number, w: number, tail = 0) => {   // the box a text needs: lines × 1.3 em
+  const adv = fonts('sans', weight);
+  return Math.ceil(lineCount(text, w, (str) => Array.from(str).reduce((a, ch) => a + (adv(ch.codePointAt(0)!) ?? 1) * size, 0), tail * size) * size * 1.3) + 2;
+};
+els = [];
+const lcolY = Array.from({ length: LCOLS }, () => 270);
+const groups = glossaryGroups(doc);
+groups.forEach((g, gi) => {
+  const ci = lcolY.indexOf(Math.min(...lcolY)), x = MARGIN + ci * (LCW + LGAP);
+  let y = lcolY[ci];
+  T(`gl-head.${gi}`, x, y, LCW, 26, g.title, 15, { weight: 700, color: MUTED, caps: true });
+  y += 40;
+  for (const t of g.terms) {
+    const slug = t.id;
+    // its word opens the page that explains it: the term's own `page`, or a Shape word's topic
+    const topic = t.from === 'shape' ? groupTopic(t.id) : undefined;
+    const to = t.page ?? (topic?.page ? topic.id : undefined);
+    const link = to ? (doc.topics.some((x) => x.id === to) ? { link: to } : pageLink(to)) : {};
+    if (t.icon) icon(`gl-${slug}.icon`, `icon: ${t.word}`, t.icon, x, y, LI, { term: t.id });
+    const wordH = textH(t.word, 19, 700, LTW, link.link ? 1.07 : 0);
+    T(`gl-${slug}`, x + LTX, y, LTW, wordH, '', 19, { weight: 700, bind: { term: t.id, field: 'word' }, ...link });
+    const plainH = t.plain ? textH(t.plain, 15, 400, LTW) : 0;
+    if (t.plain) T(`gl-${slug}.plain`, x + LTX, y + wordH + 2, LTW, plainH, '', 15, { color: MUTED, bind: { term: t.id, field: 'plain' } });
+    y += Math.max(LI, wordH + 2 + plainH) + 18;
+  }
+  lcolY[ci] = y + 30;
+});
+const glossaryEls = els;
+els = [];
+header('Glossary', 'Every word the pages use, with its picture and what it means. The Shape’s kinds and things come from the Shape: their words are its titles, their meanings its descriptions. The rest were added by hand in the Legend box. Edit a word or a meaning here and its source changes.', [['← Overview', 'index']], LW);
+if (!groups.length) T('glossary-none', MARGIN, 270, 1200, 40, 'No terms yet: the Shape’s kinds and things show up here, and words added in the Legend box.', 20, { color: MUTED });
+const LH_ = Math.max(1080, Math.max(...lcolY) + 20);
+// An old Glossary (drawn before the mark, its ids g-…) is taken only with --take-old, as the other two pages
+const LOWN = ownedBy(lOld, lfile, /^(title|back|summary|rule|glossary-none)$|^gl?-/);
+
 // The same on an unmarked guards page; taking them marks the page as the script's, so it goes into the hand-off PDF
 const GOWN = ownedBy(gOld, gfile, /^(title|back|summary|rule|guards-none)$|^(g|gh)-/);
 if (asks.length) {
@@ -412,9 +460,13 @@ const shapePage = build(file, old, 'The Shape', 'Shape', { width: WIDE, height: 
 const gfar = extent((gOld?.elements ?? []) as unknown as Record<string, unknown>[]);
 const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'x', 'w') + MARGIN));
 const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);
-for (const { f, page } of [shapePage, guardsPage]) writeFileSync(f, JSON.stringify(page, null, 2) + '\n');
+const lfar = extent((lOld?.elements ?? []) as unknown as Record<string, unknown>[]);
+const LHH = Math.max(LH_, ...keptOn(lOld, LOWN).map((e) => lfar(e, 'y', 'h') + 40));
+const glossaryPage = build(lfile, lOld, 'Glossary', 'Glossary', { width: LW, height: LHH }, [...els, ...glossaryEls], LOWN, PAPER);
+for (const { f, page } of [shapePage, guardsPage, glossaryPage]) writeFileSync(f, JSON.stringify(page, null, 2) + '\n');
 const keptShape = shapePage.kept, keptGuards = guardsPage.kept;
 console.log(`${file}: ${nodes.length} boxes (${nodes.filter((n) => !oldBox(n)).length} new) in ${cols.length} columns, ${routes.length} links as lines${keptShape ? `, ${keptShape} of your own elements kept` : ''}${unnamedLinks ? `; ${unnamedLinks} links left out (no id: give each link an id to draw it)` : ''}`);
+console.log(`${lfile}: ${groups.reduce((n, g) => n + g.terms.length, 0)} terms in ${groups.length} groups${glossaryPage.kept ? `, ${glossaryPage.kept} of your own elements kept` : ''}`);
 console.log(`${gfile}: ${guards.length} guards from ${new Set(guards.map((g) => g.page)).size} pages${keptGuards ? `, ${keptGuards} of your own elements kept` : ''}`);
 // Columns that moved since the last draw (a topic or stage before them gained its first box): their boxes went with them
 const oldX = new Map((old?.elements ?? []).filter(OWN).map((e) => [e.id, (e as unknown as { x?: number }).x]));

@@ -62,8 +62,8 @@ Don't read out the hierarchy: ask in the game's or site's own words ("what can a
 drain?") and file the answers. Keep kind ids stable once used (knowledge points at them). Shape statuses follow the
 same rule as topics: never promote one yourself. Give every link an `id` (`<from>-<rel>-<to>`).
 
-**The shape page** (`pages/shape.json`) draws it, and **the guards page** (`pages/guards.json`) its guards:
-`npm run -s shape:draw -- <bible>` writes both. The shape page is a subway map: each box sits in the column of its stage
+**The shape page** (`pages/shape.json`) draws it, **the guards page** (`pages/guards.json`) its guards, and **the
+Glossary** (`pages/glossary.json`) every term (Terms, below): `npm run -s shape:draw -- <bible>` writes all three. The shape page is a subway map: each box sits in the column of its stage
 (the stage's topics at the head, each its line color, icon and title, linked to its page; with no stages, a column per
 topic), with its kind's icon and framed in its topic's color; each link is a line between its two boxes, in the color of
 the topic of its `from` box, dashed while not decided, and lines of one color leaving one box run as a trunk; a box on
@@ -236,10 +236,11 @@ else. Never hide or unhide for the user.
 - **Write `plain` in the user's own words** when they explain a term; leave it `""` rather than guess.
 - **A term's icon follows the Icons rules above:** one word, one picture. Until it has one, it shows a badge with its
   first letters.
-- **A Glossary page** binds to the terms (`bind: {term, field: word | plain}` on its texts, `term: <id>` on each icon's
-  `asset` element, which then draws the term's icon), so edits show there at once. A Shape word binds by its kind's or
-  thing's id, and shows its title, summary and icon. A word that's new to the bible doesn't appear on it until the page
-  is redrawn.
+- **The Glossary is drawn from the data** by `shape:draw`, with the Shape and Guards pages: every term once, the words
+  added by hand under their `group` first, then the Shape's under their topic's title, each meaning with the lines it
+  needs (the page grows taller). Every word, meaning and icon is bound to its term, so edits show at once; run it again
+  when a term is added or removed. It keeps what the user added on the page and redraws only its own pieces (as the
+  Shape page: an old page asks before `--take-old`).
 
 ## The hub
 

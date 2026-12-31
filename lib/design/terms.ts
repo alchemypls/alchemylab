@@ -2,6 +2,7 @@
 //   allTerms — bible.json's terms (words the Shape doesn't have) + the Shape's kinds and things as terms (shapeTerms:
 //              title, icon, summary, read from the Shape, never copied)
 //   termsOnPage — the terms a page's words use: its legend (the Legend box on Ideation)
+//   glossaryGroups — every term in the Glossary's groups (shape:draw draws pages/glossary.json from them)
 //   shapeCopies — stored terms that copy a Shape word (npm run terms:scan lists them, --drop removes them)
 //   pure edits — keepTerm, dismissTerm, updateTerm, addTerm, dropTerms: each returns the next bible
 //   legendOf, hideOnPage — a page hides terms from its own legend (page.legendHide); they stay terms everywhere else
@@ -106,6 +107,25 @@ export function shapeTerms(bible: Bible | null | undefined): Term[] {
 
 // Every term: bible.json's, then the Shape's
 export const allTerms = (bible: Bible | null | undefined): Term[] => [...(bible?.terms ?? []), ...shapeTerms(bible)];
+
+// The Glossary's groups, in order: the words added by hand under their own `group` (as they first come; none: "Other
+// words"), then the Shape's words under their topic's title, in the bible's order (a thing takes its kind's topic, a kind
+// its parent's; none the bible has: "No topic"). Every term once (shapeTerms, so a stored copy stands in for its Shape word)
+export function glossaryGroups(bible: Bible | null | undefined): { title: string; terms: Term[] }[] {
+  const groups = new Map<string, Term[]>();
+  const put = (g: string, t: Term) => { if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(t); };
+  for (const t of bible?.terms ?? []) put(t.group?.trim() || 'Other words', t);
+  const shape = shapeTerms(bible);
+  const byId = new Map([...(bible?.kinds ?? []), ...(bible?.things ?? [])].map((k) => [k.id, k as { topic?: string; is?: string; of?: string }]));
+  const topics = bible?.topics ?? [];
+  const topicOf = (id: string) => {
+    for (let k = byId.get(id), n = 0; k && n < 50; k = byId.get(k.is ?? k.of ?? ''), n++) if (k.topic && topics.some((t) => t.id === k!.topic)) return k.topic;
+    return undefined;
+  };
+  for (const tp of topics) for (const t of shape) if (topicOf(t.id) === tp.id) put(tp.title, t);
+  for (const t of shape) if (!topicOf(t.id)) put('No topic', t);
+  return Array.from(groups, ([title, terms]) => ({ title, terms }));
+}
 
 // The terms a page uses, stored ones first, then the Shape's: its legend. New terms included (the box marks them)
 export function termsOnPage(page: DesignPage, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null): Term[] {

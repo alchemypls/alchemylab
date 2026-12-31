@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTerm, allTerms, dismissTerm, dropTerms, hideOnPage, initials, keepTerm, legendOf, pageTexts, pageUsesTerm, shapeCopies, shapeWordOf, termIcon, termKey, termsOnPage, usesTerm } from './terms';
+import { addTerm, allTerms, dismissTerm, dropTerms, glossaryGroups, hideOnPage, initials, keepTerm, legendOf, pageTexts, pageUsesTerm, shapeCopies, shapeWordOf, termIcon, termKey, termsOnPage, usesTerm } from './terms';
 import { boundText, bindMissing, writeBound } from './bind';
 import { validateBible, validatePage } from './validate';
 import type { Bible, DesignPage, Term } from './types';
@@ -125,6 +125,12 @@ describe('the Shape\'s words are terms, read from the Shape', () => {
     expect(writeBound({ term: 'fx', field: 'plain' }, 'Made-up rows.', b)?.things![0].summary).toBe('Made-up rows.');
     expect(writeBound({ term: 'file', field: 'word' }, 'download', b)?.kinds![0].title).toBe('download');
     expect(addTerm(b, 'file').id).toBe('file-2');   // a new term never takes a Shape id
+  });
+  it('the Glossary\'s groups: hand-added words by their group first, then the Shape\'s by topic, a thing under its kind\'s', () => {
+    const b = shape([{ id: 'sql', word: 'SQL', plain: '', group: 'Jargon' }, { id: 'utc', word: 'UTC', plain: '' }], {
+      topics: [{ id: 'store', group: 'G', title: 'Storage', status: 'decided', summary: '' }],
+      kinds: [{ id: 'file', title: 'raw file', status: 'decided', summary: '', topic: 'store' }, { id: 'loose', title: 'loose end', status: 'decided', summary: '' }] });
+    expect(glossaryGroups(b).map((g) => [g.title, g.terms.map((t) => t.id)])).toEqual([['Jargon', ['sql']], ['Other words', ['utc']], ['Storage', ['file', 'fx']], ['No topic', ['loose']]]);
   });
   it('kept and dismissed', () => {
     let b = bible([{ id: 'row', word: 'row', plain: '', state: 'new' }]);

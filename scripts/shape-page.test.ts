@@ -1,6 +1,6 @@
 // shape:draw on a scratch bible: boxes go to their stage's or topic's column with their icons, a new box never lands on a
 // box already on the page, a re-run moves nothing, every link is one line and nothing else is, bible.json is never
-// written, and the guards go to their own page, grouped by page.
+// written, the guards go to their own page, grouped by page, and the Glossary holds every term.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,7 +11,7 @@ import { linkBadge } from '../lib/design/vector';
 const repo = path.resolve(__dirname, '..');
 const work = mkdtempSync(path.join(tmpdir(), 'shape-page-'));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
-const dir = path.join(work, 'design', 'mt'), file = path.join(dir, 'pages', 'shape.json'), gfile = path.join(dir, 'pages', 'guards.json');
+const dir = path.join(work, 'design', 'mt'), file = path.join(dir, 'pages', 'shape.json'), gfile = path.join(dir, 'pages', 'guards.json'), lfile = path.join(dir, 'pages', 'glossary.json');
 const draw = (...args: string[]) => execFileSync(path.join(repo, 'node_modules', '.bin', 'jiti'), [path.join(repo, 'scripts', 'shape-page.ts'), 'mt', ...args], { cwd: work, stdio: 'pipe' }).toString();
 type E = { id: string; type: string; x: number; y: number; w: number; h: number; asset?: string; link?: string; bind?: Record<string, string> };
 const elements = (f = file) => JSON.parse(readFileSync(f, 'utf8')).elements as E[];
@@ -319,5 +319,34 @@ describe('shape:draw', () => {
     expect(el('lane-store.icon')).toMatchObject({ asset: 'db' });
     expect(el('gh-store-must', gfile)).toBeDefined();
     expect(el('gh-store.must', gfile)).toBeDefined();
+  });
+  it('the Glossary: every term once, hand-added words under their group first, the Shape\'s under their topic, each meaning the lines it needs', () => {
+    const before = readFileSync(path.join(dir, 'bible.json'), 'utf8');
+    const b = JSON.parse(before);
+    const long = 'A word whose meaning runs on for a good while, long enough that one line of the Glossary could never hold all of it at once.';
+    b.terms = [{ id: 'checksum', word: 'checksum', plain: long, group: 'Jargon' }, { id: 'sql', word: 'SQL', plain: '' }];
+    writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
+    draw();
+    const els = elements(lfile), words = els.filter((e) => e.bind?.field === 'word').map((e) => e.bind!.term);
+    expect(words.sort()).toEqual([...b.kinds.map((k: { id: string }) => k.id), 'checksum', 'sql'].sort());   // each once
+    const heads = els.filter((e) => e.id.startsWith('gl-head.')).map((e) => (e as unknown as { text: string }).text);
+    expect(heads.slice(0, 2)).toEqual(['Jargon', 'Other words']);
+    expect(heads).toEqual(expect.arrayContaining(['store', 'read', 'No topic']));
+    expect(el('gl-view', lfile)).toMatchObject({ bind: { term: 'view', field: 'word' }, link: 'read' });   // opens its topic's page
+    expect(el('gl-view.icon', lfile)).toMatchObject({ asset: 'eye', term: 'view' });
+    expect(el('gl-view.plain', lfile)).toMatchObject({ bind: { term: 'view', field: 'plain' } });
+    expect(el('gl-checksum.plain', lfile).h).toBeGreaterThan(3 * 15 * 1.3);   // three lines at least, not cut to one
+    expect(el('gl-sql.plain', lfile)).toBeUndefined();                       // no meaning: no empty line
+    expect(readFileSync(path.join(dir, 'bible.json'), 'utf8')).toBe(JSON.stringify(b));   // never writes bible.json
+    // Many terms: the page grows taller rather than cutting them off
+    b.terms = Array.from({ length: 120 }, (_, i) => ({ id: `t${i}`, word: `term ${i}`, plain: long }));
+    writeFileSync(path.join(dir, 'bible.json'), JSON.stringify(b));
+    draw();
+    const page = JSON.parse(readFileSync(lfile, 'utf8'));
+    const bottom = Math.max(...(page.elements as E[]).filter((e) => typeof e.h === 'number').map((e) => e.y + e.h));
+    expect(page.size.height).toBeGreaterThan(1080);
+    expect(page.size.height).toBeGreaterThanOrEqual(bottom);
+    writeFileSync(path.join(dir, 'bible.json'), before);
+    draw();
   });
 });
