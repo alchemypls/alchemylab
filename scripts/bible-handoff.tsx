@@ -20,8 +20,9 @@ import { spawnSync } from 'child_process';
 import { generatePageHTML } from '@/lib/generator/page';
 import { BEHAVIORS, behaviorsUsed, fontsHref } from '@/lib/library';
 import { pageSections, projectTheme, type PageDef, type ProjectData } from '@/lib/project';
-import type { Bible, DesignPage } from '@/lib/design/types';
+import type { Bible, DesignPage, Phase } from '@/lib/design/types';
 import { siteCommit, siteDir } from '@/lib/server/intake';
+import { phaseParts, wayBack } from './handoff-agent';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: bible:handoff -- <bible>'); process.exit(1); }
@@ -150,7 +151,7 @@ if (project) {
 
 // ── shape.json: the project's shape for agents, as data: kinds (taxonomy), things (the one-offs), links (ontology), and
 // every topic page's knowledge with what it's about (the knowledge graph) and whether it's a guard (the rules) ──
-type KG = K & { about?: string[]; guard?: boolean };
+type KG = K & { about?: string[]; guard?: boolean; phase?: Phase };
 const shaped = !!(doc.kinds?.length || doc.things?.length);
 const guards: { page: string; k: KG }[] = [];
 // Every page's knowledge, the topics' pages in the bible's order, then the rest (the overview, others no topic names)
@@ -166,19 +167,23 @@ const knowledge: (KG & { page: string; topics: string[] })[] = [];
   }
 }
 if (shaped) {
-  put('shape.json', JSON.stringify({ bible, made: today, kinds: doc.kinds ?? [], things: doc.things ?? [], links: doc.links ?? [], knowledge }, null, 2) + '\n');
+  put('shape.json', JSON.stringify({ bible, made: today, ...(doc.firstVersion && { firstVersion: doc.firstVersion }), kinds: doc.kinds ?? [], things: doc.things ?? [], links: doc.links ?? [], knowledge }, null, 2) + '\n');
   made.push('shape.json');
 }
 const nameOf = (id: string) => [...(doc.kinds ?? []), ...(doc.things ?? [])].find((k) => k.id === id)?.title ?? id;
 const guardLine = ({ page, k }: { page: string; k: KG }) => `${k.text}${k.about?.length ? ` _(${k.about.map(nameOf).join(', ')}; ${page} ${k.id})_` : ` _(${page} ${k.id})_`}`;
+// With a firstVersion: AGENT.md opens with it, the shape lists only its guards, and the rest go under Later: don't build
+const phased = phaseParts(doc, guards, guardLine), shownGuards = phased.guards;
 const shapeMd = shaped || guards.length ? [
   shaped ? '## The shape: what you may build, and the rules' : '## The rules', '',
   ...(shaped ? [`\`shape.json\` is the project as data: the **kinds** of things it has (\`is\` nests them), the **things** (one named thing \`of\` a kind), the **links** between them, and every decision, leaning, question and fact with what it's \`about\`. Name things in the code as they're named there. Something the build needs that isn't in it is a question for the owner (send it back), not a new kind to invent.`, ''] : []),
-  ...(guards.some((g) => g.k.kind === 'decision') ? ['**Guards: hold these, and test them.** Each is a rule the build must enforce; a test that fails is a bug, not a design change.', '', list(guards.filter((g) => g.k.kind === 'decision').map(guardLine)), ''] : []),
-  ...(guards.some((g) => g.k.kind === 'hypothesis') ? ['**To try:** rules still leaning. Build them so they can change, and report how they play.', '', list(guards.filter((g) => g.k.kind === 'hypothesis').map(guardLine)), ''] : []),
+  ...(shownGuards.some((g) => g.k.kind === 'decision') ? [`**Guards${doc.firstVersion ? ' of the first version' : ''}: hold these, and test them.** Each is a rule the build must enforce; a test that fails is a bug, not a design change.`, '', list(shownGuards.filter((g) => g.k.kind === 'decision').map(guardLine)), ''] : []),
+  ...(shownGuards.some((g) => g.k.kind === 'hypothesis') ? ['**To try:** rules still leaning. Build them so they can change, and report how they play.', '', list(shownGuards.filter((g) => g.k.kind === 'hypothesis').map(guardLine)), ''] : []),
+  ...phased.later,
 ] : [];
 
 // ── AGENT.md: start here ──
+const back = wayBack(bible, !!site?.dir);
 const scope = pageOf(doc.topics.find((t) => t.id === 'scope')?.page);
 const overview = pageOf('index');
 const order = scope?.knowledge?.find((k) => k.id === 'k-order');
@@ -187,6 +192,7 @@ put('AGENT.md', [
   `# ${doc.title}: hand-off`, '',
   doc.pitch ?? '', '',
   `This folder is the finished design, generated from its design bible (${today}): ${counts.decided ?? 0} topics decided, ${counts.hypothesis ?? 0} leaning, ${counts.blank ?? 0} not started.`, '',
+  ...phased.first,
   '## Which site it was made from', '',
   list([
     ...(surveyedAt ? [`Surveyed: the site at \`${surveyedAt}\`${survey?.committedAs ? ` (the tree surveyed as ${survey.commit}, committed as the baseline)` : ''}${survey?.date ? `, ${survey.date}` : ''}. The "found in the code" notes in \`briefs.md\` describe that code.`] : []),
@@ -210,11 +216,11 @@ put('AGENT.md', [
   ...(order ? ['', '## The order of work', '', order.text, ...(order.why ? ['', `_Why: ${order.why}_`] : []), ...(scope?.agent?.rules?.length ? ['', list(scope.agent.rules)] : [])] : []), '',
   ...web,
   '## Sending things back', '',
-  `Building makes design decisions too: a tuning number, a layout that doesn't fit, a conflict between two pages. Don't settle them in the code; write them where the design workspace reads them: \`.alchemy/${bible}/\` at the root of the site's repo. The workspace takes them in (\`bible:intake\`), and the next hand-off and survey start from what was built.`, '',
-  list([
+  back.intro, '',
+  ...(back.files ? [list([
     `\`apply.md\`: the apply log, newest last, one entry per step: \`## <date> — apply: <topic> — N raw → tokens\`, then what changed and what was left on purpose (and why). Write it as each step lands.`,
     `\`feedback.json\`: an array of \`{ "id": "short-slug", "topic": "<topic id from briefs.md>", "kind": "hypothesis" | "question" | "evidence", "text": "…", "why": "…" }\`. A **hypothesis** is a leaning from the build (try it, show it); a **question** is something you can't settle; **evidence** is a fact about what's now built. Same id again = an update. There's no "decision": those are the owner's.`,
-  ]), '',
+  ]), ''] : []),
   'Topic ids: ' + doc.topics.map((t) => `\`${t.id}\``).join(', ') + '.', '',
   '## Files', '',
   list(['AGENT.md (this file)', ...made]), '',

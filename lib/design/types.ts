@@ -50,6 +50,7 @@ export interface Kind {
   states?:  string[];    // the states it can be in
   icon?:    string;      // vault asset id: one word, one picture, wherever the kind shows (its Shape box, the pages about it)
   stage?:   number;      // only where it differs from its topic's: its own Shape column (its things and subkinds follow it)
+  phase?:   Phase;       // in a bible with firstVersion: built in the first version, or later (the hand-off's AGENT.md splits them)
 }
 
 export interface Thing {
@@ -63,7 +64,12 @@ export interface Thing {
   states?:  string[];
   icon?:    string;      // vault asset id; unset: its kind's icon
   stage?:   number;      // only where it differs from its kind's or topic's (see Kind)
+  phase?:   Phase;       // as on a Kind
 }
+
+// What a bible's first version builds (bible.json firstVersion) and what waits: on kinds, things and knowledge
+export const PHASES = ['first', 'later'] as const;
+export type Phase = (typeof PHASES)[number];
 
 export interface Link {
   id?:     string;       // slug: what page text binds to (bind.ts)
@@ -88,6 +94,7 @@ export interface Bible {
   links?:   Link[];     // the shape: ontology
   terms?:   Term[];     // the term kit: each page's legend and the Glossary (lib/design/terms.ts)
   notTerms?: string[];  // words dismissed from the legend: never suggested again (as terms.ts keys them)
+  firstVersion?: string; // what the first version builds, one paragraph: AGENT.md opens with it, and lists only its guards and kinds
 }
 
 // A term: a word the pages keep using, with its picture and one line in plain words. bible.json keeps only words the
@@ -123,6 +130,7 @@ export interface Knowledge {
   why?:  string;        // rationale / what would change it
   about?: string[];     // kind or thing ids it concerns (bible.kinds, bible.things)
   guard?: boolean;      // an invariant the build must enforce and test: a decision = hard rule, a hypothesis = try it
+  phase?: Phase;        // a guard in a bible with firstVersion: built in the first version, or later
 }
 
 // Agent-facing recipe: what an agent working on this part of the project must know and obey
