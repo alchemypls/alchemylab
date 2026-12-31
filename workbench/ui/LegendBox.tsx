@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, EyeOff, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Check, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { KnowledgeIndex } from '@/lib/design/bind';
-import { addTerm, dismissTerm, fileCandidates, initials, keepTerm, legendOf, updateTerm, type Candidate } from '@/lib/design/terms';
+import { addTerm, allTerms, dismissTerm, initials, keepTerm, legendOf, shapeWordOf, spellings, updateTerm } from '@/lib/design/terms';
 import type { Bible, DesignPage, Term } from '@/lib/design/types';
 import { useVault } from '@/workbench/hooks/useVault';
 import { inProject } from '@/lib/workspace';
@@ -12,11 +12,12 @@ import { AssetThumb } from './AssetPicker';
 import { askText, tell } from './Ask';
 
 // Ideation's Legend box (under the minimap, opened by the Legend button beside Vault): the terms this page's words use
-// (lib/design/terms.ts), each with its icon and plain words. Everything edited here is bible.json's `terms`, so every
-// page's legend and the Glossary (bound to the terms) follow. It only shows until Edit is pressed; in edit mode: Find and
-// Add, a term's fields (Delete everywhere among them), a vault icon dropped on a term's picture becomes its icon (Fab's
-// icons are vault files), new terms (found by the scan) are accepted or hidden, and Hide / Show here change only this
-// page's legend (page.legendHide).
+// (lib/design/terms.ts), each with its icon and plain words. Two sorts: the Shape's kinds and things, read straight from
+// the Shape (title, icon, summary: edited there, read-only here), and bible.json's `terms`, the words the Shape doesn't
+// have. Everything edited here is bible.json's, so every page's legend and the Glossary (bound to the terms) follow. It
+// only shows until Edit is pressed; in edit mode: Add, a stored term's fields (Delete everywhere among them), a vault
+// icon dropped on its picture becomes its icon (Fab's icons are vault files), new terms (from an older scan) are accepted
+// or hidden, and Hide / Show here change only this page's legend (page.legendHide), for either sort.
 
 const BTN = 'text-[11px] px-2 py-0.5 rounded border border-neutral-700 text-neutral-300 hover:bg-neutral-800 disabled:opacity-30 inline-flex items-center gap-1';
 const FIELD = 'w-full bg-neutral-800/70 border border-neutral-700 rounded px-1.5 py-0.5 text-[11px] text-neutral-100 focus:outline-none focus:border-indigo-500/70';
@@ -52,9 +53,8 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
 }) {
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);   // nothing changes until Edit is pressed
-  // The bible as it is now: Find files into this after its scan, so an edit saved while it ran isn't written over
+  // The bible as it is now: a removal checks the pages first, so an edit saved meanwhile isn't written over
   const latest = useRef(bible);
   latest.current = bible;
   useEffect(() => setOpen(null), [pageId]);
@@ -69,23 +69,18 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
   const here = new Set(onPage.map((t) => t.id));
   const hiddenHere = new Set(legend.hidden.map((t) => t.id));
   // The term being edited stays in the list until it's closed, even if an edit (only in capitals, a spelling) takes it off this page
-  const shown = all ? bible.terms ?? [] : (bible.terms ?? []).filter((t) => (here.has(t.id) || t.id === open) && !hiddenHere.has(t.id));
+  const terms = allTerms(bible);
+  const shown = all ? terms : terms.filter((t) => (here.has(t.id) || t.id === open) && !hiddenHere.has(t.id));
   const kept = shown.filter((t) => t.state !== 'new'), fresh = shown.filter((t) => t.state === 'new');
-  const edit = (id: string, patch: Partial<Omit<Term, 'id'>>) => save(updateTerm(bible, id, patch));
-
-  const find = async () => {
-    setBusy(true);
-    const r = await fetch(`/api/design?bible=${encodeURIComponent(bibleId)}&terms=1`, { cache: 'no-store' }).catch(() => null);
-    const body = r?.ok ? await r.json() as { candidates: Candidate[] } : null;
-    if (!body) { setBusy(false); return tell('Could not look for new words.'); }
-    if (!body.candidates.length) { setBusy(false); return tell('No new words: every kind and thing in the Shape is a term, or was dismissed.'); }
-    const now = latest.current;
-    const ok = now ? await save(fileCandidates(now, body.candidates)) : false;
-    setBusy(false);
-    if (!ok) return tell('The new words were not filed: bible.json changed meanwhile. Try Find again.');
-    setAll(true);
-    tell(`${body.candidates.length} new word${body.candidates.length === 1 ? '' : 's'} filed as new terms. Accept or hide each one; Delete everywhere is in its fields.`);
+  // A Shape word is a term already: a stored term may not take it as its word or another spelling (it would hide the Shape's)
+  const shapeClash = (words: string[]) => words.find((w) => shapeWordOf(bible, w));
+  const refuseShape = (w: string) => tell(`“${w}” is a word from the Shape: it's a term already, with the Shape's description. Edit it on the Shape.`);
+  const edit = (id: string, patch: Partial<Omit<Term, 'id'>>) => {
+    const clash = shapeClash([...(patch.word ? spellings({ id, word: patch.word, plain: '' }) : []), ...(patch.also ?? [])]);   // "a / b": either half
+    if (clash) { refuseShape(clash); return Promise.resolve(false); }
+    return save(updateTerm(bible, id, patch));
   };
+
   // Off the list (Remove, or dismissing a new one), unless a page draws it: its bound text would go blank
   const remove = async (t: Term) => {
     const r = await fetch(`/api/design?bible=${encodeURIComponent(bibleId)}&termUses=${encodeURIComponent(t.id)}`, { cache: 'no-store' }).catch(() => null);
@@ -101,20 +96,25 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
   const add = async () => {
     const word = await askText('A new term', { ok: 'Add' });
     if (!word?.trim()) return;
+    const clash = shapeClash(spellings({ id: '', word: word.trim(), plain: '' }));
+    if (clash) return refuseShape(clash);
     const r = addTerm(bible, word.trim());
     save(r.bible); setOpen(r.id);
   };
 
   const row = (t: Term) => {
     const isOpen = open === t.id;
+    const shape = t.from === 'shape';
     return (
       <div key={t.id} className={`border-b border-neutral-800 last:border-b-0 ${isOpen ? 'bg-neutral-800/40' : ''}`}>
-        <div className={`flex items-start gap-2 px-2 py-1.5 ${editing ? 'cursor-pointer hover:bg-neutral-800/50' : ''}`} onClick={editing ? () => setOpen(isOpen ? null : t.id) : undefined}>
-          <TermPicture term={t} onIcon={editing ? (icon) => edit(t.id, { icon }) : undefined} />
+        <div className={`flex items-start gap-2 px-2 py-1.5 ${editing && !shape ? 'cursor-pointer hover:bg-neutral-800/50' : ''}`} onClick={editing && !shape ? () => setOpen(isOpen ? null : t.id) : undefined}
+          title={editing && shape ? 'From the Shape: its title, icon and description are edited there' : undefined}>
+          <TermPicture term={t} onIcon={editing && !shape ? (icon) => edit(t.id, { icon }) : undefined} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[12px] font-semibold text-neutral-100 truncate">{t.word}</span>
               {t.state === 'new' && <span className="text-[9px] px-1 rounded bg-amber-400/15 text-amber-300 uppercase tracking-wider">new</span>}
+              {shape && editing && <span className="text-[9px] px-1 rounded bg-neutral-700/60 text-neutral-400 uppercase tracking-wider">shape</span>}
             </div>
             <div className={`text-[11px] leading-snug ${t.plain ? 'text-neutral-400' : 'text-neutral-600 italic'}`}>{t.plain || 'No plain words yet'}</div>
             {!all && !here.has(t.id) && !hiddenHere.has(t.id) && <div className="text-[10px] leading-snug text-amber-300/80 mt-0.5">Not on this page now: it isn’t written here{t.caps ? ' in capitals' : ' any of its ways'}. It leaves the list when you close it.</div>}
@@ -126,7 +126,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
             </div>
           )}
         </div>
-        {isOpen && editing && (
+        {isOpen && editing && !shape && (
           <div key={`${t.id}:${t.word}:${t.plain}:${(t.also ?? []).join()}:${t.group}:${t.page}`} className="px-2 pb-2 pt-0.5 grid gap-1.5" onClick={(e) => e.stopPropagation()}>
             <label className="grid gap-0.5"><span className={LABEL}>Word</span>
               <input className={FIELD} defaultValue={t.word} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== t.word) edit(t.id, { word: v }); }} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
@@ -183,12 +183,11 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
       <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-neutral-700/60">
         <div className="flex rounded border border-neutral-700 overflow-hidden text-[10px]">
           <button className={`px-2 py-0.5 ${!all ? 'bg-neutral-700 text-white' : 'text-neutral-400 hover:text-white'}`} onClick={() => setAll(false)}>this page · {onPage.length}</button>
-          <button className={`px-2 py-0.5 ${all ? 'bg-neutral-700 text-white' : 'text-neutral-400 hover:text-white'}`} onClick={() => setAll(true)}>all · {bible.terms?.length ?? 0}</button>
+          <button className={`px-2 py-0.5 ${all ? 'bg-neutral-700 text-white' : 'text-neutral-400 hover:text-white'}`} onClick={() => setAll(true)}>all · {terms.length}</button>
         </div>
         <span className="flex-1" />
         {editing && <>
-          <button className={BTN} onClick={find} disabled={busy} title="File the Shape's kinds and things that aren't terms yet as new terms"><Search size={11} />{busy ? '…' : 'Find'}</button>
-          <button className={BTN} onClick={add} title="Add a term by hand"><Plus size={11} /></button>
+          <button className={BTN} onClick={add} title="Add a word the Shape doesn't have (its kinds and things are terms already)"><Plus size={11} /></button>
         </>}
         <button className={`${BTN} ${editing ? 'bg-indigo-500/20 border-indigo-500/60 text-indigo-200' : ''}`} onClick={() => setEditing(!editing)} title={editing ? 'Stop editing' : 'Edit the terms: nothing changes until you press this'}>
           {editing ? <><Check size={11} />Done</> : <><Pencil size={11} />Edit</>}
@@ -196,7 +195,7 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
       </div>
       {!shown.length && (
         <div className="px-3 py-3 text-[11px] text-neutral-500 leading-snug">
-          {all ? `No terms yet.${editing ? ' Find files the Shape\'s kinds and things as new terms; add other words by hand.' : ' Press Edit, then Find.'}` : legend.hidden.length ? 'Every term on this page is hidden here.' : 'None of the terms is on this page.'}
+          {all ? `No terms yet: the Shape's kinds and things show here once it has them.${editing ? ' Add other words with +.' : ''}` : legend.hidden.length ? 'Every term on this page is hidden here.' : 'None of the terms is on this page.'}
         </div>
       )}
       {fresh.length > 0 && <div className={`${LABEL} px-2 pt-2 text-amber-300/80`}>{editing ? 'New: accept or hide' : 'New: press Edit to accept or hide'}</div>}

@@ -1,8 +1,9 @@
-// The term kit: words the pages keep using, each with its picture and a line in plain words (Bible.terms).
+// The term kit: words the pages keep using, each with its picture and a line in plain words.
+//   allTerms — bible.json's terms (words the Shape doesn't have) + the Shape's kinds and things as terms (shapeTerms:
+//              title, icon, summary, read from the Shape, never copied)
 //   termsOnPage — the terms a page's words use: its legend (the Legend box on Ideation)
-//   findCandidates — the Shape's kinds and things that aren't terms yet: what Find files as new terms (npm run terms:scan,
-//                    the box's Find); other words are added by hand
-//   pure edits — fileCandidates, keepTerm, dismissTerm, updateTerm, addTerm: each returns the next bible
+//   shapeCopies — stored terms that copy a Shape word (npm run terms:scan lists them, --drop removes them)
+//   pure edits — keepTerm, dismissTerm, updateTerm, addTerm, dropTerms: each returns the next bible
 //   legendOf, hideOnPage — a page hides terms from its own legend (page.legendHide); they stay terms everywhere else
 // Relative imports only (the CLI uses this).
 
@@ -86,10 +87,30 @@ export function pageTexts(page: DesignPage, bible: Bible | null | undefined, kno
 export const pageUsesTerm = (page: DesignPage, id: string) =>
   ((page.elements ?? []) as VElement[]).some((e) => (e.type === 'text' && !!e.bind && 'term' in e.bind && e.bind.term === id) || (e.type === 'asset' && e.term === id));
 
-// The terms a page uses, in the bible's order: its legend. New terms included (the box marks them)
+// The Shape's kinds and things as terms: the word its title, the plain words its summary, its icon (a thing's own or
+// its kind's). Left out: one a stored term already spells (that bible wasn't cleaned up yet: the stored one wins) or a
+// word the user dismissed (notTerms)
+export function shapeTerms(bible: Bible | null | undefined): Term[] {
+  const known = new Set<string>([...(bible?.terms ?? []).flatMap((t) => spellings(t).map(termKey)), ...(bible?.notTerms ?? []).map(termKey)]);
+  const kindIcon = new Map((bible?.kinds ?? []).map((k) => [k.id, k.icon]));
+  const out: Term[] = [];
+  for (const k of [...(bible?.kinds ?? []), ...(bible?.things ?? [])]) {
+    const key = termKey(k.title);
+    if (known.has(key)) continue;
+    known.add(key);
+    const icon = k.icon ?? ('of' in k ? kindIcon.get(k.of) : undefined);
+    out.push({ id: k.id, word: k.title, plain: k.summary ?? '', ...(icon ? { icon } : {}), from: 'shape' });
+  }
+  return out;
+}
+
+// Every term: bible.json's, then the Shape's
+export const allTerms = (bible: Bible | null | undefined): Term[] => [...(bible?.terms ?? []), ...shapeTerms(bible)];
+
+// The terms a page uses, stored ones first, then the Shape's: its legend. New terms included (the box marks them)
 export function termsOnPage(page: DesignPage, bible: Bible | null | undefined, knowledge?: KnowledgeIndex | null): Term[] {
   const text = pageTexts(page, bible, knowledge).join('\n');
-  return (bible?.terms ?? []).filter((t) => usesTerm(text, t));
+  return allTerms(bible).filter((t) => usesTerm(text, t));
 }
 
 // The page's legend split: the terms it uses that show, and those it hides (page.legendHide)
@@ -107,7 +128,12 @@ export function hideOnPage(page: DesignPage, id: string, hidden: boolean): Desig
   return next.length ? { ...p, legendHide: next } : p;
 }
 
-export const termIcon = (bible: Bible | null | undefined, id: string) => bible?.terms?.find((t) => t.id === id)?.icon;
+// A term's icon by id: a stored term's, else the kind's or thing's (its own or its kind's)
+export const termIcon = (bible: Bible | null | undefined, id: string) => bible?.terms?.find((t) => t.id === id)?.icon ?? shapeIcon(bible, id);
+function shapeIcon(bible: Bible | null | undefined, id: string) {
+  const k = [...(bible?.kinds ?? []), ...(bible?.things ?? [])].find((x) => x.id === id);
+  return k?.icon ?? (k && 'of' in k ? bible?.kinds?.find((x) => x.id === k.of)?.icon : undefined);
+}
 
 // A term without an icon shows a badge with these: the first letters of its first two words
 export function initials(word: string): string {
@@ -115,24 +141,25 @@ export function initials(word: string): string {
   return (ws.length > 1 ? ws[0][0] + ws[1][0] : (ws[0] ?? '?').slice(0, 2)).toUpperCase();
 }
 
-// ── candidates ──
+// ── copies ──
 
-export interface Candidate { word: string; key: string; pages: string[]; icon?: string; from?: 'shape' }
+// The kind or thing a word names, if it's a Shape word (any case, plural folded): a stored term may not take it as its
+// word or another spelling, or it would hide the Shape's own (the Legend box refuses; design:check warns)
+export function shapeWordOf(bible: Bible | null | undefined, word: string): string | undefined {
+  const key = termKey(word);
+  return [...(bible?.kinds ?? []), ...(bible?.things ?? [])].find((k) => termKey(k.title) === key)?.id;
+}
 
-// The Shape's kinds and things that aren't terms yet (any spelling) or were dismissed: the project's own words. Other
-// words a page uses come in only by hand (addTerm), so the Glossary stays the size of the Shape plus what the user adds.
-// Each comes with the pages that use its whole name and its icon (a thing's: its own or its kind's).
-export function findCandidates(pages: { id: string; texts: string[] }[], bible: Bible): Candidate[] {
-  const known = new Set<string>([...(bible.terms ?? []).flatMap((t) => spellings(t).map(termKey)), ...(bible.notTerms ?? []).map(termKey)]);
-  const out: Candidate[] = [];
-  const kindIcon = new Map((bible.kinds ?? []).map((k) => [k.id, k.icon]));
-  for (const k of [...(bible.kinds ?? []), ...(bible.things ?? [])]) {
-    const key = termKey(k.title);
-    if (known.has(key)) continue;
-    known.add(key);
-    const icon = k.icon ?? ('of' in k ? kindIcon.get(k.of) : undefined);
-    const on = pages.filter((p) => p.texts.some((t) => usesSpelling(t, k.title))).map((p) => p.id).sort();
-    out.push({ word: k.title, key, pages: on, icon, from: 'shape' });
+// Stored terms whose word is a Shape word: from before the Shape's words were read straight from it. Only the word
+// counts: a term that merely has a Shape word among its other spellings is a term of its own, never dropped. `drawnBy`:
+// the pages that draw one by its id (a bound word or icon) when the Shape word has another id, so removing it would blank them
+export interface ShapeCopy { term: Term; of: string; drawnBy: string[] }
+export function shapeCopies(bible: Bible, pages: { id: string; page: DesignPage }[] = []): ShapeCopy[] {
+  const out: ShapeCopy[] = [];
+  for (const t of bible.terms ?? []) {
+    const of = shapeWordOf(bible, t.word);
+    if (!of) continue;
+    out.push({ term: t, of, drawnBy: of === t.id ? [] : pages.filter((p) => pageUsesTerm(p.page, t.id)).map((p) => p.id).sort() });
   }
   return out;
 }
@@ -141,25 +168,15 @@ export function findCandidates(pages: { id: string; texts: string[] }[], bible: 
 
 const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'term';
 function freeId(bible: Bible, word: string) {
-  const ids = new Set((bible.terms ?? []).map((t) => t.id));
+  const ids = new Set([...(bible.terms ?? []), ...(bible.kinds ?? []), ...(bible.things ?? [])].map((t) => t.id));   // kinds and things are terms too
   const base = slugOf(word);
   let id = base, n = 2;
   while (ids.has(id)) id = `${base}-${n++}`;
   return id;
 }
 
-// The candidates filed as new terms (their icon, if the Shape gave one); words already terms or dismissed are skipped
-export function fileCandidates(bible: Bible, cands: Candidate[]): Bible {
-  let next = bible;
-  const known = new Set([...(bible.terms ?? []).flatMap((t) => spellings(t).map(termKey)), ...(bible.notTerms ?? []).map(termKey)]);
-  for (const c of cands) {
-    if (known.has(c.key)) continue;
-    known.add(c.key);
-    const t: Term = { id: freeId(next, c.word), word: c.word, plain: '', state: 'new', ...(c.icon ? { icon: c.icon } : {}) };
-    next = { ...next, terms: [...(next.terms ?? []), t] };
-  }
-  return next;
-}
+// The bible without these stored terms
+export const dropTerms = (bible: Bible, ids: string[]): Bible => ({ ...bible, terms: (bible.terms ?? []).filter((t) => !ids.includes(t.id)) });
 
 export const updateTerm = (bible: Bible, id: string, patch: Partial<Omit<Term, 'id'>>): Bible => ({
   ...bible,
@@ -173,7 +190,7 @@ export const updateTerm = (bible: Bible, id: string, patch: Partial<Omit<Term, '
 
 export const keepTerm = (bible: Bible, id: string) => updateTerm(bible, id, { state: undefined });
 
-// Off the list, and its word (every spelling) never suggested again
+// Off the list, and its word (every spelling) on the dismissed list: a Shape word with it shows in no legend either
 export function dismissTerm(bible: Bible, id: string): Bible {
   const t = bible.terms?.find((x) => x.id === id);
   if (!t) return bible;

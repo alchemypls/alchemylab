@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addTerm, dismissTerm, fileCandidates, findCandidates, hideOnPage, initials, keepTerm, legendOf, pageTexts, pageUsesTerm, termKey, termsOnPage, usesTerm } from './terms';
-import { writeBound } from './bind';
+import { addTerm, allTerms, dismissTerm, dropTerms, hideOnPage, initials, keepTerm, legendOf, pageTexts, pageUsesTerm, shapeCopies, shapeWordOf, termIcon, termKey, termsOnPage, usesTerm } from './terms';
+import { boundText, bindMissing, writeBound } from './bind';
 import { validateBible, validatePage } from './validate';
 import type { Bible, DesignPage, Term } from './types';
 
@@ -88,29 +88,56 @@ describe('a page that draws a term', () => {
   });
 });
 
-describe('candidates', () => {
-  const pages = [
-    { id: 'a', texts: ['The checksum of each raw file', 'PROJECT PLAN'] },
-    { id: 'b', texts: ['A raw file has a checksum'] },
-    { id: 'c', texts: ['raw files are deleted; checksums stay'] },
-  ];
-  const shape = (extra: Partial<Bible> = {}) => bible([], { kinds: [{ id: 'file', title: 'raw file', status: 'decided', summary: '', icon: 'i-file' }], things: [{ id: 'fx', title: 'test dataset', of: 'file', status: 'decided', summary: '' }], ...extra });
-  it('only the Shape\'s kinds and things, with their pages and icon (a thing takes its kind\'s); words on many pages are not offered', () => {
-    const c = findCandidates(pages, shape());
-    expect(c.map((x) => [x.word, x.pages, x.icon, x.from])).toEqual([['raw file', ['a', 'b', 'c'], 'i-file', 'shape'], ['test dataset', [], 'i-file', 'shape']]);
-    expect(findCandidates(pages, bible())).toEqual([]);   // "checksum" is on every page, but isn't in the Shape
+describe('the Shape\'s words are terms, read from the Shape', () => {
+  const shape = (terms: Term[] = [], extra: Partial<Bible> = {}) => bible(terms, {
+    kinds: [{ id: 'file', title: 'raw file', status: 'decided', summary: 'The file as downloaded.', icon: 'i-file' }],
+    things: [{ id: 'fx', title: 'test dataset', of: 'file', status: 'decided', summary: 'Rows the tests run on.' }], ...extra });
+  it('a page that uses one lists it, with the title, the summary as plain words and the icon (a thing takes its kind\'s)', () => {
+    const b = shape([{ id: 'checksum', word: 'checksum', plain: 'A fingerprint.' }]);
+    expect(termsOnPage(page('Each raw file has a checksum'), b).map((t) => [t.id, t.word, t.plain, t.icon, t.from]))
+      .toEqual([['checksum', 'checksum', 'A fingerprint.', undefined, undefined], ['file', 'raw file', 'The file as downloaded.', 'i-file', 'shape']]);
+    expect(termsOnPage(page('nothing here'), b)).toEqual([]);   // not used: not listed
+    expect(allTerms(b).find((t) => t.id === 'fx')?.icon).toBe('i-file');
+    expect(b.terms).toHaveLength(1);   // nothing copied
   });
-  it('filed as new terms, once; kept and dismissed', () => {
-    let b = fileCandidates(shape(), findCandidates(pages, shape()));
-    b = fileCandidates(b, findCandidates(pages, b));
-    expect(b.terms!.map((t) => [t.id, t.state])).toEqual([['raw-file', 'new'], ['test-dataset', 'new']]);
-    b = keepTerm(b, 'raw-file');
+  it('a stored copy of the word wins until it is dropped; a dismissed word stays out', () => {
+    const copy: Term = { id: 'raw', word: 'raw files', plain: 'Short line.' };
+    const b = shape([copy]);
+    expect(allTerms(b).map((t) => t.id)).toEqual(['raw', 'fx']);
+    expect(allTerms(shape([], { notTerms: ['test dataset'] })).map((t) => t.id)).toEqual(['file']);
+    const drawn = page(); drawn.elements!.push({ id: 'b', type: 'text', x: 0, y: 0, w: 100, h: 30, text: '', bind: { term: 'raw', field: 'plain' } } as never);
+    expect(shapeCopies(b, [{ id: 'glossary', page: drawn }])).toEqual([{ term: copy, of: 'file', drawnBy: ['glossary'] }]);
+    expect(shapeCopies(shape([{ id: 'file', word: 'raw file', plain: '' }]), [{ id: 'glossary', page: drawn }])[0].drawnBy).toEqual([]);   // same id: still resolves
+    expect(allTerms(dropTerms(b, ['raw'])).map((t) => t.id)).toEqual(['file', 'fx']);
+  });
+  it('a term that only has a Shape word among its other spellings is its own, never listed to drop', () => {
+    const own: Term = { id: 'session', word: 'game session', plain: 'One sitting.', also: ['raw file'] };
+    expect(shapeCopies(shape([own]))).toEqual([]);
+    expect(validateBible(shape([own])).warnings).toEqual([expect.stringContaining('.also: a spelling the Shape has')]);
+    expect(shapeWordOf(shape(), 'Raw Files')).toBe('file');
+    expect(shapeWordOf(shape(), 'checksum')).toBeUndefined();
+  });
+  it('bound text and icons by a Shape id read the Shape, and an edit writes it there', () => {
+    const b = shape();
+    expect(boundText({ term: 'file', field: 'plain' }, b)).toBe('The file as downloaded.');
+    expect(bindMissing({ term: 'fx', field: 'word' }, b)).toBeNull();
+    expect(termIcon(b, 'fx')).toBe('i-file');
+    expect(writeBound({ term: 'fx', field: 'plain' }, 'Made-up rows.', b)?.things![0].summary).toBe('Made-up rows.');
+    expect(writeBound({ term: 'file', field: 'word' }, 'download', b)?.kinds![0].title).toBe('download');
+    expect(addTerm(b, 'file').id).toBe('file-2');   // a new term never takes a Shape id
+  });
+  it('kept and dismissed', () => {
+    let b = bible([{ id: 'row', word: 'row', plain: '', state: 'new' }]);
+    b = keepTerm(b, 'row');
     expect(b.terms![0].state).toBeUndefined();
-    b = dismissTerm(b, 'test-dataset');
-    expect(b.notTerms).toEqual(['test dataset']);
-    expect(findCandidates(pages, b)).toEqual([]);
-    expect(addTerm(b, 'test datasets').bible.notTerms).toEqual([]);   // made by hand: no longer dismissed
+    b = dismissTerm(b, 'row');
+    expect(b.notTerms).toEqual(['row']);
+    expect(addTerm(b, 'rows').bible.notTerms).toEqual([]);   // made by hand: no longer dismissed
     expect(validateBible(b).errors).toEqual([]);
+  });
+  it('a stored copy of a Shape word is warned about', () => {
+    expect(validateBible(shape([{ id: 'raw', word: 'raw files', plain: '' }])).warnings).toEqual([expect.stringContaining('copies a word the Shape has')]);
+    expect(validateBible(shape([{ id: 'checksum', word: 'checksum', plain: '' }])).warnings).toEqual([]);
   });
 });
 
