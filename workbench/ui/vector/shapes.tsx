@@ -38,18 +38,41 @@ export function TraceImage({ t }: { t: TraceBox }) {
   return <image href={t.url} x={t.x} y={t.y} width={t.w} height={t.h} opacity={t.opacity} preserveAspectRatio="none" pointerEvents="none" />;
 }
 
-export function Element({ el, all, bible, bibleId, editing, onOpen, inlineEdit }: {
+// noBadge: its link arrow is drawn by LinkBadges, after every element (VectorArtboard), so a nearer piece can't cover it
+export function Element({ el, all, bible, bibleId, editing, onOpen, inlineEdit, noBadge }: {
   el: VElement; all: VElement[]; bible: Bible | null; bibleId: string; editing: boolean;
   onOpen: (pageId: string) => void;
   inlineEdit?: InlineEdit;
+  noBadge?: boolean;
 }) {
   const link = editing ? undefined : linkTarget(el.link, bible);   // a topic without a page yet isn't clickable
   return (
     <g data-el={el.id} data-link={link} opacity={el.opacity} transform={rotateTransform(el, all)} className={link ? 'vlink' : undefined} onClick={link ? () => onOpen(link) : undefined}>
       {link && <title>{`Open ${link}`}</title>}
       <Filtered el={el}><Erased el={el} all={all}><Shape el={el} all={all} bible={bible} bibleId={bibleId} solid={editing || !!link} linked={!!link} inlineEdit={inlineEdit} /></Erased></Filtered>
-      {link && (el.type === 'asset' || el.type === 'image') && <LinkBadge {...linkBadge(el)} />}
+      {link && !noBadge && hasBadge(el) && <LinkBadge {...linkBadge(el)} />}
     </g>
+  );
+}
+const hasBadge = (el: VElement): el is Extract<VElement, { type: 'asset' | 'image' }> => el.type === 'asset' || el.type === 'image';
+
+// The link arrows of the elements given (in draw order), drawn over all of them: each turned and faded as its element,
+// and a click on it opens the link, as a click on the element does
+export function LinkBadges({ els, all, bible, editing, onOpen }: { els: VElement[]; all: VElement[]; bible: Bible | null; editing: boolean; onOpen: (pageId: string) => void }) {
+  if (editing) return null;
+  return (
+    <>
+      {els.map((el) => {
+        const link = hasBadge(el) ? linkTarget(el.link, bible) : undefined;
+        if (!link || !hasBadge(el)) return null;
+        return (
+          <g key={el.id} data-badge={el.id} opacity={el.opacity} transform={rotateTransform(el, all)} className="vlink" onClick={() => onOpen(link)}>
+            <title>{`Open ${link}`}</title>
+            <LinkBadge {...linkBadge(el)} />
+          </g>
+        );
+      })}
+    </>
   );
 }
 

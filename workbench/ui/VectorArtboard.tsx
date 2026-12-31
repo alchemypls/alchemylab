@@ -12,7 +12,7 @@ import { ACCENT, PAPER } from './DesignArtboard';
 import { SheetMenu } from './SheetMenu';
 import { toPoints, type PagePen, type VectorEdit } from './vector/gesture';
 import { Crowded, Footprints, Preview, Selection } from './vector/overlays';
-import { Bound, Element, GridLines, TraceImage } from './vector/shapes';
+import { Bound, Element, GridLines, LinkBadges, TraceImage } from './vector/shapes';
 import { useGestures } from './vector/useGestures';
 
 // Counts the page fonts arriving: text measured before its font loaded measured the fallback's widths, so the fit
@@ -127,9 +127,9 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
   const editRef = useRef(edit); editRef.current = edit;
   const openRef = useRef(onOpen); openRef.current = onOpen;
   const layers = page.layers;
-  const drawn = useMemo(() => drawOrder(els, layersOf({ layers })).map((el) => (
+  const drawn = useMemo(() => { const order = drawOrder(els, layersOf({ layers })); return <>{order.map((el) => (
     <Element
-      key={el.id} el={el} all={els} bible={bible} bibleId={bibleId} editing={editable}
+      key={el.id} el={el} all={els} bible={bible} bibleId={bibleId} editing={editable} noBadge
       onOpen={(id) => openRef.current(id)}
       inlineEdit={editingText === el.id && el.type === 'text' ? (el.bind ? {
         value: boundDraft?.id === el.id ? boundDraft.text : boundText(el.bind, bible, boundRef.current.knowledge) ?? '',
@@ -145,7 +145,7 @@ const Artboard = memo(function Artboard({ page, bible, bibleId, onOpen, onFit, e
         onDone: () => setEditingText(null),
       }) : undefined}
     />
-  )), [els, layers, bible, bibleId, editable, editingText, boundDraft]); // eslint-disable-line react-hooks/exhaustive-deps -- refs and a state setter
+  ))}<LinkBadges els={order} all={els} bible={bible} editing={editable} onOpen={(id) => openRef.current(id)} /></>; }, [els, layers, bible, bibleId, editable, editingText, boundDraft]); // eslint-disable-line react-hooks/exhaustive-deps -- refs and a state setter
 
   const line = 1.5 / (edit?.scale ?? 1);
   return (
