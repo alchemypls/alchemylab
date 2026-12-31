@@ -15,7 +15,7 @@ The doc has layers:
 
 1. **Overview** (`pages/index.json`): one vector page for the whole project. It doubles as the index: its topics link down.
 2. **Topic one-pagers** (`pages/<topic>.json`): one vector page per topic.
-3. **The full bible**: `bible.json`, each page's `knowledge`, and block pages like `pages/skeleton.json`. It's there
+3. **The full bible**: `bible.json`, each page's `knowledge`, and any block pages. It's there
    for anyone who wants depth, and it's where decisions live. Pages show them; they don't own them.
 
 ## The shape: what agents are bound by
@@ -111,19 +111,24 @@ Goal: every topic in the template gets a status. Breadth, not depth. Target 10�
 
 1. Ask for the spark: one sentence on what this is, plus anything they already know they want.
 2. Immediately write `bible.json` with every template topic (`status: "blank"`, empty summary) and
-   `pages/index.json` as a simple block page with the pitch callout + the `topics` block. Tell them to open the
-   **Ideation** canvas and pick the bible in the top-right panel. If no bible is open yet, it opens the first one.
+   `pages/index.json` as a vector page from the start: the pitch, and each topic as a plain block (a `rect`) with its
+   title, its `status` dot and a `link` to the topic. This page is the overview for good: it grows into the hub
+   (The hub, below), so there is no separate All topics page. Tell them to open the **Ideation** canvas and pick the
+   bible in the top-right panel. If no bible is open yet, it opens the first one.
 3. Go through the template one group at a time, **3–5 topics per turn**. For each topic ask its
    guiding question(s), in plain words. Then reflect back a one-line summary and a proposed status.
    Seed `kinds` with the template's root kinds, and add the things each answer names as kinds under them
    (`status` as the topic's); depth comes in topic sessions.
 4. After they confirm (or correct), update `bible.json` — summaries in the user's words, tightened,
    never embellished.
-5. As Pillars and Core Loop are settled, add them to the index (cards + flow blocks).
-6. End: move that block page to `pages/skeleton.json`, draw the overview as a vector `pages/index.json`: a **hub**
-   (see The hub below) with the pitch, pillars, core loop, and every topic as a linked object or title + `status` dot,
-   check fit, ask for a screenshot, write the log entry, and recommend the first topic for a deep dive
-   (usually whatever the most other topics depend on).
+5. **Once three topics are answered, pick the picture:** offer the hub pictures (The hub, below) and let the user pick
+   one. Then craft the pieces for those three topics. From then on, each time a topic's questions are answered,
+   craft its piece and icon in the same turn and swap its plain block on the overview for the piece, in place (same
+   label, dot and link). Show each new piece in the session.
+6. As Pillars and Core Loop are settled, add them to the overview.
+7. End: the overview is the hub, with the pitch, pillars, core loop, and every topic as a linked piece (or, for a topic
+   not answered yet, its plain block) with its `status` dot. Check fit, ask for a screenshot, write the log entry, and
+   recommend the first topic for a deep dive (usually whatever the most other topics depend on).
 
 ## Mode 2 — Topic session (existing bible)
 
@@ -241,10 +246,14 @@ the detail lives on those sub-pages. The pinball bible's table is the model: its
 - **Offer 1–5 pictures** from the template's own "The hub" list (or ones the project suggests), each in a line: what it
   shows, how the topics map onto it, what it's weak at. Recommend one; the user picks, or mixes two ("factory into
   record shop").
-- **Sketch it first:** a rough page of plain blocks (`pages/hub-sketch.json`), each block and label linked. Show it to
-  the user and wait for their OK on the layout (a separate decision from picking the picture): draw no piece before it.
-  Then draw the pieces in the vault and place them on the hub, and on each topic page's header, so a thing looks the
-  same everywhere.
+- **When:** once three topics are answered in Genesis (sooner and there's too little to choose from).
+- **The overview is the sketch:** its plain linked blocks are the layout. When the picture is picked, move them
+  into its layout and craft the first three topics' pieces right away; show the result.
+- **Grow it a topic at a time:** when a topic's questions are answered, give it a piece and an icon. First look in
+  the vault, every project's included, for ones that already mean the same thing in this picture; reuse those
+  (Icons, below): one from another project is copied under this bible's prefix, never moved or made shared without
+  asking. None: craft them. Put the piece where the topic's block was (same label, dot and link), and on
+  the topic page's header once it has one, so a thing looks the same everywhere.
 - **Use the tools:** planes and solids (`plane`, `roof` with `walls`) for things that stand, kit pieces with states,
   links on pieces. When the picture needs something the tools can't draw, say so and ask before building a new one;
   don't draw around it.
