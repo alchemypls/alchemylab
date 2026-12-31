@@ -68,7 +68,7 @@ export function LinkBadges({ els, all, bible, editing, onOpen }: { els: VElement
         return (
           <g key={el.id} data-badge={el.id} opacity={el.opacity} transform={rotateTransform(el, all)} className="vlink" onClick={() => onOpen(link)}>
             <title>{`Open ${link}`}</title>
-            <LinkBadge {...linkBadge(el)} />
+            <LinkBadge {...linkBadge(el)} hit />
           </g>
         );
       })}
@@ -86,9 +86,10 @@ function LinkGlyph() {
     </svg>
   );
 }
-function LinkBadge({ x, y, r }: { x: number; y: number; r: number }) {
+// hit: it takes the click (drawn on top, LinkBadges), else a click goes through to its piece
+function LinkBadge({ x, y, r, hit }: { x: number; y: number; r: number; hit?: boolean }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${r})`} pointerEvents="none">
+    <g transform={`translate(${x} ${y}) scale(${r})`} pointerEvents={hit ? 'all' : 'none'}>
       <circle r={1} fill={ACCENT} stroke="#fff" strokeWidth={0.18} />
       <path d={LINK_ARROW} fill="none" stroke="#fff" strokeWidth={0.24} strokeLinecap="round" strokeLinejoin="round" />
     </g>

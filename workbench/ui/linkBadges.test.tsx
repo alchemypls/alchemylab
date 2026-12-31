@@ -31,6 +31,7 @@ describe('link arrows', () => {
     const badge = all.findIndex((n) => n.getAttribute('data-badge') === 'far');
     expect(badge).toBeGreaterThan(all.findIndex((n) => n.getAttribute('data-el') === 'near'));
     expect(host.querySelector('[data-el="far"] circle')).toBeNull();   // drawn once, on top
+    expect(all[badge].querySelector('[pointer-events="none"]')).toBeNull();   // and it takes the click, not the piece under it
     await act(async () => { (all[badge] as SVGGElement).dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(onOpen).toHaveBeenCalledWith('a-page');
     act(() => root.unmount());
