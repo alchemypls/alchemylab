@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { KnowledgeIndex } from '@/lib/design/bind';
-import { addTerm, allTerms, dismissTerm, initials, keepTerm, legendOf, updateTerm } from '@/lib/design/terms';
+import { addTerm, allTerms, dismissTerm, initials, keepTerm, legendOf, shapeWordOf, spellings, updateTerm } from '@/lib/design/terms';
 import type { Bible, DesignPage, Term } from '@/lib/design/types';
 import { useVault } from '@/workbench/hooks/useVault';
 import { inProject } from '@/lib/workspace';
@@ -72,7 +72,14 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
   const terms = allTerms(bible);
   const shown = all ? terms : terms.filter((t) => (here.has(t.id) || t.id === open) && !hiddenHere.has(t.id));
   const kept = shown.filter((t) => t.state !== 'new'), fresh = shown.filter((t) => t.state === 'new');
-  const edit = (id: string, patch: Partial<Omit<Term, 'id'>>) => save(updateTerm(bible, id, patch));
+  // A Shape word is a term already: a stored term may not take it as its word or another spelling (it would hide the Shape's)
+  const shapeClash = (words: string[]) => words.find((w) => shapeWordOf(bible, w));
+  const refuseShape = (w: string) => tell(`“${w}” is a word from the Shape: it's a term already, with the Shape's description. Edit it on the Shape.`);
+  const edit = (id: string, patch: Partial<Omit<Term, 'id'>>) => {
+    const clash = shapeClash([...(patch.word ? spellings({ id, word: patch.word, plain: '' }) : []), ...(patch.also ?? [])]);   // "a / b": either half
+    if (clash) { refuseShape(clash); return Promise.resolve(false); }
+    return save(updateTerm(bible, id, patch));
+  };
 
   // Off the list (Remove, or dismissing a new one), unless a page draws it: its bound text would go blank
   const remove = async (t: Term) => {
@@ -89,6 +96,8 @@ export function LegendBox({ bible, bibleId, pageId, page, knowledge, pages, save
   const add = async () => {
     const word = await askText('A new term', { ok: 'Add' });
     if (!word?.trim()) return;
+    const clash = shapeClash(spellings({ id: '', word: word.trim(), plain: '' }));
+    if (clash) return refuseShape(clash);
     const r = addTerm(bible, word.trim());
     save(r.bible); setOpen(r.id);
   };

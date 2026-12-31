@@ -9,8 +9,7 @@ import { ASSET_KINDS, FOOTPRINT_MAX, PARTS, type AssetKind, type BlockPart } fro
 import { checkStructure } from './structure';
 import { checkBind, type TextBind } from './bind';
 import { validateLayers } from './layers';
-import { spellings, termKey } from './terms';
-import type { Term } from './types';
+import { termKey } from './terms';
 
 export interface Issues { errors: string[]; warnings: string[] }
 
@@ -302,8 +301,6 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
 }
 
 // The term kit (lib/design/terms.ts): each term an id, a word and its plain words; spellings a list; an icon in the vault
-const strArrOrNone = (v: unknown) => v === undefined || strArr(v);
-
 function checkTerms(raw: Obj, errors: string[], warnings: string[], ctx?: BibleContext) {
   if (raw.notTerms !== undefined && !strArr(raw.notTerms)) errors.push('notTerms: string[] (dismissed words)');
   if (raw.terms === undefined) return;
@@ -326,8 +323,10 @@ function checkTerms(raw: Obj, errors: string[], warnings: string[], ctx?: BibleC
     if (t.state !== undefined && t.state !== 'new') errors.push(`${name}.state: "new" or unset (kept)`);
     if (isStr(t.page) && ctx && !ctx.pages.includes(t.page) && !(ctx.topics ?? []).includes(t.page)) warnings.push(`${name}.page: no page or topic "${t.page}"`);
     iconOf(t, name, ctx, errors, warnings);
-    if (isStr(t.word) && strArrOrNone(t.also) && spellings(t as unknown as Term).some((w) => shapeWords.has(termKey(w))))
+    if (isStr(t.word) && shapeWords.has(termKey(t.word)))
       warnings.push(`${name}: copies a word the Shape has (its kinds and things are terms already): npm run terms:scan -- <bible> --drop`);
+    else if (strArr(t.also) && t.also.some((w) => shapeWords.has(termKey(w))))
+      warnings.push(`${name}.also: a spelling the Shape has, which hides the Shape's own word: take it out of the other spellings`);
   });
 }
 

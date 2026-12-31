@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addTerm, allTerms, dismissTerm, dropTerms, hideOnPage, initials, keepTerm, legendOf, pageTexts, pageUsesTerm, shapeCopies, termIcon, termKey, termsOnPage, usesTerm } from './terms';
+import { addTerm, allTerms, dismissTerm, dropTerms, hideOnPage, initials, keepTerm, legendOf, pageTexts, pageUsesTerm, shapeCopies, shapeWordOf, termIcon, termKey, termsOnPage, usesTerm } from './terms';
 import { boundText, bindMissing, writeBound } from './bind';
 import { validateBible, validatePage } from './validate';
 import type { Bible, DesignPage, Term } from './types';
@@ -109,6 +109,13 @@ describe('the Shape\'s words are terms, read from the Shape', () => {
     expect(shapeCopies(b, [{ id: 'glossary', page: drawn }])).toEqual([{ term: copy, of: 'file', drawnBy: ['glossary'] }]);
     expect(shapeCopies(shape([{ id: 'file', word: 'raw file', plain: '' }]), [{ id: 'glossary', page: drawn }])[0].drawnBy).toEqual([]);   // same id: still resolves
     expect(allTerms(dropTerms(b, ['raw'])).map((t) => t.id)).toEqual(['file', 'fx']);
+  });
+  it('a term that only has a Shape word among its other spellings is its own, never listed to drop', () => {
+    const own: Term = { id: 'session', word: 'game session', plain: 'One sitting.', also: ['raw file'] };
+    expect(shapeCopies(shape([own]))).toEqual([]);
+    expect(validateBible(shape([own])).warnings).toEqual([expect.stringContaining('.also: a spelling the Shape has')]);
+    expect(shapeWordOf(shape(), 'Raw Files')).toBe('file');
+    expect(shapeWordOf(shape(), 'checksum')).toBeUndefined();
   });
   it('bound text and icons by a Shape id read the Shape, and an edit writes it there', () => {
     const b = shape();

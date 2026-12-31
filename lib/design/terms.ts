@@ -143,14 +143,21 @@ export function initials(word: string): string {
 
 // ── copies ──
 
-// Stored terms that spell a Shape word: from before the Shape's words were read straight from it. `drawnBy`: the
-// pages that draw one by its id (a bound word or icon) when the Shape word has another id, so removing it would blank them
+// The kind or thing a word names, if it's a Shape word (any case, plural folded): a stored term may not take it as its
+// word or another spelling, or it would hide the Shape's own (the Legend box refuses; design:check warns)
+export function shapeWordOf(bible: Bible | null | undefined, word: string): string | undefined {
+  const key = termKey(word);
+  return [...(bible?.kinds ?? []), ...(bible?.things ?? [])].find((k) => termKey(k.title) === key)?.id;
+}
+
+// Stored terms whose word is a Shape word: from before the Shape's words were read straight from it. Only the word
+// counts: a term that merely has a Shape word among its other spellings is a term of its own, never dropped. `drawnBy`:
+// the pages that draw one by its id (a bound word or icon) when the Shape word has another id, so removing it would blank them
 export interface ShapeCopy { term: Term; of: string; drawnBy: string[] }
 export function shapeCopies(bible: Bible, pages: { id: string; page: DesignPage }[] = []): ShapeCopy[] {
-  const byKey = new Map([...(bible.kinds ?? []), ...(bible.things ?? [])].map((k) => [termKey(k.title), k.id]));
   const out: ShapeCopy[] = [];
   for (const t of bible.terms ?? []) {
-    const of = spellings(t).map((s) => byKey.get(termKey(s))).find(Boolean);
+    const of = shapeWordOf(bible, t.word);
     if (!of) continue;
     out.push({ term: t, of, drawnBy: of === t.id ? [] : pages.filter((p) => pageUsesTerm(p.page, t.id)).map((p) => p.id).sort() });
   }
