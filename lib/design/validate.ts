@@ -3,7 +3,7 @@
 // errors = the renderer would break or the data is wrong; warnings = dangling references, likely mistakes.
 
 import { checkFx } from './fx';
-import { ARTBOARD, BIBLE_TEMPLATES, GRID_COLUMNS, SLUG, type BlockType, type KnowledgeKind, type TopicStatus } from './types';
+import { ARTBOARD, BIBLE_TEMPLATES, GRID_COLUMNS, PHASES, SLUG, type BlockType, type Phase, type KnowledgeKind, type TopicStatus } from './types';
 import { outOfBounds, overlaps, PLANAR, ROTATABLE, visualBounds, type VElement, type VType } from './vector';
 import { ASSET_KINDS, FOOTPRINT_MAX, PARTS, type AssetKind, type BlockPart } from './vault';
 import { checkStructure } from './structure';
@@ -18,7 +18,8 @@ export interface Issues { errors: string[]; warnings: string[] }
 // A term id a page may name: a stored term, or a kind or thing (the Shape's words are terms: lib/design/terms.ts)
 const knownTerm = (ctx: BibleContext, id: string) => !!ctx.terms?.includes(id) || !!ctx.kinds?.includes(id);
 
-export interface BibleContext { pages: string[]; assets: string[]; topics?: string[]; vault?: string[]; kinds?: string[]; links?: string[]; terms?: string[]; knowledge?: Record<string, string[]> }
+// phased: the bible has a firstVersion, so every guard, kind and thing should say its phase
+export interface BibleContext { phased?: boolean; pages: string[]; assets: string[]; topics?: string[]; vault?: string[]; kinds?: string[]; links?: string[]; terms?: string[]; knowledge?: Record<string, string[]> }
 
 const STATUSES: TopicStatus[] = ['blank', 'hypothesis', 'decided'];
 const KINDS: KnowledgeKind[] = ['decision', 'hypothesis', 'question', 'evidence'];
@@ -73,6 +74,7 @@ export function validatePage(raw: unknown, ctx?: BibleContext): Issues {
       }
       if (k.guard !== undefined && typeof k.guard !== 'boolean') errors.push(`${at}.guard: boolean`);
       if (k.guard && k.kind !== 'decision' && k.kind !== 'hypothesis') errors.push(`${at}.guard: only a decision or hypothesis can be a guard`);
+      phaseOf(k, at, errors, warnings, !!(ctx?.phased && k.guard), 'guard');
     });
   }
 
@@ -295,6 +297,7 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
     }
   });
   if (ctx && !ctx.pages.includes('index')) warnings.push('no pages/index.json yet');
+  if (raw.firstVersion !== undefined && !isStr(raw.firstVersion)) errors.push('firstVersion: string (what the first version builds)');
   checkShape(raw, ids, errors, warnings, ctx);
   checkTerms(raw, errors, warnings, ctx);
   return { errors, warnings };
@@ -336,6 +339,12 @@ function stageOf(o: Obj, name: string, errors: string[]) {
 }
 
 // A topic's, kind's or thing's icon: a vault asset id (warned, as a page's placed asset is, when the vault doesn't have it)
+// A phase: 'first' or 'later'. Once a bible says what its first version is, one left unset is listed under the first
+// version by the hand-off, so a missed mark never drops a rule: warned, so it gets a mark.
+function phaseOf(o: Obj, name: string, errors: string[], warnings: string[], wanted: boolean, what: string) {
+  if (o.phase !== undefined && !PHASES.includes(o.phase as Phase)) errors.push(`${name}.phase: one of ${PHASES.join(' | ')}`);
+  else if (o.phase === undefined && wanted) warnings.push(`${name}: a ${what} with no phase (first | later); the hand-off lists it under the first version`);
+}
 function iconOf(o: Obj, name: string, ctx: BibleContext | undefined, errors: string[], warnings: string[]) {
   if (o.icon === undefined) return;
   if (!isStr(o.icon) || !SLUG.test(o.icon)) errors.push(`${name}.icon: a vault asset id`);
@@ -364,6 +373,7 @@ function checkShape(raw: Obj, topics: Set<string>, errors: string[], warnings: s
       if (k.topic !== undefined && (!isStr(k.topic) || !topics.has(k.topic))) warnings.push(`${name}.topic: no topic "${String(k.topic)}"`);
       iconOf(k, name, ctx, errors, warnings);
       stageOf(k, name, errors);
+      phaseOf(k, name, errors, warnings, isStr(raw.firstVersion), field === 'kinds' ? 'kind' : 'thing');
     });
   };
   entries('kinds', kinds);

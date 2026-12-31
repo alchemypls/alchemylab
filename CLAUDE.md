@@ -78,8 +78,8 @@ scripts/
                        embedded; eraser masks shrunk to their content first (a full-size mask makes Chrome rasterize). Block pages are left out; which pages go in, and the links cut handing off,
                        are export-pages.ts (Guards only when the shape script drew it; the Glossary, a page bound to the terms, always; a link read as the canvas reads it)
   bible-handoff.tsx  — `npm run bible:handoff -- <bible>`: the finished bible packed to hand over, design/<bible>/handoff/ (replaced whole):
-                       the PDF (bible:export --handoff: overview + topic pages + the Glossary, no as-is or Gaps), AGENT.md (start here: which site commit it was
-                       surveyed at / handed off at, the order of work, the way back), stamp.json (the same, as data), briefs.md (every topic's
+                       the PDF (bible:export --handoff: overview + topic pages + the Glossary, no as-is or Gaps), AGENT.md (start here: what the first version builds when bible.json has `firstVersion`, its guards and kinds, the rest under "Later: don't build" by `phase`; which site commit it was
+                       surveyed at / handed off at, the order of work, the way back: the site's .alchemy/<bible>/, or Ada on the board when no repo is named; scripts/handoff-agent.ts), stamp.json (the same, as data), briefs.md (every topic's
                        decisions, leanings, questions and agent brief, flattened; a page shared by topics written once), and from projects/<bible>.json:
                        tokens/ (the theme's `ship` tokens as the site's own @theme, the mockup-only rest apart), components/<id>/ (recipe, a preview
                        page), behaviors/*.js (reference), mockup/ (each page as HTML, links between them relinked: for the look only)

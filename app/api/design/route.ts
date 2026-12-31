@@ -69,6 +69,7 @@ async function context(dir: string): Promise<BibleContext> {
     topics: Array.isArray(bible?.topics) ? ids(bible.topics) : undefined,
     kinds:  [...ids(bible?.kinds), ...ids(bible?.things)],
     terms:  ids(bible?.terms),
+    phased: typeof bible?.firstVersion === 'string',
     vault:  (await names(path.join(process.cwd(), 'vault', 'assets'))).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)),
   };
 }

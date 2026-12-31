@@ -279,6 +279,12 @@ pending edits first; with a shape (kinds), the hand-off also writes `shape.json`
 doesn't reach `briefs.md`: put it in the page's knowledge. Give the project theme the site's real token names and list
 them in `theme.ship`, or every hand-off needs translating. The folder isn't committed.
 
+**First version and later.** When the build starts smaller than the whole design, write what the first version builds in
+`bible.json` `firstVersion` (one paragraph, the user's scope) and mark every guard, kind and thing `phase: "first"` or
+`"later"` (ask the user where it isn't clear). AGENT.md then opens with the first version, lists only its guards and kinds,
+and puts the rest under **Later: don't build**. One left unmarked counts as first (design:check warns on it).
+A bible that names no repo (`source`, or `sources.local.json`) tells the builder to send questions to Ada on the board, not to `.alchemy/`.
+
 The builder writes back in the site's repo, `.alchemy/<bible>/`: `apply.md` (the apply log) and `feedback.json` (its
 leanings, questions and facts). **take in** shows a dot when there's something there not taken in yet (amber), or the site only moved (grey).
 `npm run -s bible:intake -- <bible>` (or **take in**) brings them into `log.md` and the
