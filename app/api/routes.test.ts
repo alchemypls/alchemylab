@@ -94,6 +94,30 @@ describe('projects (bibles) made and deleted from the picker', () => {
   });
 });
 
+describe('a page deleted on Ideation', () => {
+  it('names what still uses it first, then moves it to design/.trash, never erases it; the overview stays', async () => {
+    await call(design.PUT, '/api/design?bible=pg&new=1', 'PUT', { ...BIBLE, topics: [{ id: 'map', title: 'Map', group: 'G', status: 'blank', summary: '', page: 'old' }] });
+    await call(design.PUT, '/api/design?bible=pg&page=index', 'PUT', { ...PAGE, elements: [{ id: 'l', type: 'text', x: 0, y: 0, w: 100, h: 20, text: 'Map', link: 'map' }] });
+    await call(design.PUT, '/api/design?bible=pg&page=old', 'PUT', { ...PAGE, title: 'Old map' });
+    await call(design.PUT, '/api/design?bible=pg&page=notes', 'PUT', { title: 'Notes', blocks: [{ id: 'b', type: 'links', items: [{ page: 'loose', label: 'Loose' }] }] });
+    await call(design.PUT, '/api/design?bible=pg&page=loose', 'PUT', { ...PAGE, title: 'Loose' });
+    const block = await call(design.DELETE, '/api/design?bible=pg&page=loose', 'DELETE');   // only a block page's links block points at it
+    expect(block.status).toBe(409);
+    expect(await block.json()).toMatchObject({ topics: [], linkedFrom: ['Notes'] });
+    expect((await call(design.DELETE, '/api/design?bible=pg&page=index', 'DELETE')).status).toBe(400);
+    expect((await call(design.DELETE, '/api/design?bible=pg&page=..%2Fbible', 'DELETE')).status).toBe(400);
+    expect((await call(design.DELETE, '/api/design?bible=pg&page=none', 'DELETE')).status).toBe(404);
+    const used = await call(design.DELETE, '/api/design?bible=pg&page=old', 'DELETE');
+    expect(used.status).toBe(409);
+    expect(await used.json()).toMatchObject({ topics: ['Map'], linkedFrom: ['Overview'] });   // a link naming the topic opens its page
+    const r = await call(design.DELETE, '/api/design?bible=pg&page=old&force=1', 'DELETE');
+    expect(r.status).toBe(200);
+    expect(existsSync(path.join(tmp, 'design/pg/pages/old.json'))).toBe(false);
+    expect(onDisk((await r.json()).movedTo).title).toBe('Old map');
+    expect(existsSync(path.join(tmp, 'design/pg/pages/index.json'))).toBe(true);
+  });
+});
+
 describe('the vault', () => {
   it("never overwrites with a 'new' piece, and won't delete one a page uses unless forced", async () => {
     expect((await call(vault.PUT, '/api/vault?asset=post&new=1', 'PUT', ASSET)).status).toBe(200);

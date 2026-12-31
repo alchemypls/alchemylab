@@ -49,7 +49,7 @@ One canvas, one job (`lib/scenes.ts`, grid: Ideation | Fab over Live | Web). Eve
 ```
 app/
   page.tsx          — root: the active canvas (slide transition), CanvasPanel, SceneNavigator, FileVault; starts project sync
-  api/design/route.ts       — design bible files (design/<bible>/): list, bible.json, pages, assets, &knowledge=1 (every page's knowledge, for bound text); &terms=1 (new-word candidates); PUT writes (validated, x-base-mtime → 409 on conflict; &new=1 → 409 if it exists); DELETE a bible moves its folder to design/.trash/
+  api/design/route.ts       — design bible files (design/<bible>/): list, bible.json, pages, assets, &knowledge=1 (every page's knowledge, for bound text); &terms=1 (new-word candidates); PUT writes (validated, x-base-mtime → 409 on conflict; &new=1 → 409 if it exists); DELETE a bible moves its folder to design/.trash/; DELETE &page= moves one page there (409 + the topic and pages still pointing at it unless &force=1; the overview refused): Ideation's "Delete page…" in the page box (a block page: its edit box)
   api/design/watch/route.ts — SSE: one message per changed file under design/ (shared fs.watch)
   api/design/fit/route.ts   — PUT: page fit report (with pageHash) → design/<bible>/.render.json
   api/design/handoff/route.ts — POST: runs bible:handoff for a bible (Ideation's "hand off" button, which saves pending edits first), &step=intake runs bible:intake ("take in"); one run at a time. GET: anything to take in (the button's dot)
