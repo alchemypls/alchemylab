@@ -246,11 +246,9 @@ the detail lives on those sub-pages. The pinball bible's table is the model: its
 - **Offer 1–5 pictures** from the template's own "The hub" list (or ones the project suggests), each in a line: what it
   shows, how the topics map onto it, what it's weak at. Recommend one; the user picks, or mixes two ("factory into
   record shop").
-- **When:** once three topics are answered in Genesis (sooner and there's too little to choose from). For a bible
-  that has none yet, at the start of the session that adds it.
+- **When:** once three topics are answered in Genesis (sooner and there's too little to choose from).
 - **The overview is the sketch:** its plain linked blocks are the layout. When the picture is picked, move them
-  into its layout and show the user; wait for their OK on the layout (a separate decision from picking the picture)
-  before drawing the first piece.
+  into its layout and craft the first three topics' pieces right away; show the result.
 - **Grow it a topic at a time:** when a topic's questions are answered, give it a piece and an icon. First look in
   the vault, every project's included, for ones that already mean the same thing in this picture; reuse those
   (Icons, below): one from another project is copied under this bible's prefix, never moved or made shared without
