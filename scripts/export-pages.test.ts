@@ -17,6 +17,12 @@ describe('bible:export --handoff pages', () => {
     expect(exportOrder(named, files, () => page(), false)).toContain('guards');
   });
 
+  it('takes the Glossary: a page whose text is bound to the terms, after the topic pages', () => {
+    const files = ['index', 'words', 'notes'];
+    const read = (id: string) => page(id === 'words' ? { elements: [{ id: 'w', type: 'text', bind: { term: 'run', field: 'word' } }] } as unknown as Partial<DesignPage> : {});
+    expect(exportOrder(bible([]), files, read, true)).toEqual(['index', 'words']);
+  });
+
   it('reads a link naming a topic as that topic’s page, as the canvas does', () => {
     // the topic store opens the page shop; an unrelated store.json is left out of the hand-off
     const doc = bible([{ id: 'store', title: 'Store', status: 'decided', summary: '', page: 'shop' }] as Bible['topics']);

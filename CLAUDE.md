@@ -76,9 +76,9 @@ scripts/
   bible-export.tsx   — `npm run bible:export -- <bible> [--html]`: the bible's vector pages as one PDF to share (.render/<bible>.pdf): the real
                        VectorArtboard printed by headless Chrome, each PDF page the artboard's size, topic links jump between pages, images
                        embedded; eraser masks shrunk to their content first (a full-size mask makes Chrome rasterize). Block pages are left out; which pages go in, and the links cut handing off,
-                       are export-pages.ts (Guards only when the shape script drew it; a link read as the canvas reads it)
+                       are export-pages.ts (Guards only when the shape script drew it; the Glossary, a page bound to the terms, always; a link read as the canvas reads it)
   bible-handoff.tsx  — `npm run bible:handoff -- <bible>`: the finished bible packed to hand over, design/<bible>/handoff/ (replaced whole):
-                       the PDF (bible:export --handoff: overview + topic pages, no as-is or Gaps), AGENT.md (start here: which site commit it was
+                       the PDF (bible:export --handoff: overview + topic pages + the Glossary, no as-is or Gaps), AGENT.md (start here: which site commit it was
                        surveyed at / handed off at, the order of work, the way back), stamp.json (the same, as data), briefs.md (every topic's
                        decisions, leanings, questions and agent brief, flattened; a page shared by topics written once), and from projects/<bible>.json:
                        tokens/ (the theme's `ship` tokens as the site's own @theme, the mockup-only rest apart), components/<id>/ (recipe, a preview
