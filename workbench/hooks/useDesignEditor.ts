@@ -37,16 +37,17 @@ export function useFileDraft<P extends object>(docKey: string, page: P | null, s
 
   const setDraft = (p: P | null) => { draftRef.current = p; setDraftState(p); };
 
-  const flush = useCallback(async (next: P) => {
-    if (staleRef.current) return;   // held: the user picks theirs or mine first
+  const flush = useCallback(async (next: P): Promise<boolean> => {
+    if (staleRef.current) return false;   // held: the user picks theirs or mine first
     known.current = [...known.current.slice(-7), versionRef.current(next)];   // before the write: its echo (a watch reload, a store update) may land first
     setSave({ kind: 'saving' });
     const r = await savePage(next);
     if (draftRef.current === next) dirty.current = false;   // no newer edits arrived while saving
-    if (r.ok) return setSave({ kind: 'saved' });
+    if (r.ok) { setSave({ kind: 'saved' }); return true; }
     dirty.current = false;   // let the disk copy back in
     if (r.conflict) { setPast([]); setFuture([]); }
     setSave({ kind: r.conflict ? 'conflict' : 'error', message: r.conflict ? 'Changed on disk — reloaded; your last edit was dropped' : r.error });
+    return false;
   }, [savePage]);
 
   // Switching file: drop history. Leaving (or unmounting) saves what's pending first,
@@ -122,10 +123,12 @@ export function useFileDraft<P extends object>(docKey: string, page: P | null, s
     commit(next);
   };
 
-  // Write pending hand edits now, not after the debounce: before something reads the files (the hand-off)
-  const saveNow = async () => {
+  // Write pending hand edits now, not after the debounce: before something reads the files (the hand-off). False when they
+  // weren't written: held behind a choice between theirs and mine, or the save was refused
+  const saveNow = async (): Promise<boolean> => {
     clearTimeout(timer.current);
-    if (dirty.current && draftRef.current) await flush(draftRef.current);
+    if (staleRef.current) return false;
+    return dirty.current && draftRef.current ? flush(draftRef.current) : true;
   };
 
   return {

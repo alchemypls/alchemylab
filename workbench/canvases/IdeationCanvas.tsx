@@ -131,7 +131,8 @@ export function IdeationCanvas() {
     if (!bibleId || pageId === 'index') return;
     const title = shown?.title || pageId;
     if (!(await askConfirm(`Delete the page "${title}"? It moves to design/.trash/, where it can be moved back by hand.`, { ok: 'Delete', danger: true }))) return;
-    await doc.saveNow();   // nothing left to autosave over the move
+    // Unsaved edits are written first; held ones (a change on disk waits for your pick) or a refused save stop it
+    if (!(await doc.saveNow())) return tell(`"${title}" was not deleted: it has edits that aren't saved. Pick yours or theirs in the banner first, then delete it.`);
     const url = `/api/design?bible=${bibleId}&page=${pageId}`;
     let res = await fetch(url, { method: 'DELETE' }).catch(() => null);
     if (res?.status === 409) {
@@ -331,7 +332,7 @@ export function IdeationCanvas() {
 // something new there (amber: apply entries or feedback not in the bible yet; grey: only the site moved since the last
 // take in; red: the site is named but isn't on this machine, said in the tooltip), checked on open, every 30 s and when
 // the window comes back into focus.
-function HandOff({ bible, saveNow }: { bible: string; saveNow: () => Promise<void> }) {
+function HandOff({ bible, saveNow }: { bible: string; saveNow: () => Promise<boolean> }) {
   const [busy, setBusy] = useState<'out' | 'in' | null>(null);
   const [pending, setPending] = useState<{ items: number; reasons: string[]; site?: string; error?: string } | null>(null);
   const check = useCallback(async () => {

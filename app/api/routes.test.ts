@@ -99,6 +99,11 @@ describe('a page deleted on Ideation', () => {
     await call(design.PUT, '/api/design?bible=pg&new=1', 'PUT', { ...BIBLE, topics: [{ id: 'map', title: 'Map', group: 'G', status: 'blank', summary: '', page: 'old' }] });
     await call(design.PUT, '/api/design?bible=pg&page=index', 'PUT', { ...PAGE, elements: [{ id: 'l', type: 'text', x: 0, y: 0, w: 100, h: 20, text: 'Map', link: 'map' }] });
     await call(design.PUT, '/api/design?bible=pg&page=old', 'PUT', { ...PAGE, title: 'Old map' });
+    await call(design.PUT, '/api/design?bible=pg&page=notes', 'PUT', { title: 'Notes', blocks: [{ id: 'b', type: 'links', items: [{ page: 'loose', label: 'Loose' }] }] });
+    await call(design.PUT, '/api/design?bible=pg&page=loose', 'PUT', { ...PAGE, title: 'Loose' });
+    const block = await call(design.DELETE, '/api/design?bible=pg&page=loose', 'DELETE');   // only a block page's links block points at it
+    expect(block.status).toBe(409);
+    expect(await block.json()).toMatchObject({ topics: [], linkedFrom: ['Notes'] });
     expect((await call(design.DELETE, '/api/design?bible=pg&page=index', 'DELETE')).status).toBe(400);
     expect((await call(design.DELETE, '/api/design?bible=pg&page=..%2Fbible', 'DELETE')).status).toBe(400);
     expect((await call(design.DELETE, '/api/design?bible=pg&page=none', 'DELETE')).status).toBe(404);

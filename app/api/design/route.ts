@@ -200,6 +200,14 @@ export async function DELETE(req: Request) {
   return Response.json({ movedTo: path.relative(process.cwd(), to) });
 }
 
+// Does this page open that one? A vector element's link (read as the canvas reads it: one naming a topic opens that topic's
+// page), a block page's links block, or its topics block (each topic opens its page).
+function linksTo(p: DesignPage, page: string, bible: Bible | null) {
+  if (p.elements?.some((e) => linkTarget((e as { link?: string }).link, bible) === page)) return true;
+  return (p.blocks ?? []).some((b) => (b.type === 'links' && b.items.some((it) => linkTarget(it.page, bible) === page))
+    || (b.type === 'topics' && (bible?.topics ?? []).some((t) => t.page === page)));
+}
+
 // A page goes to the trash, never erased. What still points at it is named first: the topic that has it as its page, the
 // pages that link to it (as the canvas reads a link: one naming a topic opens that topic's page). Those links stay as they are.
 async function deletePage(dir: string, page: string, file: string, force: boolean) {
@@ -211,7 +219,7 @@ async function deletePage(dir: string, page: string, file: string, force: boolea
     const linkedFrom: string[] = [];
     for (const f of (await names(path.join(dir, 'pages'))).filter((n) => n.endsWith('.json') && n !== `${page}.json`)) {
       const other = await readJson(path.join(dir, 'pages', f)).catch(() => null) as DesignPage | null;
-      if (other?.elements?.some((e) => linkTarget((e as { link?: string }).link, bible) === page)) linkedFrom.push(other.title || f.slice(0, -5));
+      if (other && linksTo(other, page, bible)) linkedFrom.push(other.title || f.slice(0, -5));
     }
     if (topics.length || linkedFrom.length) return fail(409, `"${page}" is still in use`, { topics, linkedFrom: linkedFrom.sort() });
   }
