@@ -336,7 +336,11 @@ describe('shape:draw', () => {
     expect(el('gl-view.icon', lfile)).toMatchObject({ asset: 'eye', term: 'view' });
     expect(el('gl-view.plain', lfile)).toMatchObject({ bind: { term: 'view', field: 'plain' } });
     expect(el('gl-checksum.plain', lfile).h).toBeGreaterThan(3 * 15 * 1.3);   // three lines at least, not cut to one
-    expect(el('gl-sql.plain', lfile)).toBeUndefined();                       // no meaning: no empty line
+    expect(el('gl-sql.plain', lfile)).toMatchObject({ bind: { term: 'sql', field: 'plain' } });   // no meaning yet: its line waits for one
+    expect(el('gl-sql.icon', lfile)).toMatchObject({ asset: '', term: 'sql' });                    // no icon yet: its badge, until one is given
+    expect(elements(gfile).find((e) => e.id === 'title')).toMatchObject({ text: 'The Guards' });   // the Guards keep their own header
+    expect(el('back', gfile).link).toBe('shape');
+    expect(el('back', lfile).link).toBe('index');
     expect(readFileSync(path.join(dir, 'bible.json'), 'utf8')).toBe(JSON.stringify(b));   // never writes bible.json
     // Many terms: the page grows taller rather than cutting them off
     b.terms = Array.from({ length: 120 }, (_, i) => ({ id: `t${i}`, word: `term ${i}`, plain: long }));
@@ -348,5 +352,14 @@ describe('shape:draw', () => {
     expect(page.size.height).toBeGreaterThanOrEqual(bottom);
     writeFileSync(path.join(dir, 'bible.json'), before);
     draw();
+  });
+  it('a Glossary with blocks or knowledge (a block page) stops it before any page is written', () => {
+    const shapeBefore = readFileSync(file, 'utf8'), lBefore = readFileSync(lfile, 'utf8');
+    writeFileSync(lfile, JSON.stringify({ title: 'Glossary', blocks: [{ id: 'b', type: 'text', body: 'mine' }] }));
+    let err = '';
+    try { draw(); } catch (e) { err = String((e as { stderr?: Buffer }).stderr); }
+    expect(err).toContain('has blocks or knowledge');
+    expect(readFileSync(file, 'utf8')).toBe(shapeBefore);
+    writeFileSync(lfile, lBefore);
   });
 });

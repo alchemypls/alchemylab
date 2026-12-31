@@ -132,6 +132,11 @@ describe('the Shape\'s words are terms, read from the Shape', () => {
       kinds: [{ id: 'file', title: 'raw file', status: 'decided', summary: '', topic: 'store' }, { id: 'loose', title: 'loose end', status: 'decided', summary: '' }] });
     expect(glossaryGroups(b).map((g) => [g.title, g.terms.map((t) => t.id)])).toEqual([['Jargon', ['sql']], ['Other words', ['utc']], ['Storage', ['file', 'fx']], ['No topic', ['loose']]]);
   });
+  it('what a script drew on its own page (the Glossary) doesn\'t hold a term back from being removed', () => {
+    const drawn = { ...page(), drawnBy: 'ai', elements: [{ id: 'gl-row', type: 'text', x: 0, y: 0, w: 100, h: 30, text: '', by: 'ai', bind: { term: 'row', field: 'word' } }] } as unknown as DesignPage;
+    expect(pageUsesTerm(drawn, 'row')).toBe(false);
+    expect(pageUsesTerm({ ...drawn, elements: [{ ...drawn.elements![0], by: undefined }] } as DesignPage, 'row')).toBe(true);   // the user's copy counts
+  });
   it('kept and dismissed', () => {
     let b = bible([{ id: 'row', word: 'row', plain: '', state: 'new' }]);
     b = keepTerm(b, 'row');

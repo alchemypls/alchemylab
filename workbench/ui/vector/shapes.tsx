@@ -8,7 +8,7 @@ import { useAssetUrl } from '@/lib/assets';
 import { NEST_MAX, posedAsset, type VaultAsset } from '@/lib/design/vault';
 import { linkTarget, type Bible, type TopicStatus } from '@/lib/design/types';
 import { boundText, type KnowledgeIndex, type TextBind } from '@/lib/design/bind';
-import { termIcon } from '@/lib/design/terms';
+import { allTerms, initials, termIcon } from '@/lib/design/terms';
 import {
   capsulePath, dashProps, linkBadge, ellipsePath, extrusion, roofWalls, reshapedPath, reshapes, lineControl, lineEnds, polyPath, rotateTransform, rubOrigin, smoothEllipse, zoneCorners, zonePoint,
   type Box, type Lattice, type Pt, type VElement, type VLine, type VStroke, type VText, type VZone,
@@ -177,13 +177,25 @@ function Shape({ el, all, bible, bibleId, solid, linked, inlineEdit }: {
         ? <IdbImage id={el.src.slice(4)} x={el.x} y={el.y} w={el.w} h={el.h} fit={fit} />
         : <image href={`/api/design?bible=${bibleId}&asset=${encodeURIComponent(el.src)}`} x={el.x} y={el.y} width={el.w} height={el.h} preserveAspectRatio={fit} />;
     }
-    case 'asset': {   // a term's icon follows the term (lib/design/terms.ts); without one, the placement's own asset
+    case 'asset': {   // a term's icon follows the term (lib/design/terms.ts); without one, the placement's own asset, or none: a badge
       const icon = el.term ? termIcon(bible, el.term) : undefined;
+      if (el.term && !icon && !el.asset) return <TermBadge el={el} word={allTerms(bible).find((t) => t.id === el.term)?.word ?? el.term} />;
       return <AssetDrawing el={icon ? { ...el, asset: icon } : el} solid={solid} />;
     }
     case 'status': return <StatusDot el={el} status={bible?.topics.find((t) => t.id === el.topic)?.status ?? 'blank'} />;
     case 'text': return <TextBox el={el} bible={bible} linked={linked} inlineEdit={inlineEdit} />;
   }
+}
+
+// A term with no icon yet: its first letters in a dashed ring, as the Legend box shows it
+function TermBadge({ el, word }: { el: { x: number; y: number; w: number; h: number }; word: string }) {
+  const r = Math.min(el.w, el.h) / 2;
+  return (
+    <g>
+      <circle cx={el.x + el.w / 2} cy={el.y + el.h / 2} r={r * 0.88} fill="#262b33" stroke="#6b7280" strokeWidth={r * 0.08} strokeDasharray={`${r * 0.2} ${r * 0.14}`} />
+      <text x={el.x + el.w / 2} y={el.y + el.h / 2} dy="0.35em" textAnchor="middle" fontSize={r * 0.68} fontWeight={700} fill="#cbd5e1" fontFamily="sans-serif">{initials(word)}</text>
+    </g>
+  );
 }
 
 function IdbImage({ id, x, y, w, h, fit }: { id: string; x: number; y: number; w: number; h: number; fit: string }) {

@@ -411,8 +411,15 @@ const GH_ = Math.max(1080, Math.max(...gcolY) + 20);
 // card per group laid into the shortest of four columns; each word, meaning and icon bound to the term, so an edit shows
 // at once and only a term added or removed needs a redraw. Each meaning gets the lines it needs, measured in the page
 // fonts as design:check measures them, and the page grows taller to hold them ──
+const guardHeadEls = els;   // the guards page's header, drawn just above
 const lfile = path.join(dir, 'pages', 'glossary.json');
 const lOld: DesignPage | null = existsSync(lfile) ? JSON.parse(readFileSync(lfile, 'utf8')) : null;
+// A Glossary of someone else's with blocks or knowledge (a block page) stops it before any page is written: this script
+// draws only elements, so it would lose them
+if (lOld && (lOld.blocks?.length || lOld.knowledge?.length)) {
+  console.error(`${lfile} has blocks or knowledge this script doesn't draw: nothing written. Rename or move it, then run again; the Glossary is drawn there.`);
+  process.exit(1);
+}
 const LW = 1920, LCOLS = 4, LGAP = 40, LCW = (LW - 2 * MARGIN - (LCOLS - 1) * LGAP) / LCOLS, LI = 48, LTX = LI + 14, LTW = LCW - LTX;
 const fonts = pageFontMeasure(pageFaces(path.join(__dirname, '..', 'lib', 'design', 'page-fonts.css')));   // the app's fonts, wherever it runs from
 const textH = (text: string, size: number, weight: number, w: number, tail = 0) => {   // the box a text needs: lines × 1.3 em
@@ -433,11 +440,14 @@ groups.forEach((g, gi) => {
     const topic = t.from === 'shape' ? groupTopic(t.id) : undefined;
     const to = t.page ?? (topic?.page ? topic.id : undefined);
     const link = to ? (doc.topics.some((x) => x.id === to) ? { link: to } : pageLink(to)) : {};
-    if (t.icon) icon(`gl-${slug}.icon`, `icon: ${t.word}`, t.icon, x, y, LI, { term: t.id });
+    // always placed: a term with no icon yet draws its badge, and one given later shows at once
+    icon(`gl-${slug}.icon`, `icon: ${t.word}`, t.icon ?? '', x, y, LI, { term: t.id });
     const wordH = textH(t.word, 19, 700, LTW, link.link ? 1.07 : 0);
     T(`gl-${slug}`, x + LTX, y, LTW, wordH, '', 19, { weight: 700, bind: { term: t.id, field: 'word' }, ...link });
-    const plainH = t.plain ? textH(t.plain, 15, 400, LTW) : 0;
-    if (t.plain) T(`gl-${slug}.plain`, x + LTX, y + wordH + 2, LTW, plainH, '', 15, { color: MUTED, bind: { term: t.id, field: 'plain' } });
+    // always placed, a line at least: a meaning written later shows at once (a longer one fits after the next redraw;
+    // design:check names it until then)
+    const plainH = textH(t.plain || ' ', 15, 400, LTW);
+    T(`gl-${slug}.plain`, x + LTX, y + wordH + 2, LTW, plainH, '', 15, { color: MUTED, bind: { term: t.id, field: 'plain' } });
     y += Math.max(LI, wordH + 2 + plainH) + 18;
   }
   lcolY[ci] = y + 30;
@@ -459,7 +469,7 @@ if (asks.length) {
 const shapePage = build(file, old, 'The Shape', 'Shape', { width: WIDE, height: H }, shapeEls, OWN);
 const gfar = extent((gOld?.elements ?? []) as unknown as Record<string, unknown>[]);
 const GHH = Math.max(GH_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'y', 'h') + 40)), GWW = Math.max(GW_, ...keptOn(gOld, GOWN).map((e) => gfar(e, 'x', 'w') + MARGIN));
-const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...els, ...guardEls], GOWN);
+const guardsPage = build(gfile, gOld, 'The Guards', 'Guards', { width: GWW, height: GHH }, [...guardHeadEls, ...guardEls], GOWN);
 const lfar = extent((lOld?.elements ?? []) as unknown as Record<string, unknown>[]);
 const LHH = Math.max(LH_, ...keptOn(lOld, LOWN).map((e) => lfar(e, 'y', 'h') + 40));
 const glossaryPage = build(lfile, lOld, 'Glossary', 'Glossary', { width: LW, height: LHH }, [...els, ...glossaryEls], LOWN, PAPER);

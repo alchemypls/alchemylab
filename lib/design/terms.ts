@@ -84,9 +84,11 @@ export function pageTexts(page: DesignPage, bible: Bible | null | undefined, kno
 }
 
 // Does the page draw this term: text bound to it (its word or plain words) or its icon (an asset element with `term`)?
-// Removing such a term would leave that text blank (the Legend box refuses, GET /api/design?bible=x&termUses=id)
+// Removing such a term would leave that text blank (the Legend box refuses, GET /api/design?bible=x&termUses=id).
+// What a script drew (`by: "ai"` on a page it drew, the Glossary's entries) doesn't count: the next redraw drops it
 export const pageUsesTerm = (page: DesignPage, id: string) =>
-  ((page.elements ?? []) as VElement[]).some((e) => (e.type === 'text' && !!e.bind && 'term' in e.bind && e.bind.term === id) || (e.type === 'asset' && e.term === id));
+  ((page.elements ?? []) as VElement[]).some((e) => !(page.drawnBy === 'ai' && e.by === 'ai')
+    && ((e.type === 'text' && !!e.bind && 'term' in e.bind && e.bind.term === id) || (e.type === 'asset' && e.term === id)));
 
 // The Shape's kinds and things as terms: the word its title, the plain words its summary, its icon (a thing's own or
 // its kind's). Left out: one a stored term already spells (that bible wasn't cleaned up yet: the stored one wins) or a
