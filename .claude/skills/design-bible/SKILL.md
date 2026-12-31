@@ -220,9 +220,10 @@ vault icon on one, accept or hide new ones, and delete one everywhere from its f
 words (`lib/design/terms.ts`), so it fills itself. **Hide** leaves a term out of one page's legend only (the page's
 `legendHide`: term ids); it stays a term everywhere else. Never hide or unhide for the user.
 
-- **After each session, run `npm run -s terms:scan -- <bible> --file`**: it files the Shape's kinds and things, and
-  words or two-word phrases on 3+ pages (vector and block pages), that aren't terms yet into `bible.json` as new terms
-  (`state: "new"`), with the kind's icon where the Shape has one, and lists them (40 at most per run). Bring the list
+- **After each session, run `npm run -s terms:scan -- <bible> --file`**: it files the Shape's kinds and things that aren't
+  terms yet into `bible.json` as new terms (`state: "new"`), with the kind's icon where the Shape has one, and lists
+  them. Other words (jargon, acronyms) come in only by hand: add one when the user explains it, so the Glossary stays
+  the size of the Shape plus their words. Bring the list
   up in the session; never keep or dismiss for the user. A dismissed word (`notTerms`) never comes back. Without
   `--file` it only lists them.
 - **Write `plain` in the user's own words** when they explain a term; leave it `""` rather than guess.
