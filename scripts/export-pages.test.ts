@@ -21,6 +21,9 @@ describe('bible:export --handoff pages', () => {
     const files = ['index', 'words', 'notes'];
     const read = (id: string) => page(id === 'words' ? { elements: [{ id: 'w', type: 'text', bind: { term: 'run', field: 'word' } }] } as unknown as Partial<DesignPage> : {});
     expect(exportOrder(bible([]), files, read, true)).toEqual(['index', 'words']);
+    // the user's own guards.json (not drawn by the script) stays out even when its text names a term
+    const termed = () => page({ elements: [{ id: 'w', type: 'text', bind: { term: 'run', field: 'word' } }] } as unknown as Partial<DesignPage>);
+    expect(exportOrder(bible([]), ['index', 'guards'], termed, true)).toEqual(['index']);
   });
 
   it('reads a link naming a topic as that topic’s page, as the canvas does', () => {

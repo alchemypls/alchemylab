@@ -7,7 +7,8 @@ import { linkTarget, type Bible, type DesignPage } from '../lib/design/types';
 export function exportOrder(doc: Bible, files: string[], read: (id: string) => DesignPage, handoff: boolean): string[] {
   const drew = files.includes('guards') && read('guards').drawnBy === 'ai';
   const topicPages = ['index', 'shape', ...(drew ? ['guards'] : []), ...doc.topics.map((t) => t.page).filter((p): p is string => !!p && (drew || !handoff || p !== 'guards'))];
-  const glossary = files.filter((f) => (read(f).elements ?? []).some((e) => !!(e as { bind?: { term?: string } }).bind?.term));
+  const glossary = files.filter((f) => (drew || !handoff || f !== 'guards')   // the user's own guards.json stays out, bound terms or not
+    && (read(f).elements ?? []).some((e) => !!(e as { bind?: { term?: string } }).bind?.term));
   return Array.from(new Set([...topicPages, ...glossary, ...(handoff ? [] : files)])).filter((p) => files.includes(p));
 }
 
