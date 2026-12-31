@@ -185,7 +185,7 @@ function validateElements(raw: unknown, ctx: BibleContext | undefined, errors: s
     }
     if (e.type === 'asset') {
       if (!isStr(e.asset)) errors.push(`${name}.asset: required string`);
-      else if (ctx?.vault && !ctx.vault.includes(e.asset)) warnings.push(`${name}: "${e.asset}" not in vault/assets/`);
+      else if (ctx?.vault && !ctx.vault.includes(e.asset) && !(e.term && !e.asset)) warnings.push(`${name}: "${e.asset}" not in vault/assets/`);   // a term's icon with none yet: its badge
       if (e.layers !== undefined && !strArr(e.layers)) errors.push(`${name}.layers: string[] of the asset's layer ids`);
       if (e.texts !== undefined && !(isObj(e.texts) && Object.values(e.texts).every(isStr))) errors.push(`${name}.texts: {<the asset's text id>: string}`);
       if (e.term !== undefined) {
