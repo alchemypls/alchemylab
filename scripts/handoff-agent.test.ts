@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bible } from '../lib/design/types';
 import { validateBible, validatePage } from '../lib/design/validate';
-import { phaseParts, wayBack, type Guard } from './handoff-agent';
+import { decidedLine, phaseParts, wayBack, type Guard } from './handoff-agent';
 
 const kind = (id: string, phase?: 'first' | 'later') => ({ id, title: id.toUpperCase(), status: 'decided', summary: '', ...(phase && { phase }) });
 const guard = (id: string, phase?: 'first' | 'later'): Guard => ({ page: 'p', k: { id, kind: 'decision', text: `rule ${id}`, guard: true, ...(phase && { phase }) } });
@@ -28,6 +28,11 @@ describe('AGENT.md: the first version and later', () => {
     expect(later).toContain('SONG');
     expect(later).toContain('rule b');
     expect(later).not.toContain('rule a');
+  });
+
+  it("tells the builder a decision under Later waits, only when there's a first version", () => {
+    expect(decidedLine(true)).toContain("build it as written, unless it's under **Later: don't build**");
+    expect(decidedLine(false)).toContain('build it as written. A leaning');
   });
 
   it('with no repo named, sends questions to Ada on the board, not .alchemy/', () => {

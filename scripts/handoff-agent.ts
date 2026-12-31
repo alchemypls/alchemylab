@@ -27,6 +27,10 @@ export function phaseParts(doc: Pick<Bible, 'firstVersion' | 'kinds' | 'things'>
   return { first, guards: guards.filter((g) => !later(g.k)), later: laterMd };
 }
 
+// How to work's first line: with a first version, a decision under Later waits, decided or not
+export const decidedLine = (phased: boolean) =>
+  `- Decided means decided: build it as written${phased ? ", unless it's under **Later: don't build**" : ''}. A leaning is a proposal to try and show, not to settle alone. Open questions go back to the person who owns the design.`;
+
 // Where the build sends its questions and leanings: the site's .alchemy/<bible>/ when the bible names its repo, else Ada on the board
 export function wayBack(bible: string, hasSite: boolean): { intro: string; files: boolean } {
   if (!hasSite) return {

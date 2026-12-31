@@ -22,7 +22,7 @@ import { BEHAVIORS, behaviorsUsed, fontsHref } from '@/lib/library';
 import { pageSections, projectTheme, type PageDef, type ProjectData } from '@/lib/project';
 import type { Bible, DesignPage, Phase } from '@/lib/design/types';
 import { siteCommit, siteDir } from '@/lib/server/intake';
-import { phaseParts, wayBack } from './handoff-agent';
+import { decidedLine, phaseParts, wayBack } from './handoff-agent';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: bible:handoff -- <bible>'); process.exit(1); }
@@ -209,7 +209,7 @@ put('AGENT.md', [
   ...(project ? [`${shaped || guards.length ? 4 : 3}. The web side below: tokens, components, behaviors and a working mockup, all reference.`] : []), '',
   ...shapeMd,
   '## How to work from it', '',
-  '- Decided means decided: build it as written. A leaning is a proposal to try and show, not to settle alone. Open questions go back to the person who owns the design.',
+  decidedLine(!!doc.firstVersion),
   '- When two things disagree, the decision in `briefs.md` wins over a drawing; ask if it matters.',
   "- Never invent copy, links or URLs the briefs don't give: those come from the owner.",
   ...(overview?.agent?.rules ?? []).map((r) => `- ${r}`),   // this project's own, from the overview page's agent brief
