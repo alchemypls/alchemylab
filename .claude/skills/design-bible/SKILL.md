@@ -142,7 +142,7 @@ Goal: one topic (or one sub-target) becomes one page. Stay on it.
 4. Build `pages/<topic>.json` as a vector one-pager, plus an `agent` brief (what an agent implementing this
    part must know: brief, rules, open questions). Draw early and refine it as you go.
 5. Set the topic's `page`, `summary` and `status` in `bible.json`. The index links it automatically.
-6. Check fit, run `terms:scan` (Terms, below), then write the log entry.
+6. Check fit, then write the log entry.
 
 ## How to facilitate
 
@@ -217,25 +217,29 @@ right corner, and anywhere a page draws it.
 
 ## Terms: the legend and the Glossary
 
-The pages use jargon, status words and acronyms a newcomer doesn't know. Each one becomes a **term** (`bible.json`
-`terms`: `word`, `plain` (one line in plain words), `icon`, `also` (other spellings), `caps` (counts only in capitals,
-for an everyday word like "open"), `group`, `page` (where it's explained)). Ideation's **Legend** button, beside Vault,
-opens the open page's terms under the minimap. It only shows until the user presses Edit; then they edit a term, drop a
-vault icon on one, accept or hide new ones, and delete one everywhere from its fields. A page's legend is found from its
-words (`lib/design/terms.ts`), so it fills itself. **Hide** leaves a term out of one page's legend only (the page's
-`legendHide`: term ids); it stays a term everywhere else. Never hide or unhide for the user.
+The pages use jargon, status words and acronyms a newcomer doesn't know. Each one is a **term**. **The Shape's kinds
+and things are terms already**, read straight from the Shape: the word is the title, the plain words the summary, the
+picture its icon. They're never copied into the term list, so they appear in a page's legend as soon as the page uses
+them, and the meaning comes from the one place it's written. Edit them on the Shape. The term list (`bible.json` `terms`:
+`word`, `plain` (one line in plain words), `icon`, `also` (other spellings), `caps` (counts only in capitals, for an
+everyday word like "open"), `group`, `page` (where it's explained)) holds only the words the Shape doesn't have.
+Ideation's **Legend** button, beside Vault, opens the open page's terms under the minimap. It only shows until the user
+presses Edit; then they edit a stored term, drop a vault icon on one, add one, and delete one everywhere from its fields
+(a Shape word is read-only there). A page's legend is found from its words (`lib/design/terms.ts`), so it fills itself.
+**Hide** leaves a term out of one page's legend only (the page's `legendHide`: term ids); it stays a term everywhere
+else. Never hide or unhide for the user.
 
-- **After each session, run `npm run -s terms:scan -- <bible> --file`**: it files the Shape's kinds and things that aren't
-  terms yet into `bible.json` as new terms (`state: "new"`), with the kind's icon where the Shape has one, and lists
-  them. Other words (jargon, acronyms) come in only by hand: add one when the user explains it, so the Glossary stays
-  the size of the Shape plus their words. Bring the list
-  up in the session; never keep or dismiss for the user. A dismissed word (`notTerms`) never comes back. Without
-  `--file` it only lists them.
+- **Add a word by hand** only when the user explains jargon or an acronym the Shape doesn't have, so the Glossary
+  stays the size of the Shape plus their words. Never add a kind's or thing's word: `design:check` warns on a stored
+  copy, and `npm run -s terms:scan -- <bible>` lists them (`--drop` removes them, except one a page draws by its own id:
+  rebind that page to the kind's or thing's id first).
 - **Write `plain` in the user's own words** when they explain a term; leave it `""` rather than guess.
 - **A term's icon follows the Icons rules above:** one word, one picture. Until it has one, it shows a badge with its
   first letters.
 - **A Glossary page** binds to the terms (`bind: {term, field: word | plain}` on its texts, `term: <id>` on each icon's
-  `asset` element, which then draws the term's icon), so edits in the box show there at once.
+  `asset` element, which then draws the term's icon), so edits show there at once. A Shape word binds by its kind's or
+  thing's id, and shows its title, summary and icon. A word that's new to the bible doesn't appear on it until the page
+  is redrawn.
 
 ## The hub
 

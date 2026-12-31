@@ -9,11 +9,16 @@ import { ASSET_KINDS, FOOTPRINT_MAX, PARTS, type AssetKind, type BlockPart } fro
 import { checkStructure } from './structure';
 import { checkBind, type TextBind } from './bind';
 import { validateLayers } from './layers';
+import { spellings, termKey } from './terms';
+import type { Term } from './types';
 
 export interface Issues { errors: string[]; warnings: string[] }
 
 // What the cross-file checks need to know about the rest of the bible
 // kinds: kind and thing ids; links: link ids; knowledge: page id → its knowledge ids (for binds to other pages)
+// A term id a page may name: a stored term, or a kind or thing (the Shape's words are terms: lib/design/terms.ts)
+const knownTerm = (ctx: BibleContext, id: string) => !!ctx.terms?.includes(id) || !!ctx.kinds?.includes(id);
+
 export interface BibleContext { pages: string[]; assets: string[]; topics?: string[]; vault?: string[]; kinds?: string[]; links?: string[]; terms?: string[]; knowledge?: Record<string, string[]> }
 
 const STATUSES: TopicStatus[] = ['blank', 'hypothesis', 'decided'];
@@ -49,7 +54,7 @@ export function validatePage(raw: unknown, ctx?: BibleContext): Issues {
   if (raw.drawnBy !== undefined && raw.drawnBy !== 'ai') errors.push('drawnBy: "ai" (drawn by a script) or left out');
   if (raw.legendHide !== undefined) {
     if (!strArr(raw.legendHide)) errors.push('legendHide: term ids hidden from this page\'s legend (an array of strings)');
-    else if (ctx?.terms) for (const id of raw.legendHide as string[]) if (!ctx.terms.includes(id)) warnings.push(`legendHide: unknown term "${id}"`);
+    else if (ctx?.terms) for (const id of raw.legendHide as string[]) if (!knownTerm(ctx, id)) warnings.push(`legendHide: unknown term "${id}"`);
   }
 
   const kIds = new Set<string>();
@@ -169,7 +174,7 @@ function validateElements(raw: unknown, ctx: BibleContext | undefined, errors: s
           const miss = 'topic' in b ? ctx?.topics && !ctx.topics.includes(b.topic) && `topic "${b.topic}"`
             : 'kind' in b ? ctx?.kinds && !ctx.kinds.includes(b.kind) && `kind or thing "${b.kind}"`
             : 'link' in b ? ctx?.links && !ctx.links.includes(b.link) && `link "${b.link}"`
-            : 'term' in b ? ctx?.terms && !ctx.terms.includes(b.term) && `term "${b.term}"`
+            : 'term' in b ? ctx?.terms && !knownTerm(ctx, b.term) && `term "${b.term}"`
             : ctx?.knowledge && !(ctx.knowledge[b.page] ?? []).includes(b.knowledge) && `knowledge "${b.page} ${b.knowledge}"`;
           if (miss) warnings.push(`${name}: bound to unknown ${miss}`);
         }
@@ -186,7 +191,7 @@ function validateElements(raw: unknown, ctx: BibleContext | undefined, errors: s
       if (e.texts !== undefined && !(isObj(e.texts) && Object.values(e.texts).every(isStr))) errors.push(`${name}.texts: {<the asset's text id>: string}`);
       if (e.term !== undefined) {
         if (!isStr(e.term)) errors.push(`${name}.term: a term id (its icon is drawn)`);
-        else if (ctx?.terms && !ctx.terms.includes(e.term)) warnings.push(`${name}: unknown term "${e.term}"`);
+        else if (ctx?.terms && !knownTerm(ctx, e.term)) warnings.push(`${name}: unknown term "${e.term}"`);
       }
     }
     if (e.type === 'status') {
@@ -297,11 +302,15 @@ export function validateBible(raw: unknown, ctx?: BibleContext): Issues {
 }
 
 // The term kit (lib/design/terms.ts): each term an id, a word and its plain words; spellings a list; an icon in the vault
+const strArrOrNone = (v: unknown) => v === undefined || strArr(v);
+
 function checkTerms(raw: Obj, errors: string[], warnings: string[], ctx?: BibleContext) {
   if (raw.notTerms !== undefined && !strArr(raw.notTerms)) errors.push('notTerms: string[] (dismissed words)');
   if (raw.terms === undefined) return;
   if (!Array.isArray(raw.terms)) return errors.push('terms: must be an array');
   const ids = new Set<string>();
+  const shapeWords = new Set([...(Array.isArray(raw.kinds) ? raw.kinds : []), ...(Array.isArray(raw.things) ? raw.things : [])]
+    .map((k) => (isObj(k) && isStr(k.title) ? termKey(k.title) : '')).filter(Boolean));
   raw.terms.forEach((t, i) => {
     const at = `terms[${i}]`;
     if (!isObj(t)) return errors.push(`${at}: not an object`);
@@ -317,6 +326,8 @@ function checkTerms(raw: Obj, errors: string[], warnings: string[], ctx?: BibleC
     if (t.state !== undefined && t.state !== 'new') errors.push(`${name}.state: "new" or unset (kept)`);
     if (isStr(t.page) && ctx && !ctx.pages.includes(t.page) && !(ctx.topics ?? []).includes(t.page)) warnings.push(`${name}.page: no page or topic "${t.page}"`);
     iconOf(t, name, ctx, errors, warnings);
+    if (isStr(t.word) && strArrOrNone(t.also) && spellings(t as unknown as Term).some((w) => shapeWords.has(termKey(w))))
+      warnings.push(`${name}: copies a word the Shape has (its kinds and things are terms already): npm run terms:scan -- <bible> --drop`);
   });
 }
 

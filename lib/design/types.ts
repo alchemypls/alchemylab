@@ -90,8 +90,9 @@ export interface Bible {
   notTerms?: string[];  // words dismissed from the legend: never suggested again (as terms.ts keys them)
 }
 
-// A term: a word the pages keep using, with its picture and one line in plain words. Each page's legend shows the
-// terms its words use (termsOnPage); a scan of every page files new ones (`state: 'new'`) until the user keeps them.
+// A term: a word the pages keep using, with its picture and one line in plain words. bible.json keeps only words the
+// Shape doesn't have (jargon, acronyms, added by hand); the Shape's kinds and things are terms too, read straight from
+// it (title, icon, summary), never copied. Each page's legend shows the terms its words use (termsOnPage).
 export interface Term {
   id:     string;       // slug
   word:   string;       // as the legend and the Glossary show it
@@ -101,7 +102,8 @@ export interface Term {
   caps?:  boolean;      // counts only written in capitals (a label: DECIDED), for an everyday word like "open"
   group?: string;       // the Glossary's heading for it
   page?:  string;       // the page or topic that explains it
-  state?: 'new';        // found by the scan, not kept yet; unset = kept
+  state?: 'new';        // found by an older scan, not kept yet; unset = kept
+  from?:  'shape';      // never stored: a Shape word shown as a term (terms.ts shapeTerms), edited on the Shape
 }
 
 // Where an element's `link` goes: a topic's id opens that topic's page, and goes nowhere until it has one; any other

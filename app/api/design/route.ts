@@ -4,7 +4,6 @@
 //   GET /api/design?bible=x                → bible.json        (x-mtime header)
 //   GET /api/design?bible=x&page=y         → pages/y.json      (x-mtime header)
 //   GET /api/design?bible=x&knowledge=1    → every page's knowledge, by page id (for text bound to it)
-//   GET /api/design?bible=x&terms=1        → words the pages keep using that aren't terms yet (lib/design/terms.ts)
 //   GET /api/design?bible=x&termUses=id    → { usedIn: [page id, …] }: pages that draw that term (bound text, its icon)
 //   GET /api/design?bible=x&asset=file.png → assets/file.png
 //   PUT /api/design?bible=x[&page=y]       → write bible.json / pages/y.json
@@ -22,7 +21,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { linkTarget, SLUG, type Bible, type BibleSummary, type DesignPage, type Knowledge } from '@/lib/design/types';
-import { findCandidates, pageTexts, pageUsesTerm, type Candidate } from '@/lib/design/terms';
+import { pageUsesTerm } from '@/lib/design/terms';
 import { validateBible, validatePage, type BibleContext } from '@/lib/design/validate';
 import { log } from '@/lib/server/log';
 
@@ -55,19 +54,6 @@ async function knowledgeIndex(dir: string): Promise<Record<string, Knowledge[]>>
     if (Array.isArray(page?.knowledge)) out[f.slice(0, -5)] = page.knowledge.filter((k: unknown) => typeof (k as Knowledge)?.id === 'string');
   }
   return out;
-}
-
-// What the Legend box's "look for new words" files: the same scan as npm run terms:scan
-async function termCandidates(dir: string): Promise<{ candidates: Candidate[] } | Response> {
-  const bible = await readJson(path.join(dir, 'bible.json')).catch(() => null) as Bible | null;
-  if (!bible) return fail(404, 'No bible.json');
-  const pages: { id: string; page: DesignPage }[] = [];
-  for (const f of (await names(path.join(dir, 'pages'))).filter((n) => n.endsWith('.json'))) {
-    const page = await readJson(path.join(dir, 'pages', f)).catch(() => null);
-    if (page) pages.push({ id: f.slice(0, -5), page });
-  }
-  const knowledge = Object.fromEntries(pages.map((p) => [p.id, p.page.knowledge ?? []]));
-  return { candidates: findCandidates(pages.map((p) => ({ id: p.id, texts: pageTexts(p.page, bible, knowledge, { skipLinks: true, skipBound: true }) })), bible) };
 }
 
 async function context(dir: string): Promise<BibleContext> {
@@ -121,7 +107,6 @@ export async function GET(req: Request) {
   if (t instanceof Response) return t;
 
   if (q.get('knowledge')) return Response.json(await knowledgeIndex(t.dir));
-  if (q.get('terms')) { const r = await termCandidates(t.dir); return r instanceof Response ? r : Response.json(r); }
   const termId = q.get('termUses');
   if (termId) {
     const usedIn: string[] = [];
