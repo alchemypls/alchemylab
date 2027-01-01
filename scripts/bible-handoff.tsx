@@ -13,9 +13,10 @@
 // The way back is bible:intake: the builder's apply log and leanings, from the site's .alchemy/<bible>/.
 // Everything is generated from the bible and the workspace project of the same id (projects/<bible>.json); the folder
 // is replaced whole each run, and only by a run that finishes: it's built beside it (.handoff-new) and swapped in at the end,
-// so a failed run (no Chrome, a page that won't print) leaves the last hand-off as it was. The web parts are left out when the bible has no web project.
+// so a failed run (no Chrome, a page that won't print) leaves the last hand-off as it was. One run at a time: the canvas's
+// hand off button is the way to run it (it refuses a second press); a command-line run beside it isn't guarded. The web parts are left out when the bible has no web project.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { generatePageHTML } from '@/lib/generator/page';
@@ -27,27 +28,16 @@ import { decidedLine, phaseParts, wayBack } from './handoff-agent';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: bible:handoff -- <bible>'); process.exit(1); }
-const dir = path.join('design', bible), final = path.join(dir, 'handoff'), out = path.join(dir, '.handoff-new'), old = path.join(dir, '.handoff-old'), lock = path.join(dir, '.handoff-lock');
+const dir = path.join('design', bible), final = path.join(dir, 'handoff'), out = path.join(dir, '.handoff-new'), old = path.join(dir, '.handoff-old');
 if (!existsSync(path.join(dir, 'bible.json'))) { console.error(`no bible at ${dir}`); process.exit(1); }
 const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible & { pitch?: string; source?: string };
 // the site it's handed to: named but not on this machine stops here, before anything is replaced
 const site = siteDir(bible, doc.source);
 if (site?.error) { console.error(site.error); process.exit(1); }
-// one build per bible at a time, from the canvas or the command line: a lock folder (made in one step, so two can't both
-// take it). One older than the longest run (the PDF's 10 minutes, and more) is a run that was killed: taken over.
-const STALE_MS = 20 * 60_000;
-const takeLock = () => { try { mkdirSync(lock); return true; } catch { return false; } };
-if (!takeLock()) {
-  const age = (() => { try { return Date.now() - statSync(lock).mtimeMs; } catch { return Infinity; } })();
-  if (age < STALE_MS) { console.error(`another hand-off build for ${bible} is running (${lock}); try again when it's done`); process.exit(1); }
-  rmSync(lock, { recursive: true, force: true });
-  if (!takeLock()) { console.error(`another hand-off build for ${bible} just started (${lock})`); process.exit(1); }
-}
 // built beside the hand-off; a run that stops anywhere before the swap takes its half-built folder with it
 let swapped = false;
 process.on('exit', () => {
   if (!swapped) rmSync(out, { recursive: true, force: true });
-  rmSync(lock, { recursive: true, force: true });
 });
 // a run killed between the swap's two moves left the last hand-off as .handoff-old: it comes back first
 if (!existsSync(final) && existsSync(old)) renameSync(old, final);
