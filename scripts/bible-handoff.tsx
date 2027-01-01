@@ -12,9 +12,10 @@
 //   mockup/              the live mockup as plain HTML, for how it should look (Home holds every section in place)
 // The way back is bible:intake: the builder's apply log and leanings, from the site's .alchemy/<bible>/.
 // Everything is generated from the bible and the workspace project of the same id (projects/<bible>.json); the folder
-// is replaced whole each run. The web parts are left out when the bible has no web project.
+// is replaced whole each run, and only by a run that finishes: it's built beside it (.handoff-new) and swapped in at the end,
+// so a failed run (no Chrome, a page that won't print) leaves the last hand-off as it was. The web parts are left out when the bible has no web project.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { generatePageHTML } from '@/lib/generator/page';
@@ -26,14 +27,17 @@ import { decidedLine, phaseParts, wayBack } from './handoff-agent';
 
 const bible = process.argv.slice(2).find((a) => !a.startsWith('--'));
 if (!bible) { console.error('usage: bible:handoff -- <bible>'); process.exit(1); }
-const dir = path.join('design', bible), out = path.join(dir, 'handoff');
+const dir = path.join('design', bible), final = path.join(dir, 'handoff'), out = path.join(dir, '.handoff-new'), old = path.join(dir, '.handoff-old');
 if (!existsSync(path.join(dir, 'bible.json'))) { console.error(`no bible at ${dir}`); process.exit(1); }
 const doc = JSON.parse(readFileSync(path.join(dir, 'bible.json'), 'utf8')) as Bible & { pitch?: string; source?: string };
 // the site it's handed to: named but not on this machine stops here, before anything is replaced
 const site = siteDir(bible, doc.source);
 if (site?.error) { console.error(site.error); process.exit(1); }
+// built beside the hand-off; a run that stops anywhere before the swap takes its half-built folder with it
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
+let swapped = false;
+process.on('exit', () => { if (!swapped) rmSync(out, { recursive: true, force: true }); });
 const put = (rel: string, text: string) => { const f = path.join(out, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, text); };
 const made: string[] = [];
 
@@ -226,5 +230,12 @@ put('AGENT.md', [
   list(['AGENT.md (this file)', ...made]), '',
 ].join('\n'));
 
-console.log(`${out}/\n${list(['AGENT.md', ...made])}`);
+// every file written: the new folder takes the old one's place
+rmSync(old, { recursive: true, force: true });
+if (existsSync(final)) renameSync(final, old);
+renameSync(out, final);
+swapped = true;
+rmSync(old, { recursive: true, force: true });
+
+console.log(`${final}/\n${list(['AGENT.md', ...made])}`);
 if (noCommit) console.log(`site commit: ${noCommit}, so stamp.json has none (siteAtHandoff: null)`);
